@@ -623,168 +623,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RabbitEars:L"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 1.016)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "L"
-				(at -1.27 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "L"
-				(at 1.905 0 90)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Inductor"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "inductor choke coil reactor magnetic"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
-				(at 0 0 0)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "L_0_1"
-				(arc
-					(start 0 2.54)
-					(mid 0.6323 1.905)
-					(end 0 1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 1.27)
-					(mid 0.6323 0.635)
-					(end 0 0)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 0)
-					(mid 0.6323 -0.635)
-					(end 0 -1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 0 -1.27)
-					(mid 0.6323 -1.905)
-					(end 0 -2.54)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "L_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "RabbitEars:LTC5510"
 			(pin_names
 				(offset 0.762)
@@ -1949,11 +1787,11 @@
 	(symbol (lib_id "RabbitEars:C") (at 91.4400 102.8700 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "ff4fb80c-f24e-0459-e5a6-f99649e68954")
 		(property "Reference" "C321" (at 88.6400 102.5200 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
-		(property "Value" "0p5" (at 88.6400 103.2200 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Value" "0p3" (at 88.6400 103.2200 0) (effects (font (size 1.00 1.00)) (justify right top)))
 		(property "Footprint" "RabbitEars:C_0201_0603Metric" (at 91.4400 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 91.4400 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 91.4400 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C85920" (at 91.4400 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C76927" (at 91.4400 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(pin "1" (uuid "c9164b1d-afb0-6c17-c54a-17b19be0f7e8"))
 		(pin "2" (uuid "7e9142dc-00fd-b9b9-2a5d-f247289ebe7e"))
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "C321") (unit 1)))))
@@ -2089,11 +1927,11 @@
 	(symbol (lib_id "RabbitEars:C") (at 190.5000 102.8700 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "264aab33-3965-477b-2e81-dadf59c353ad")
 		(property "Reference" "C331" (at 187.7000 102.5200 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
-		(property "Value" "0p5" (at 187.7000 103.2200 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Value" "0p3" (at 187.7000 103.2200 0) (effects (font (size 1.00 1.00)) (justify right top)))
 		(property "Footprint" "RabbitEars:C_0201_0603Metric" (at 190.5000 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 190.5000 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 190.5000 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C85920" (at 190.5000 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "LCSC" "C76927" (at 190.5000 102.8700 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(pin "1" (uuid "b16d57fb-0da3-9962-fe62-b04b02ddf64a"))
 		(pin "2" (uuid "6b6f6e9f-5d8c-ea0e-03ce-4b7b76ada15e"))
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "C331") (unit 1)))))
@@ -2200,17 +2038,17 @@
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "#PWR") (unit 1)))))
 	(global_label "MB_P" (shape passive) (at 275.5900 95.2500 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "6906f3f2-1099-966d-943f-8353858078a8")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 275.5900 95.2500 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "RabbitEars:L") (at 288.2900 96.5200 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
-		(uuid "fa1552bd-86cd-e7eb-f404-d346edf19cff")
-		(property "Reference" "L301" (at 288.2900 92.1200 90) (effects (font (size 1.00 1.00)) (justify top)))
-		(property "Value" "0n8" (at 288.2900 92.6200 90) (effects (font (size 1.00 1.00)) (justify bottom)))
-		(property "Footprint" "RabbitEars:L_0201_0603Metric" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+	(symbol (lib_id "RabbitEars:R") (at 288.2900 96.5200 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "7d12cb56-1915-d910-590f-1daa185d592d")
+		(property "Reference" "R303" (at 288.2900 92.1200 90) (effects (font (size 1.00 1.00)) (justify top)))
+		(property "Value" "0R" (at 288.2900 92.6200 90) (effects (font (size 1.00 1.00)) (justify bottom)))
+		(property "Footprint" "RabbitEars:R_0201_0603Metric" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C156227" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(pin "1" (uuid "db973a71-496c-6e7a-7d42-530fd2c7ca36"))
-		(pin "2" (uuid "9d690208-fcb5-e51d-282d-a65d9e6ca22a"))
-		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "L301") (unit 1)))))
+		(property "LCSC" "C106228" (at 288.2900 96.5200 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "a9d6ceaf-ec9a-a12c-4822-003e18c89ff0"))
+		(pin "2" (uuid "9c46eed6-f573-df1b-40b5-5f65a276536c"))
+		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "R303") (unit 1)))))
 	(global_label "MM_P" (shape passive) (at 293.3700 95.2500 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "c4678d20-54ec-71b4-cccb-0d6676c3004a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 293.3700 95.2500 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(symbol (lib_id "RabbitEars:C") (at 303.5300 96.5200 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
@@ -2254,17 +2092,17 @@
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "U304") (unit 1)))))
 	(global_label "MB_N" (shape passive) (at 275.5900 105.4100 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "2773a9b0-6ae8-7658-5ffa-492876b2d635")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 275.5900 105.4100 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "RabbitEars:L") (at 288.2900 104.1400 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
-		(uuid "46422d34-cd89-46ef-4cc0-4bef93a73e84")
-		(property "Reference" "L302" (at 288.2900 108.0400 90) (effects (font (size 1.00 1.00)) (justify top)))
-		(property "Value" "0n8" (at 288.2900 108.4400 90) (effects (font (size 1.00 1.00)) (justify bottom)))
-		(property "Footprint" "RabbitEars:L_0201_0603Metric" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+	(symbol (lib_id "RabbitEars:R") (at 288.2900 104.1400 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "ed5d3a48-e23a-f0ea-4b3b-a7bc01d0fcd7")
+		(property "Reference" "R304" (at 288.2900 108.0400 90) (effects (font (size 1.00 1.00)) (justify top)))
+		(property "Value" "0R" (at 288.2900 108.4400 90) (effects (font (size 1.00 1.00)) (justify bottom)))
+		(property "Footprint" "RabbitEars:R_0201_0603Metric" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(property "LCSC" "C156227" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
-		(pin "1" (uuid "b06ecc1b-a1cb-f2ce-277e-80b1e02fd699"))
-		(pin "2" (uuid "55b5ccec-6145-8c9b-d44f-13fb043f01ba"))
-		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "L302") (unit 1)))))
+		(property "LCSC" "C106228" (at 288.2900 104.1400 90) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(pin "1" (uuid "d905ab16-202a-7492-5ece-0bad199c9fc4"))
+		(pin "2" (uuid "e47e5224-a918-6efb-5173-140537fe9681"))
+		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "R304") (unit 1)))))
 	(global_label "MM_N" (shape passive) (at 293.3700 105.4100 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "55d040d4-eb51-bfe2-3bdf-402e2e651934")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 293.3700 105.4100 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(symbol (lib_id "RabbitEars:C") (at 303.5300 104.1400 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
@@ -2280,10 +2118,10 @@
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8" (reference "C306") (unit 1)))))
 	(global_label "MIX_N" (shape passive) (at 308.6100 105.4100 0) (fields_autoplaced yes) (effects (font (size 0.80 0.80)) (justify left)) (uuid "9b69a2cd-ad02-7ade-b29e-34ffdc91bc63")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 308.6100 105.4100 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "RabbitEars:C") (at 281.9400 100.3300 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+	(symbol (lib_id "RabbitEars:C") (at 281.9400 100.3300 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes)
 		(uuid "cf6a0fcd-83e2-afda-6a70-0d6896a7dbde")
 		(property "Reference" "C304" (at 279.1400 99.9800 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
-		(property "Value" "0p3" (at 279.1400 100.6800 0) (effects (font (size 1.00 1.00)) (justify right top)))
+		(property "Value" "0p3 DNP" (at 279.1400 100.6800 0) (effects (font (size 1.00 1.00)) (justify right top)))
 		(property "Footprint" "RabbitEars:C_0201_0603Metric" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))

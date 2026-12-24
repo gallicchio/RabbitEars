@@ -35,3 +35,8 @@ mfg/release/
 sim/**/out/
 sim/**/*.h5
 /tools/jlc_cache.json.*
+
+# Design reviewers: their clones, large files and run logs (design_reviews/DESIGN_REVIEW_PROMPT.md).
+/design_reviews/*/project/
+/design_reviews/*/work/big/
+/design_reviews/_runs/

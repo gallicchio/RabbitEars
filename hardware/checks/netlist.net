@@ -1721,11 +1721,11 @@
 		)
 		(comp
 			(ref "C121")
-			(value "0p5")
+			(value "0p3")
 			(footprint "RabbitEars:C_0201_0603Metric")
 			(fields
 				(field
-					(name "LCSC") "C85920")
+					(name "LCSC") "C76927")
 				(field
 					(name "Footprint") "RabbitEars:C_0201_0603Metric")
 				(field
@@ -1742,7 +1742,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C85920")
+				(value "C76927")
 			)
 			(property
 				(name "Sheetname")
@@ -1841,11 +1841,11 @@
 		)
 		(comp
 			(ref "C131")
-			(value "0p5")
+			(value "0p3")
 			(footprint "RabbitEars:C_0201_0603Metric")
 			(fields
 				(field
-					(name "LCSC") "C85920")
+					(name "LCSC") "C76927")
 				(field
 					(name "Footprint") "RabbitEars:C_0201_0603Metric")
 				(field
@@ -1862,7 +1862,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C85920")
+				(value "C76927")
 			)
 			(property
 				(name "Sheetname")
@@ -4031,7 +4031,7 @@
 		)
 		(comp
 			(ref "C304")
-			(value "0p3")
+			(value "0p3 DNP")
 			(footprint "RabbitEars:C_0201_0603Metric")
 			(fields
 				(field
@@ -4061,6 +4061,9 @@
 			(property
 				(name "Sheetfile")
 				(value "receive.kicad_sch")
+			)
+			(property
+				(name "dnp")
 			)
 			(property
 				(name "ki_keywords")
@@ -4511,11 +4514,11 @@
 		)
 		(comp
 			(ref "C321")
-			(value "0p5")
+			(value "0p3")
 			(footprint "RabbitEars:C_0201_0603Metric")
 			(fields
 				(field
-					(name "LCSC") "C85920")
+					(name "LCSC") "C76927")
 				(field
 					(name "Footprint") "RabbitEars:C_0201_0603Metric")
 				(field
@@ -4532,7 +4535,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C85920")
+				(value "C76927")
 			)
 			(property
 				(name "Sheetname")
@@ -4631,11 +4634,11 @@
 		)
 		(comp
 			(ref "C331")
-			(value "0p5")
+			(value "0p3")
 			(footprint "RabbitEars:C_0201_0603Metric")
 			(fields
 				(field
-					(name "LCSC") "C85920")
+					(name "LCSC") "C76927")
 				(field
 					(name "Footprint") "RabbitEars:C_0201_0603Metric")
 				(field
@@ -4652,7 +4655,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C85920")
+				(value "C76927")
 			)
 			(property
 				(name "Sheetname")
@@ -4805,126 +4808,6 @@
 			)
 		)
 		(comp
-			(ref "L301")
-			(value "0n8")
-			(footprint "RabbitEars:L_0201_0603Metric")
-			(fields
-				(field
-					(name "LCSC") "C156227")
-				(field
-					(name "Footprint") "RabbitEars:L_0201_0603Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "RabbitEars")
-				(part "L")
-				(description "Inductor")
-			)
-			(property
-				(name "LCSC")
-				(value "C156227")
-			)
-			(property
-				(name "Sheetname")
-				(value "receive")
-			)
-			(property
-				(name "Sheetfile")
-				(value "receive.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "inductor choke coil reactor magnetic")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Choke_* *Coil* Inductor_* L_*")
-			)
-			(sheetpath
-				(names "/receive/")
-				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
-			)
-			(tstamps "fa1552bd-86cd-e7eb-f404-d346edf19cff")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "L302")
-			(value "0n8")
-			(footprint "RabbitEars:L_0201_0603Metric")
-			(fields
-				(field
-					(name "LCSC") "C156227")
-				(field
-					(name "Footprint") "RabbitEars:L_0201_0603Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "RabbitEars")
-				(part "L")
-				(description "Inductor")
-			)
-			(property
-				(name "LCSC")
-				(value "C156227")
-			)
-			(property
-				(name "Sheetname")
-				(value "receive")
-			)
-			(property
-				(name "Sheetfile")
-				(value "receive.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "inductor choke coil reactor magnetic")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Choke_* *Coil* Inductor_* L_*")
-			)
-			(sheetpath
-				(names "/receive/")
-				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
-			)
-			(tstamps "46422d34-cd89-46ef-4cc0-4bef93a73e84")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
 			(ref "R301")
 			(value "49R9")
 			(footprint "RabbitEars:R_0402_1005Metric")
@@ -5030,6 +4913,126 @@
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
 			(tstamps "c7fd22de-2158-02f8-0476-48d8d1f969f8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R303")
+			(value "0R")
+			(footprint "RabbitEars:R_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C106228")
+				(field
+					(name "Footprint") "RabbitEars:R_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C106228")
+			)
+			(property
+				(name "Sheetname")
+				(value "receive")
+			)
+			(property
+				(name "Sheetfile")
+				(value "receive.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/receive/")
+				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
+			)
+			(tstamps "7d12cb56-1915-d910-590f-1daa185d592d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R304")
+			(value "0R")
+			(footprint "RabbitEars:R_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C106228")
+				(field
+					(name "Footprint") "RabbitEars:R_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C106228")
+			)
+			(property
+				(name "Sheetname")
+				(value "receive")
+			)
+			(property
+				(name "Sheetfile")
+				(value "receive.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/receive/")
+				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
+			)
+			(tstamps "ed5d3a48-e23a-f0ea-4b3b-a7bc01d0fcd7")
 			(units
 				(unit
 					(name "A")
@@ -12494,9 +12497,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "L302")
+				(ref "R304")
 				(pin "1")
-				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -12516,9 +12518,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "L301")
+				(ref "R303")
 				(pin "1")
-				(pinfunction "1_1")
 				(pintype "passive")
 			)
 			(node
@@ -12570,9 +12571,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "L302")
+				(ref "R304")
 				(pin "2")
-				(pinfunction "2_2")
 				(pintype "passive")
 			)
 		)
@@ -12586,9 +12586,8 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "L301")
+				(ref "R303")
 				(pin "2")
-				(pinfunction "2_2")
 				(pintype "passive")
 			)
 		)

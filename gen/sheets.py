@@ -219,7 +219,7 @@ def receive(c):
     grounds(t, ["2", "5"])
     # the pair, on into the mixer
     m = None
-    for bal, sfx, ref, cap, up_, txt in (("BAL2", "P", "L301", "C305", True, "above"), ("BAL1", "N", "L302", "C306", False, "below")):
+    for bal, sfx, ref, cap, up_, txt in (("BAL2", "P", "R303", "C305", True, "above"), ("BAL1", "N", "R304", "C306", False, "below")):
         p = xy(t, bal)
         W(p, (p[0] + 3 * G, p[1]))
         tag(p[0] + 0.5 * G, p[1], "MB_" + sfx, up=up_, size=0.8)

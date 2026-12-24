@@ -51,7 +51,7 @@ PORTS_TOP = {
     "s1t": ("U203.3", "U203.2"), "s1r": ("U203.1", "U203.2"), "s1a": ("U203.5", "U203.2"), "fai": ("FL201.1", "FL201.2"),
     "s2a": ("U301.5", "U301.2"), "s2r": ("U301.1", "U301.2"), "a3c": "C321", "a3i": ("U302.3", "U302.7"), "a3o": ("U302.4", "U302.7"), "f3i": ("FL301.1", "FL301.2"), "f3o": ("FL301.3", "FL301.2"),
     "a4c": "C331", "a4i": ("U303.3", "U303.7"), "a4o": ("U303.4", "U303.7"), "tu": ("T301.1", "T301.2"), "tn": ("T301.3", "T301.2"), "tp": ("T301.4", "T301.5"),
-    "mc": "C304", "lp": "L301", "ln": "L302", "mp": ("U304.2", "U304.17"), "mn": ("U304.3", "U304.17"), "lop": ("U304.15", "U304.17"), "lon": ("U304.14", "U304.17")}
+    "mc": "C304", "lp": "R303", "ln": "R304", "mp": ("U304.2", "U304.17"), "mn": ("U304.3", "U304.17"), "lop": ("U304.15", "U304.17"), "lon": ("U304.14", "U304.17")}
 PORTS_JACK = {"fao": ("FL201.3", "FL201.2"), "l201": "L201", "jack": "coax"}
 SHORTS = ["C122", "C132", "C322", "C332", "C201", "C203", "C204", "C211", "C301"]              # 100 nF: a short at 5.8 GHz but for their bodies
 BLOCKS = ["C103", "C104", "C105", "C106", "C107", "C108", "C202", "C210", "C302", "C303", "C305", "C306", "C307", "C308", "C310", "C311"]
@@ -118,6 +118,10 @@ class Model:
             elif k in self.pads and p["layer"] != "F.Cu":
                 continue
             self.pads[k] = p
+        for new, old in (("R303", "L301"), ("R304", "L302")):          # their names in the copy solved on 2026-12-24
+            for k in (".1", ".2"):
+                if old + k in self.pads:
+                    self.pads[new + k] = self.pads.pop(old + k)
         self.vias = [v for v in d["vias"]]
         self.jack = kind == "jack"
         self.open = kind == "topopen"

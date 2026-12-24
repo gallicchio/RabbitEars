@@ -105,8 +105,8 @@ start.
 
 `gen/place.py` holds the places, `gen/board.py` makes `hardware/RabbitEars.kicad_pcb` and measures it.
 
-- **The board is 53.3 mm long:** 44.3 in the cage and 9.0 outside, where it is 13.4 mm wide, then the
-  SMA jack. An SFP module may be 15.7 mm wide there [INF table 1], so the cages beside stay free.
+- **The board is 53.3 mm long and 11.4 wide:** 44.3 in the cage and 9.0 outside, then the SMA jack. The shell is 15.3 mm wide
+  outside the cage, where an SFP module may have 15.7 [INF table 1], so the cages beside stay free.
 - **Parts fill 43 % of the top and 36 % of the underside.**
 - **The 5.8 GHz connections are about 1 mm each,** but for three: the LO's 6.7 mm, the antenna's
   5.2 and switch to switch 5.0 [straight lines].
@@ -160,15 +160,17 @@ exposed pad, and eight things to act on. What changed in the circuit:
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.
 3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
-   amplifier. Its junction stands about 20 K above the shell if a 0.5 mm pad of 3 W/mK joins the board to the
-   shell; with air there instead it would be 350 K, so **the pad is not optional**. The shell stands 32 K above
-   the air in a switch with fans and 39 K alone on a bench. In a cage in still air it is 81 K if the cage takes
-   nothing by touch, which would be too hot (the amplifier is specified to 85 C), so the shell must press on the cage.
+   amplifier. Its junction stands about 27 K above the shell through a 0.4 mm pad of 3 W/mK on the tray's block; with air there
+   instead it would be hundreds, so **the pad is not optional**. The shell stands about 16 K above the air in a cage on a
+   board of 100 x 80 mm, 29 K in a switch with fans, and 53 K alone on a bench in still air (34 K with black tape on it): bare
+   aluminium hardly radiates, and it is bare because an anodised face would not touch the cage. The host's own heat comes on top.
 4. **The power amplifier's supply has almost no room.** It is specified from 3.15 V [ds]. From the 3.20 V that H6 asks of the host,
    the load switch takes up to 15 mV (0.545 A [est] in 28 mohm at worst [ds]) and the copper on In2 17 mV at 70 C [sim,
    `sim/supply_drop.py`]. That leaves 18 mV for the vias, the ground's way back and the short pours, which are not in the sum.
    An SFP host that gives 3.135 V, the usual 5 % limit, is already below it.
-5. **The shell and its latch:** not designed. The shell must carry heat and the antenna's pull.
+5. **The shell** is designed and checked on the computer, not made: two milled aluminium parts, 6 g, two screws
+   ([`mech/ORDER.md`](mech/ORDER.md)). Try the first pair in a real cage, above all the latch, before ordering more. The shop's pages do not say that it
+   cuts M2 threads.
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
 7. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.

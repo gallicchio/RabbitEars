@@ -71,11 +71,11 @@ def main():
     gl = lambda f: (1 / zin(f)).real
     blk = cap(val("C305"), 0.30e-9)
     print("mixer's input at 5787.5 MHz: %.0f %+.0fj ohm [ds, between rows]" % (zin(5.7875e9).real, zin(5.7875e9).imag))
-    print("  power reaching it from a 200 ohm balun, dB:   MHz  as drawn   0.8 nH and 0.3 pF left out")
+    print("  power reaching it from a 200 ohm balun, dB:   MHz  0.8 nH, 0.3 pF   neither    (parts alone: the board's own copper turns this round, sim/field/chain.py)")
     for mhz in (5362.5, 5700, 5787.5, 5875):
         f = mhz * 1e6
         base = [("p", "0", lambda f: 1e6), ("n", "0", lambda f: 1e6), ("mp", "ip", blk), ("mn", "in", blk), ("ip", "in", zin)]
-        full = base + [("p", "n", cap(val("C304"), 0.3e-9)), ("p", "mp", ind(val("L301"), 25)), ("n", "mn", ind(val("L302"), 25))]
+        full = base + [("p", "n", cap(0.3e-12, 0.3e-9)), ("p", "mp", ind(0.8e-9, 25)), ("n", "mn", ind(0.8e-9, 25))]
         bare = base + [("p", "mp", lambda f: 1e-3), ("n", "mn", lambda f: 1e-3)]
         g = [10 * math.log10(solve(f, e, ("p", "n", 200.0), 1.0, ("ip", "in", gl))) for e in (full, bare)]
         print("  %45s %6.1f %8.1f %12.1f" % ("", mhz, *g))

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Joins the solved copper (model.py) with the parts on it: how good each match is, what the two matching networks should hold, and whether anything can ring.
 
-    FIELD_BASE=build/field_jack ~/.local/micromamba/envs/em/bin/python sim/field/chain.py
+    ~/.local/micromamba/envs/em/bin/python sim/field/chain.py              from the kept results, sim/field/results/
+    FIELD_BASE=<folder> ... sim/field/chain.py [save]                      from a run of model.py; save keeps it in results/
 
 What a chip does is its data sheet's typical gain and nothing more: none of these chips has an S-parameter file, so a chip's own reflection is not in the
 numbers. Every figure here is computed. Nothing is measured."""
@@ -15,6 +16,7 @@ sys.path.insert(0, HERE)
 import model as M                                                       # noqa: E402
 
 FC, FL = 5.7875e9, 5.575e9
+RAW, KEPT = os.environ.get("FIELD_BASE"), os.path.join(HERE, "results")
 dB = lambda v: 20 * np.log10(np.abs(v) + 1e-12)                         # noqa: E731
 
 
@@ -24,11 +26,17 @@ class Net:
     def __init__(self, kind, want=None):
         d, self.names = {}, []
         base = os.path.join(M.BASE, "raw_" + kind)
+        kept = os.path.join(KEPT, kind + ".npz")
+        kept = np.load(kept) if RAW is None and os.path.exists(kept) else None
         for n in want or M.DRIVE.get(kind) or list(M.PORTS_JACK):
             p = os.path.join(base, n + ".npz")
-            if os.path.exists(p):
+            if kept is not None and n in kept["driven"]:
+                d[n] = dict(f=kept["f"], names=kept["names"], S=kept["S"][:, list(kept["driven"]).index(n)].astype(complex))
+            elif RAW is not None and os.path.exists(p):
                 d[n] = np.load(p)
-                self.names.append(n)
+            else:
+                continue
+            self.names.append(n)
         if not d:
             raise FileNotFoundError(kind)
         self.f = d[self.names[0]]["f"]
@@ -120,9 +128,11 @@ def tap():
     print("\nThe tap: from amplifier U103 past R105 (75 ohm) to the attenuator, and on to the mixer's LO")
     try:
         n = Net("w6")
+        z = 50 * 125 / 175                                              # the LO's 50 ohm beside 75 + 50
+        ideal = dB(2 * z / (50 + z) * 50 / 125), dB(2 * z / (50 + z)), dB((z - 50) / (z + 50))
         for f in (FL, FC):
             S = close(n, f, {"lon": 0.05}, ["a2o", "atti", "lop"])
-            print("  %.4g GHz: to the attenuator %.2f dB, to LO+ %.2f dB, back to the amplifier %.1f dB; arithmetic says -9.8, -2.7 and -11.6" % (f / 1e9, dB(S[1, 0]), dB(S[2, 0]), dB(S[0, 0])))
+            print("  %.4g GHz: to the attenuator %.2f dB, to LO+ %.2f dB, back to the amplifier %.1f dB; without copper %.2f, %.2f and %.1f" % ((f / 1e9, dB(S[1, 0]), dB(S[2, 0]), dB(S[0, 0])) + ideal))
     except (FileNotFoundError, ValueError) as e:
         print("  not solved yet (%s)" % e)
 
@@ -131,11 +141,11 @@ MIX = 41 + 22j                                                          # LTC551
 
 
 def mixer(show=True):
-    """Balun (200 ohm across tp, tn), C304 across, L301 and L302 in the legs, the blocks in the model, the mixer's pins."""
-    print("\nThe mixer's match: what the balun's 200 ohm side sees, for values of L301 = L302 and C304")
+    """Balun (200 ohm across tp, tn), C304 across, a coil or a link (R303, R304) in each leg, the blocks in the model, the mixer's pins."""
+    print("\nThe mixer's match: what the balun's 200 ohm side sees, for a coil in each leg (R303, R304) and C304")
     try:
         n = Net("w3")
-        if len(n.names) < 8:
+        if not {"tp", "tn", "mc", "lp", "ln", "mp", "mn"} <= set(n.names):
             raise FileNotFoundError("w3 has only " + " ".join(n.names))
     except (FileNotFoundError, ValueError) as e:
         print("  not solved yet (%s)" % e)
@@ -181,7 +191,7 @@ def jack():
         print("  not solved yet (%s)" % e)
 
 
-GAIN = dict(lna=13.0, lna_max=16.0, bpf=-1.4, tap=-9.8, att=-1.3, pa=30.0)
+GAIN = dict(lna=13.0, lna_max=16.0, bpf=-1.4, tap=-9.4, att=-2.6, pa=30.0)
 
 
 def leak():
@@ -219,8 +229,22 @@ def leak():
         print("  %-66s leak %6.1f dB" % (what, S(b, a)))
 
 
+def save():
+    """Keeps what this needs, small enough for git: one file for each window, the driven ports' columns."""
+    os.makedirs(KEPT, exist_ok=True)
+    for k in list(M.WINDOWS) + ["jack", "top"]:
+        try:
+            n = Net(k, M.LEAK if k == "top" else None)
+        except FileNotFoundError:
+            print("  %s: nothing to keep" % k)
+            continue
+        d = n.all[n.names[0]]
+        np.savez_compressed(os.path.join(KEPT, k + ".npz"), f=n.f, names=d["names"], driven=n.names, S=np.stack([n.all[m]["S"] for m in n.names], 1).astype(np.complex64))
+        print("  kept %s: %s" % (k, " ".join(n.names)))
+
+
 def main():
-    print("field results in", M.BASE)
+    print("field results in", RAW or KEPT)
     for k in list(M.WINDOWS) + ["jack"]:
         try:
             print("  " + Net(k).check())
@@ -230,4 +254,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    save() if sys.argv[1:] == ["save"] else main()

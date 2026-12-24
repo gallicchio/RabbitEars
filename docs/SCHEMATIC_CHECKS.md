@@ -16,4 +16,4 @@ Checks that KiCad leaves off unless a project asks for them, and that were not r
 
 ## Text on the pages
 
-2447 words on the plotted PDF; pairs that overlap (`tools/sch_text_check.py`): **0**.
+2448 words on the plotted PDF; pairs that overlap (`tools/sch_text_check.py`): **0**.

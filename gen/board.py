@@ -108,7 +108,9 @@ def main():
         x, y, rot, side = P.AT[ref]
         f = pcbnew.FootprintLoad(FP.OUT, FP.name_of(inst))
         f.SetReference(ref)
-        f.SetValue(inst.value)
+        f.SetValue(inst.value + (" DNP" if inst.dnp else ""))              # as the drawn schematic writes it
+        if inst.dnp:
+            f.SetDNP(True)
         if inst.type.lcsc:
             f.SetField("LCSC", inst.type.lcsc)
             f.GetField("LCSC").SetVisible(False)

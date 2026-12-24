@@ -69,11 +69,11 @@ def limiter(c, ref, n, vcc, inp, inn, outp, outn, dis, rate1, rate0, bus):
 
 
 def lna(c, ref, n, i, o, en):
-    """Skyworks' figure 10: 0.5 pF at the input's own pad, 0.1 uF at VCC. The 0.6 nH is left out: a millimetre of line. In the
+    """Skyworks' figure 10 has 0.5 pF at the input's own pad; with our pads and lines 0.3 pF comes closest to it (sim/field/chain.py). 0.1 uF at VCC. The 0.6 nH is left out: a millimetre of line. In the
     enable 47 ohm, not its 100: two of them at 3 mA hang on one gate, and the pin asks 2.5 V. The sheet never says whether the RF pins
     carry DC, nor TDK's whether the filters pass it, so a block stands at every one of them."""
     c.add(ref, lib.sky65404(), V_ENABLE="EN%s" % n, GND="GND", RF_IN=i, RF_OUT=o, VCC="3V0")
-    c.two("C%s1" % n, C("0p5"), i, "GND")
+    c.two("C%s1" % n, C("0p3"), i, "GND")
     c.two("C%s2" % n, C("100n"), "3V0", "GND")
     c.two("R%s1" % n, R("47R"), en, "EN%s" % n)
 
@@ -127,8 +127,9 @@ def transmit(c):
 
 def receive(c):
     """A second switch, two amplifiers with a filter between, the balun and the mixer. The mixer's input is 41 + j22 ohm at
-    5.8 GHz (its sheet's impedance table, between 5 and 6 GHz); 0.8 nH in each leg and 0.3 pF across bring the balun's 200 ohm
-    to it. LO- is grounded for RF, as in the sheet's 6 GHz circuit."""
+    5.8 GHz (its sheet's impedance table, between 5 and 6 GHz). On paper 0.8 nH in each leg and 0.3 pF across bring the balun's 200 ohm
+    to it; the 4.4 mm of copper as laid does that by itself, and with those parts on top 5.5 dB would be lost (sim/field/chain.py). So
+    links, and no capacitor. LO- is grounded for RF, as in the sheet's 6 GHz circuit."""
     c.block = "receive"
     c.add("U301", lib.bgs12wn6(), GND="GND", VDD="3V0", RFIN="RX_1", RF1="RX_LOAD", RF2="RX_2", CTRL="RX_ON")
     c.two("C301", C("100n"), "3V0", "GND")
@@ -141,9 +142,9 @@ def receive(c):
     lna(c, "U303", "33", "RX_5A", "RX_6", "RX_ON")
     c.two("C303", BLOCK, "RX_6", "RX_7")
     c.add("T301", lib.balun(), UNBAL="RX_7", GND="GND", BAL1="MB_N", BAL2="MB_P")          # turned over so that the pair does not cross
-    c.two("C304", C("0p3"), "MB_P", "MB_N")
-    c.two("L301", L("0n8", "0201"), "MB_P", "MM_P")
-    c.two("L302", L("0n8", "0201"), "MB_N", "MM_N")
+    c.two("C304", C("0p3"), "MB_P", "MB_N", dnp=True)                   # its pads stay, for trying values on the bench
+    c.two("R303", R("0R", "0201"), "MB_P", "MM_P")
+    c.two("R304", R("0R", "0201"), "MB_N", "MM_N")
     c.two("C305", BLOCK, "MM_P", "MIX_P")
     c.two("C306", BLOCK, "MM_N", "MIX_N")
     c.two("C307", BLOCK, "CARRIER", "LO_P")
@@ -258,7 +259,7 @@ def interlock(c):
 def bom(c, path):
     rows = collections.OrderedDict()
     for i in c.parts.values():
-        if i.type.prefix == "TP" or not i.type.lcsc:
+        if i.type.prefix == "TP" or not i.type.lcsc or i.dnp:
             continue
         rows.setdefault((i.type.lcsc, i.type.mpn or i.value, i.value, i.type.footprint), []).append(i.ref)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -266,7 +267,7 @@ def bom(c, path):
         w = csv.writer(f)
         w.writerow(["Comment", "Designator", "Footprint", "LCSC", "MPN", "Quantity"])
         for (code, mpn, val, fp), refs in rows.items():
-            w.writerow([val, " ".join(refs), fp, code, mpn, len(refs)])
+            w.writerow([val, ",".join(refs), fp, code, mpn, len(refs)])
     return rows
 
 
