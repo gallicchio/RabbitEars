@@ -64,16 +64,18 @@ module re_slots (
         tx_dis <= !(send && ok && pos >= t_fall && pos < t_rise);
     end
 
-    // the receiver's pieces
+    // the receiver's pieces. A window as long as the slot (listening) never closes: the count of pieces begins again with the slot all the same
+    reg  end_q = 1'b0;
     wire win = on && role == 2'd2 && pos >= t_rx0 && pos < t_rx1;
     always @(posedge clk) begin
         rx_on    <= win;
         rx_first <= win && (ip == 16'd0);
-        rx_last  <= win && (ip == t_int - 16'd1 || pos == t_rx1 - 16'd1);
+        rx_last  <= win && (ip == t_int - 16'd1 || pos == t_rx1 - 16'd1 || last);
+        end_q    <= last;
         if (!win) begin ip <= 16'd0; piece <= 8'd0; end
         else begin
-            ip <= (ip == t_int - 16'd1) ? 16'd0 : ip + 16'd1;
-            if (rx_last && rx_on) piece <= piece + 8'd1;
+            ip <= (ip == t_int - 16'd1 || last) ? 16'd0 : ip + 16'd1;
+            if (rx_last && rx_on) piece <= end_q ? 8'd0 : piece + 8'd1;
         end
     end
 endmodule

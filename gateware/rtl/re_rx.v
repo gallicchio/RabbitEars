@@ -4,6 +4,7 @@
 // software sets, and slides by code_inc (a signed fraction of a word per word, 2^-32), so that a clock 100 ppm away is followed without software.
 // Chip table: {quarter turns before this chip [1:0], sign} for each chip (sign 1 = +1).
 `default_nettype none
+// W is the number of samples a word here: the bits a word of the transceiver (20), or fewer from a slower sampler (4 on the ECP5 host).
 module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter TABLE = "ddc.mem") (
     input  wire         clk,
     input  wire [W-1:0] rx,
@@ -74,8 +75,8 @@ module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, para
     reg [9:0]  hist [0:2*D];
     reg [9:0]  phe = 0, php = 0, phl = 0;
     reg [31:0] nco_d [0:1];
-    integer k;
-    initial begin for (k = 0; k <= 2*D; k = k + 1) hist[k] = 10'd0; nco_d[0] = 0; nco_d[1] = 0; end
+    integer k, k0, k1, k2;                  // a counter for each block: Yosys will not have one that two blocks set
+    initial begin for (k0 = 0; k0 <= 2*D; k0 = k0 + 1) hist[k0] = 10'd0; nco_d[0] = 0; nco_d[1] = 0; end
     always @(posedge clk) begin
         hist[0] <= code_ph;
         for (k = 1; k <= 2*D; k = k + 1) hist[k] <= hist[k-1];
@@ -86,10 +87,10 @@ module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, para
     end
     reg [2:0]  ctl [0:3];
     reg [31:0] nco_at [0:0];
-    initial begin for (k = 0; k < 4; k = k + 1) ctl[k] = 3'd0; nco_at[0] = 32'd0; end
+    initial begin for (k2 = 0; k2 < 4; k2 = k2 + 1) ctl[k2] = 3'd0; nco_at[0] = 32'd0; end
     always @(posedge clk) begin
         ctl[0] <= {on, first, last};
-        for (k = 1; k < 4; k = k + 1) ctl[k] <= ctl[k-1];
+        for (k1 = 1; k1 < 4; k1 = k1 + 1) ctl[k1] <= ctl[k1-1];
         nco_at[0] <= nco_d[1];               // the phase that goes with phe, php, phl now
     end
 
@@ -107,14 +108,14 @@ module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, para
     reg [19:0] ones = 20'd0, o_hold = 20'd0;
     reg [3:0]  s_hold = 4'd0;
     reg [7:0]  p_hold = 8'd0;
-    reg [4:0]  pc = 5'd0;
+    reg [5:0]  pc = 6'd0;
     reg        on_d = 1'b0, first_d = 1'b0, last_d = 1'b0;
     reg [3:0]  slot_d = 4'd0;
     reg [7:0]  piece_d = 8'd0;
     integer b;
-    reg [4:0]  s;
+    reg [5:0]  s;
     always @(posedge clk) begin
-        s = 5'd0;
+        s = 6'd0;
         for (b = 0; b < W; b = b + 1) s = s + rx[b];
         pc <= s; on_d <= on; first_d <= on & first; last_d <= on & last; slot_d <= slot; piece_d <= piece;
         if (on && first) begin c_first <= count; pos_first <= {chip, sub, frac[31:13]}; end

@@ -17,7 +17,8 @@ module re_fifo #(parameter N = 12, parameter AW = 9) (
     cdc_sync #(.W(AW+1)) u_r (.clk(wclk), .d(rg), .q(rg_s));
     reg [AW:0] rb = 0;
     reg [15:0] drop = 16'd0;
-    wire full = ((wp - rb) >= (1 << AW));
+    wire [AW:0] used = wp - rb;             // in its own width: compared directly with a number, the difference would be taken in 32 bits and be "full" after a wrap
+    wire full = used[AW];
     always @(posedge wclk) begin
         rb <= bin(rg_s);
         if (wen) begin

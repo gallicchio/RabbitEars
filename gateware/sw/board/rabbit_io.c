@@ -6,6 +6,7 @@
  *   w OFF VAL              write
  *   W OFF VAL VAL ...      write the same register again and again
  *   i LANE ADDR N [B ...]  I2C: write the bytes B, then read N bytes; "nak" if nobody answers
+ *   m OFF VAL              write between two readings of the word count: answers with both, high half and low half each
  *   d LANE MAX             up to MAX records of 12 words from the lane's buffer
  *   s US                   wait
  *   a MS                   keep the watchdog fed with MS milliseconds from now on; 0 stops that. It also stops when no command came for 3 seconds
@@ -26,6 +27,7 @@
 #define SIDE_OUT 0x28
 #define SIDE_IN 0x2C
 #define WATCHDOG 0x10
+#define COUNT 0x14
 #define LANE(n) (0x100u + 0x100u * (unsigned)(n))
 #define L_CTRL 0x00
 #define L_LEVEL 0x38
@@ -159,6 +161,16 @@ void io_line(struct io_state *s, char *line, FILE *out) {
         v[0] = HEX; v[1] = HEX;
         wr((uint32_t)v[0], (uint32_t)v[1]);
         break;
+    case 'm': {
+        uint32_t c[4];
+        v[0] = HEX; v[1] = HEX;
+        c[1] = rd(COUNT); c[0] = rd(COUNT + 4);
+        wr((uint32_t)v[0], (uint32_t)v[1]);
+        (void)rd((uint32_t)v[0]); /* the write has arrived when this returns */
+        c[3] = rd(COUNT); c[2] = rd(COUNT + 4);
+        fprintf(out, "%x %x %x %x\n", c[0], c[1], c[2], c[3]);
+        return;
+    }
     case 'W':
         v[0] = HEX;
         while (NEXT) wr((uint32_t)v[0], (uint32_t)strtoul(t, 0, 16));

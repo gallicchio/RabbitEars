@@ -227,12 +227,36 @@ def study_lo(R):
           % (R / 1e9, m0["level"], m0["worst"], m0["at"], m["level"], m["worst"], m["at"]), flush=True)
 
 
-def make(R, W, chips, side):
+def ddc_table(R, W, rxw):
+    """re_ddc.v's table: for each group of four samples, each word of the IF's period, each value of the four, the sums with the cosine and minus the sine."""
+    fif, fs = FC - FLO, R / W * rxw                         # a word holds rxw samples, evenly spaced
+    assert abs(fs - round(fs)) < 1e-6 and rxw % 4 == 0
+    per = int(round(fs)) // int(np.gcd(int(round(fs)), int(fif)))
+    ifp = int(np.lcm(per, rxw) // rxw)
+    assert ifp in (1, 2, 4)
+    ifp = max(ifp, 2)
+    a = 2 * np.pi * fif / fs * (np.arange(ifp * rxw) + 0.5)
+    co, si = np.round(15 * np.cos(a)).astype(int).reshape(ifp, rxw), np.round(-15 * np.sin(a)).astype(int).reshape(ifp, rxw)
+    rows = []
+    for g in range(rxw // 4):
+        for p in range(ifp):
+            for v in range(16):
+                s = np.array([1 if (v >> k) & 1 else -1 for k in range(4)])
+                rows.append("%02x%02x" % (int(s @ si[p, 4 * g:4 * g + 4]) & 255, int(s @ co[p, 4 * g:4 * g + 4]) & 255))
+    return ifp, rows
+
+
+def make(R, W, chips, side, rxw=None):
     """Everything the gateware loads for one line rate. The receiver's tables: re_ddc.v, re_arm.v and re_rx.v say how they are read."""
-    d = os.path.join(HERE, "..", "patterns", "%g" % (R / 1e9))
+    d = os.path.join(HERE, "..", "patterns", "%g" % (R / 1e9) + ("" if W == 20 else "_w%d" % W))
     os.makedirs(d, exist_ok=True)
     best = None
-    for amp in (0.75, 0.8, 0.85, 0.9, 0.95):
+    done = os.path.join(HERE, "..", "patterns", "%g" % (R / 1e9))
+    if W != 20 and os.path.exists(os.path.join(done, "code.mem")):     # the same bits, in longer words
+        b = np.concatenate([2 * ((int(x, 16) >> np.arange(20)) & 1) - 1 for x in open(os.path.join(done, "code.mem")).read().split()])
+        old = json.load(open(os.path.join(done, "info.json")))
+        best = (b, old["out_of_band"], old["amp"])
+    for amp in () if best else (0.75, 0.8, 0.85, 0.9, 0.95):
         b0, b, m = design(R, chips, amp)
         print("amp %.2f: worst %.1f dB at %.0f MHz, level %.1f" % (amp, m["worst"], m["at"], m["level"]), flush=True)
         if best is None or m["worst"] < best[1]["worst"]:
@@ -245,14 +269,9 @@ def make(R, W, chips, side):
     write_mem(os.path.join(d, "code.mem"), b, W)
     write_mem(os.path.join(d, "lo.mem"), lo, W)
     write_mem(os.path.join(d, "quiet.mem"), q[:W], W)
-    fif = FC - FLO
-    per = int(round(R / np.gcd(int(R), int(fif))))          # bits after which the IF repeats
-    ifp = int(np.lcm(per, W) // W)
-    with open(os.path.join(d, "ddc.mem"), "w") as h:
-        for k in range(ifp * W):
-            a = 2 * np.pi * fif / R * (k + 0.5)
-            co, si = int(round(15 * np.cos(a))), int(round(-15 * np.sin(a)))
-            h.write("%03x\n" % (((si & 31) << 5) | (co & 31)))
+    rxw = rxw or W
+    ifp, rows = ddc_table(R, W, rxw)
+    open(os.path.join(d, "ddc.mem"), "w").write("\n".join(rows) + "\n")
     turn = np.concatenate([[0], np.cumsum(chips)])[:-1].astype(int) & 3
     with open(os.path.join(d, "chips.mem"), "w") as h:
         for t, c in zip(turn, chips):
@@ -262,7 +281,7 @@ def make(R, W, chips, side):
             a = 2 * np.pi * (k + 0.5) / 1024
             h.write("%05x\n" % (((int(round(255 * np.sin(a))) & 511) << 9) | (int(round(255 * np.cos(a))) & 511)))
     ls = lo_merit(np.tile(lo, int(R * 1.6e-6) // lo.size), R)
-    json.dump(dict(rate=R, W=W, word_clock=R / W, fc=FC, flo=FLO, chip=CHIP, nchip=NCHIP, wpc=int(round(R / CHIP / W)), code_words=int(round(NCHIP * R / CHIP / W)),
+    json.dump(dict(rate=R, W=W, rxw=rxw, word_clock=R / W, fc=FC, flo=FLO, chip=CHIP, nchip=NCHIP, wpc=int(round(R / CHIP / W)), code_words=int(round(NCHIP * R / CHIP / W)),
                    lo_words=2, ifp=ifp, amp=amp, code_sidelobe_dB=round(side, 1), out_of_band=m, lo=ls,
                    skew_dB={str(p): round(skewed(b, R, p), 1) for p in (0, 1, 2, 5, 10)}), open(os.path.join(d, "info.json"), "w"), indent=1)
     print(open(os.path.join(d, "info.json")).read())
@@ -286,4 +305,4 @@ if __name__ == "__main__":
             b0, b, m = design(R * 1e9, chips, 0.8)
             print("%.3f Gb/s | high bits longer than low by 0, 1, 2, 5, 10 ps: squared up %s, designed %s" % (R, *[" ".join("%.1f" % skewed(x, R * 1e9, p) for p in (0, 1, 2, 5, 10)) for x in (b0, b)]), flush=True)
     if what == "make":
-        make(float(sys.argv[2]) * 1e9, int(sys.argv[3]) if len(sys.argv) > 3 else 20, chips, side)
+        make(float(sys.argv[2]) * 1e9, int(sys.argv[3]) if len(sys.argv) > 3 else 20, chips, side, int(sys.argv[4]) if len(sys.argv) > 4 else None)

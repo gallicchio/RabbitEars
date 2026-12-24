@@ -1,13 +1,14 @@
 // re_core.v - RabbitEars host gateware, the part that is the same on every board: two modules, one word clock, one register file.
 // The board's top adds the processor, the transceivers and the pins.
-//   000 ID "RBTE"   004 [7:0] bits a word [11:8] IFP [15:12] words a chip [19:16] board [31:24] version   008 [2:0] resets for the transceiver
+//   000 ID "RBTE"   004 [7:0] bits a word [11:8] IFP [15:12] words a chip [19:16] board [23:20] received samples a word / 4 [31:24] version   008 [2:0] resets for the transceiver
 //   00C transceiver's status   010 write: feed the watchdog, milliseconds; read: what is left   014, 018 word count (reading 014 keeps the high half)
 //   01C word clock in 2^FREQ_LOG2 register clocks   020 the same gate   024 register clock, Hz
 //   028 side-band out, a byte a lane: [0] pull SCL low [1] pull SDA low [2] RATE_SEL   02C side-band in: [0] SCL [1] SDA [2] TX_FAULT [3] LOS [4] MOD_ABS [5] TX_DISABLE
+//   030, 034 word count at the last stamp (reading 030 keeps the high half)   038 [15:0] number of stamps
 //   100-1FF lane 0, 200-2FF lane 1 (re_lane.v)
 `default_nettype none
 module re_core #(
-    parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter CODE_AW = 13, parameter CAP_AW = 13, parameter FIFO_AW = 9,
+    parameter W = 20, parameter RXW = W, parameter LANES = 2, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter CODE_AW = 13, parameter CAP_AW = 13, parameter FIFO_AW = 9,
     parameter TABLE = "ddc.mem", parameter integer BOARD = 0, parameter integer CFG_HZ = 125000000, parameter integer HOLD = CFG_HZ / 20,
     parameter integer FREQ_LOG2 = 24, parameter integer STAT_LOG2 = 20
 ) (
@@ -38,10 +39,11 @@ module re_core #(
     input  wire [1:0]    gt_ok,
     output wire [45:0]   gt_ctrl,           // 23 bits a lane (re_lane.v, register 04)
     input  wire          clk,               // word clock
+    input  wire          stamp,             // in the word clock: its rising edge keeps the word count (a second's beginning, an event)
     output wire [2*W-1:0] txdata,
-    input  wire [2*W-1:0] rxdata
+    input  wire [2*RXW-1:0] rxdata
 );
-    localparam integer CODE_WORDS = NCHIP * WPC;
+    localparam integer CODE_WORDS = NCHIP * WPC, RXCODE = RXW / 4;
     wire        wr, rd, rd_done;
     wire [15:0] wa, ra;
     wire [31:0] wd;
@@ -65,6 +67,11 @@ module re_core #(
     end
     wire [39:0] count_s;
     cdc_snapshot #(.W(40)) u_cnt (.src_clk(clk), .src_d(count), .dst_clk(cfg_clk), .dst_q(count_s));
+    reg         stamp_q = 1'b0;
+    reg  [55:0] stamped = 56'd0;            // number, word count
+    always @(posedge clk) begin stamp_q <= stamp; if (stamp && !stamp_q) stamped <= {stamped[55:40] + 16'd1, count}; end
+    wire [55:0] stamp_s;
+    cdc_snapshot #(.W(56)) u_stp (.src_clk(clk), .src_d(stamped), .dst_clk(cfg_clk), .dst_q(stamp_s));
     wire [31:0] freq;
     freq_counter #(.GATE_LOG2(FREQ_LOG2)) u_f (.ref_clk(cfg_clk), .meas_clk(clk), .count(freq));
 
@@ -72,7 +79,7 @@ module re_core #(
     reg [5:0]  r_side = 6'd0;
     reg [15:0] left = 16'd0;
     reg [19:0] tick = 20'd0;
-    reg [7:0]  count_hi = 8'd0;
+    reg [7:0]  count_hi = 8'd0, stamp_hi = 8'd0;
     wire       ms = (tick == CFG_HZ / 1000 - 1);
     wire [15:0] gts;
     cdc_sync #(.W(16)) u_gs (.clk(cfg_clk), .d(gt_status), .q(gts));
@@ -80,6 +87,7 @@ module re_core #(
         tick <= ms ? 20'd0 : tick + 20'd1;
         if (ms && left != 16'd0) left <= left - 16'd1;
         if (rd && ra == 16'h0014) count_hi <= count_s[39:32];
+        if (rd && ra == 16'h0030) stamp_hi <= stamp_s[39:32];
         if (wr) case (wa)
             16'h0008: gt_reset <= wd[2:0];
             16'h0010: left <= (wd > 32'd1000) ? 16'd1000 : wd[15:0];
@@ -95,24 +103,26 @@ module re_core #(
     cdc_sync #(.W(12)) u_sb (.clk(cfg_clk), .d({tx_dis[1], mod_abs[1], los[1], tx_fault[1], sda[1], scl[1], tx_dis[0], mod_abs[0], los[0], tx_fault[0], sda[0], scl[0]}), .q(side_s));
 
     // ---- lanes
-    wire [31:0] lq [0:1];
+    wire [31:0] lq [0:1];                   // LANES = 1 leaves the second out: it reads 0 and must not send
     genvar g;
-    generate for (g = 0; g < 2; g = g + 1) begin : g_lane
+    generate for (g = 0; g < 2; g = g + 1) begin : g_lane if (g < LANES) begin : g_on
         wire absent;
         cdc_sync u_abs (.clk(cfg_clk), .d(mod_abs[g]), .q(absent));
         wire ok_s;
         cdc_sync u_ok (.clk(cfg_clk), .d(gt_ok[g]), .q(ok_s));
-        re_lane #(.W(W), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .CODE_AW(CODE_AW), .CAP_AW(CAP_AW), .FIFO_AW(FIFO_AW), .TABLE(TABLE), .CFG_HZ(CFG_HZ), .HOLD(HOLD),
+        re_lane #(.W(W), .RXW(RXW), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .CODE_AW(CODE_AW), .CAP_AW(CAP_AW), .FIFO_AW(FIFO_AW), .TABLE(TABLE), .CFG_HZ(CFG_HZ), .HOLD(HOLD),
                   .QMIN(125 * WPC / 4), .STAT_LOG2(STAT_LOG2)) u_lane (
             .cfg_clk(cfg_clk), .cfg_rst(!cfg_rstn), .wr(wr && wa[15:8] == 8'd1 + g), .rd(rd_done && ra[15:8] == 8'd1 + g), .waddr(wa[7:0]), .raddr(ra[7:0]), .wdata(wd), .rdata(lq[g]),
             .fed(left != 16'd0), .gt_ok(ok_s), .present(!absent), .gt_ctrl(gt_ctrl[23*g +: 23]),
-            .clk(clk), .count(count), .code_idx(code_idx), .lo_idx(lo_idx), .if_phase(if_phase), .beat(count[5]), .txdata(txdata[W*g +: W]), .rxdata(rxdata[W*g +: W]), .tx_dis(tx_dis[g]));
-    end endgenerate
+            .clk(clk), .count(count), .code_idx(code_idx), .lo_idx(lo_idx), .if_phase(if_phase), .beat(count[5]), .txdata(txdata[W*g +: W]), .rxdata(rxdata[RXW*g +: RXW]), .tx_dis(tx_dis[g]));
+    end else begin : g_off
+        assign lq[g] = 32'd0; assign gt_ctrl[23*g +: 23] = 23'd0; assign txdata[W*g +: W] = {W{1'b0}}; assign tx_dis[g] = 1'b1;
+    end end endgenerate
 
     always @(posedge cfg_clk) case (ra[15:8])
         8'd0: case (ra[7:0])
             8'h00: rq <= 32'h52425445;
-            8'h04: rq <= {8'd1, 4'd0, BOARD[3:0], WPC[3:0], IFP[3:0], W[7:0]};
+            8'h04: rq <= {8'd2, RXCODE[3:0], BOARD[3:0], WPC[3:0], IFP[3:0], W[7:0]};
             8'h08: rq <= {29'd0, gt_reset};
             8'h0C: rq <= {16'd0, gts};
             8'h10: rq <= {16'd0, left};
@@ -122,6 +132,9 @@ module re_core #(
             8'h20: rq <= 32'd1 << FREQ_LOG2;
             8'h24: rq <= CFG_HZ;
             8'h28: rq <= {21'd0, r_side[5:3], 5'd0, r_side[2:0]};
+            8'h30: rq <= stamp_s[31:0];
+            8'h34: rq <= {24'd0, stamp_hi};
+            8'h38: rq <= {16'd0, stamp_s[55:40]};
             8'h2C: rq <= {18'd0, side_s[11:6], 2'd0, side_s[5:0]};
             default: rq <= 32'd0;
         endcase

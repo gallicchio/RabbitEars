@@ -7,13 +7,14 @@
 //
 // The radio: the pattern's bits become an envelope about 5625 MHz at 1.25 GS/s behind the three band-pass filters; the module's switches, amplifier and
 // attenuator act on it; it arrives late by the electronics and the distance; noise is added; the receiving pattern mixes it down; the IF filter, a sign,
-// and 20 bits a word go back into the gateware. Every host has its own clock.
+// and 20 samples a word (4 on the ECP5 host) go back into the gateware. Every host has its own clock.
 // Left out: the amplifiers' own delays and drifts, multipath, the limiter's offset (settable) and hysteresis, jitter of the transceivers (settable, white).
 #include <complex>
 #include <memory>
 #include <random>
 #include "Vcore5.h"
 #include "Vcore25.h"
+#include "Vcore5w.h"
 #include "verilated.h"
 #include "module.h"
 extern "C" {
@@ -54,7 +55,7 @@ static std::vector<cf> noise_table;
 struct Radio { // one lane's radio side
     static const int LOG = 17;
     std::vector<cf> sent = std::vector<cf>(1 << LOG), lo = std::vector<cf>(1 << LOG);
-    std::vector<float> ifs = std::vector<float>(64);
+    std::vector<float> ifs = std::vector<float>(128);                      // the last 64 samples, twice, newest first from if_at on
     uint64_t bits[4] = {0, 0, 0, 0};
     Module m;
     int if_at = 0;
@@ -63,23 +64,27 @@ struct Radio { // one lane's radio side
 };
 
 struct Host {
-    char tag; int R; // Gb/s: 5 or 2 (2.5)
+    char tag; int R, W = 20; // Gb/s: 5 or 2 (2.5); bits a word
     std::unique_ptr<VerilatedContext> ctx{new VerilatedContext};
-    std::unique_ptr<Vcore5> v5; std::unique_ptr<Vcore25> v25;
-    int bw, per_env; double Tw, Rb;
+    std::unique_ptr<Vcore5> v5; std::unique_ptr<Vcore25> v25; std::unique_ptr<Vcore5w> v5w;
+    int per_env; double Tw, Rb;
     std::vector<cf> rf_lut; std::vector<float> iff; int nrf, ntap;
-    uint64_t n = 0; // words done
+    uint64_t n = 0, base = 0; // words done; the word at which the gateware began to count
     Clock ck; Radio r[2]; io_state io = {0, 0, {0, 0}};
     double cfg_t = 0;
     std::mt19937_64 rng{1};
 
     void load(const std::string &dir) {
         std::string s = R == 5 ? "5" : "2.5";
-        Rb = R == 5 ? 5e9 : 2.5e9; Tw = 20 / Rb; per_env = R == 5 ? 4 : 2;
+        Rb = R == 5 ? 5e9 : 2.5e9; Tw = W / Rb; per_env = R == 5 ? 4 : 2;
         std::ifstream a(dir + "/rf_" + s + ".txt"), b(dir + "/if_" + s + ".txt");
         std::vector<cd> g; double x, y; while (a >> x >> y) g.push_back(cd(x, y));
         while (b >> x) iff.push_back((float)x);
         nrf = (int)g.size(); ntap = (int)iff.size() / per_env;
+        if (ntap != 48) { fprintf(stderr, "the IF filter must have 48 taps a sub-sample\n"); exit(2); }
+        std::vector<float> turned(iff.size());                            // sub-sample by sub-sample, so that the sum runs over neighbours
+        for (int j = 0; j < ntap; j++) for (int p = 0; p < per_env; p++) turned[(size_t)(p * ntap + j)] = iff[(size_t)(j * per_env + p)];
+        iff = turned;
         // table: for each phase of the 5625 MHz against the bit count (8 bits at 5 Gb/s, 4 at 2.5: use 8), each byte of the window, each value
         rf_lut.assign((size_t)(8 * nrf / 8 * 256), cf());
         for (int ph = 0; ph < 8; ph++) for (int by = 0; by < nrf / 8; by++) for (int v = 0; v < 256; v++) {
@@ -88,19 +93,24 @@ struct Host {
                 z += g[(size_t)d] * (((v >> k) & 1) ? 1.0 : -1.0) * std::polar(1.0, -W0 / Rb * (((ph - d) % 8 + 8) % 8 + 0.5)); }
             rf_lut[(size_t)((ph * (nrf / 8) + by) * 256 + v)] = cf(z);
         }
-        if (R == 5) v5.reset(new Vcore5(ctx.get(), "a")); else v25.reset(new Vcore25(ctx.get(), "a"));
+        if (W == 40) v5w.reset(new Vcore5w(ctx.get(), "a")); else if (R == 5) v5.reset(new Vcore5(ctx.get(), "a")); else v25.reset(new Vcore25(ctx.get(), "a"));
     }
-    template <class F> auto with(F f) { return R == 5 ? f(*v5) : f(*v25); }
+    template <class F> auto with(F f) { return W == 40 ? f(*v5w) : R == 5 ? f(*v5) : f(*v25); }
+    static uint64_t lane_out(const QData &d, int l) { return (d >> (20 * l)) & 0xFFFFF; }
+    static uint64_t lane_out(const VlWide<3> &d, int l) { return l ? (uint64_t)(d[1] >> 8) | (uint64_t)(d[2] & 0xFFFF) << 24 : (uint64_t)d[0] | (uint64_t)(d[1] & 0xFF) << 32; }
+    static void lanes_in(QData &d, uint64_t a, uint64_t b) { d = a | b << 20; }
+    static void lanes_in(CData &d, uint64_t a, uint64_t b) { // the ECP5 host: 4 samples a word, 2 ns apart
+        d = 0; for (int k = 0; k < 4; k++) d = (CData)(d | ((a >> (10 * k + 5)) & 1) << k | ((b >> (10 * k + 5)) & 1) << (4 + k)); }
     double now() const { return ck.t((double)n * Tw); }
 
     template <class V> void word(V &v) {
         // ---- the modules, and what goes out
         double t = now();
-        uint64_t rxw = 0;
+        uint64_t rxw[2] = {0, 0}; const uint64_t full_word = (1ull << W) - 1;
         for (int l = 0; l < 2; l++) {
             Radio &q = r[l];
             bool fitted = S.fitted[tag - 'A'][l];
-            uint32_t w = (uint32_t)(v.txdata >> (20 * l)) & 0xFFFFF;
+            uint64_t w = lane_out(v.txdata, l);
             bool dis = (v.tx_dis >> l) & 1;
             if (fitted) {
                 Module &m = q.m;
@@ -109,36 +119,36 @@ struct Host {
                 if (dis != q.last_dis) { (dis ? q.dis_rise : q.dis_fall) = t; q.last_dis = dis; }
                 if (m.pa > 0.05 && m.sw > 0.05) q.t_pa_rx += Tw;
             }
-            if (!S.air) { q.bits[0] = 0; continue; }
+            if (!S.air || !fitted) { q.bits[0] = 0; continue; }
             // the envelope, per_env bits a step; the bit at count c has its centre at (c + 1/2) / Rb
             float drive = fitted ? (float)(q.m.chain * q.m.pa * (1 - q.m.sw) * std::pow(10.0, -q.m.att_db / 20)) : 0.f;
             float loamp = fitted ? (float)q.m.chain : 0.f;
-            bool still = w == 0 || w == 0xFFFFF;
-            for (int e = 0; e < 20 / per_env; e++) {
+            bool still = w == 0 || w == full_word;
+            for (int e = 0; e < W / per_env; e++) {
                 for (int k = 0; k < per_env; k++) { q.bits[0] = (q.bits[0] << 1) | ((w >> (e * per_env + k)) & 1); }
-                uint64_t c = n * 20 + (uint64_t)(e * per_env + per_env - 1);
+                uint64_t c = n * (uint64_t)W + (uint64_t)(e * per_env + per_env - 1);
                 const cf *tab = &rf_lut[(size_t)((c & 7) * (uint64_t)(nrf / 8) * 256)];
                 cf z = 0;
                 for (int by = 0; by < nrf / 8; by++) z += tab[by * 256 + (int)((q.bits[0] >> (8 * by)) & 255)];
                 if (still) z = 0;
-                size_t at = (size_t)((n * (20 / per_env) + e) & ((1u << Radio::LOG) - 1));
+                size_t at = (size_t)((n * (uint64_t)(W / per_env) + (uint64_t)e) & ((1u << Radio::LOG) - 1));
                 q.lo[at] = z * loamp; q.sent[at] = z * drive;
             }
             // what leaves the jack when the pattern is not the code: must be nothing
             if (drive > 1e-4f) {
-                size_t at = (size_t)((n * (20 / per_env)) & ((1u << Radio::LOG) - 1));
+                size_t at = (size_t)((n * (uint64_t)(W / per_env)) & ((1u << Radio::LOG) - 1));
                 double p = std::norm(q.sent[at]);
                 q.pow_code = std::max(q.pow_code, p); q.n_code++;
             }
         }
         // ---- what comes in, 5 or so samples of the envelope, each per_env bits
         for (int l = 0; l < 2 && S.air; l++) {
-            uint32_t w = 0;
+            uint64_t w = 0;
             int o = S.link ? tag - 'A' : 1 - (tag - 'A'), ol = S.link ? 1 - l : l;
             if (S.fitted[tag - 'A'][l]) w = receive(r[l], *host[o], host[o]->r[ol], t);
-            rxw |= (uint64_t)w << (20 * l);
+            rxw[l] = w;
         }
-        v.rxdata = rxw;
+        lanes_in(v.rxdata, rxw[0], rxw[1]);
         // ---- side band
         int scl = 0, sda = 0, abs = 0, fault = 0;
         for (int l = 0; l < 2; l++) {
@@ -151,18 +161,18 @@ struct Host {
         v.scl = scl; v.sda = sda; v.mod_abs = abs; v.tx_fault = fault; v.los = 0; v.gt_ok = 3; v.gt_status = 0xFFFF;
         // ---- the clocks: the register clock is 125 MHz
         v.clk = 1; v.eval();
-        bool c = R == 5 ? (n & 1) : true;
+        bool c = R == 5 && W == 20 ? (n & 1) : true;
         v.clk = 0; v.cfg_clk = c; v.eval();
         if (c) { v.cfg_clk = 0; v.eval(); }
         n++;
     }
-    uint32_t receive(Radio &q, Host &o, Radio &s, double t) {
+    uint64_t receive(Radio &q, Host &o, Radio &s, double t) {
         const double lat = S.lat, sig = S.sig, nz = S.nz;
         static const double full = 0.0592;      // rms of the coded carrier's envelope: 10^(level/20), level -24.55 dB of a square wave (patterns' info.json)
         double d = S.distance + S.speed * t + 0.5 * S.accel * t * t;
-        if (q.m.sw < 0.1 || q.m.ifa < 0.3) return (uint32_t)rng() & 0xFFFFF;       // the receiver is off: anything
+        if (q.m.sw < 0.1 || q.m.ifa < 0.3) return rng() & ((1ull << W) - 1);       // the receiver is off: anything
         // the signal at the clock reading T of its sender, for this word's first and last sample
-        int ne = 20 / per_env;
+        int ne = W / per_env;
         double Tb0 = (double)n * Tw, Tb1 = Tb0 + Tw, Ta0, Ta1;
         {
             double te0 = t - lat - d / C0, dv = (S.speed + S.accel * t) / C0;
@@ -175,7 +185,7 @@ struct Host {
         cf rot = cf(std::polar(1.0, std::fmod(ph0, 2 * M_PI))), dr = cf(std::polar(1.0, dph));
         double pos = Ta0 * FE - 1.0 / 2, dpos = (Ta1 - Ta0) * FE / ne;      // sample e sits at (e + 1) / FE - half a bit, near enough: a constant
         float gs = (float)(sig / full) * (float)q.m.sw, gn = (float)(nz / std::sqrt(2.0)) * 1.f;
-        uint32_t w = 0;
+        uint64_t w = 0;
         size_t nt = rng() & (noise_table.size() - 1);
         const float off = (float)(S.offset * nz * full * std::sqrt(2.0) * 0.4);
         const double jit = S.jitter;
@@ -190,11 +200,13 @@ struct Host {
             cf l = q.lo[(size_t)((n * (uint64_t)ne + (uint64_t)e) & ((1u << Radio::LOG) - 1))];
             float y = q.m.ifa > 0.3 && q.m.sw > 0.1 ? (z * std::conj(l)).real() : 1e-9f * noise_table[(nt + (size_t)e + 7) & (noise_table.size() - 1)].real();
             if (jit > 0) { cf j2 = noise_table[(nt + (size_t)e + 77) & (noise_table.size() - 1)]; y += (float)(2 * M_PI * 187.5e6 * jit) * j2.real() * (float)(sig * 1.0) * std::abs(l); }
-            q.if_at = (q.if_at + 1) & 63; q.ifs[(size_t)q.if_at] = y;
+            q.if_at = (q.if_at - 1) & 63; q.ifs[(size_t)q.if_at] = q.ifs[(size_t)q.if_at + 64] = y;
+            const float *past = &q.ifs[(size_t)q.if_at];
             for (int p = 0; p < per_env; p++) {
                 float u = 0;
-                for (int j = 0; j < ntap; j++) u += iff[(size_t)(j * per_env + p)] * q.ifs[(size_t)((q.if_at - j) & 63)];
-                w |= (uint32_t)(u > off) << (e * per_env + p);
+                const float *c0 = &iff[(size_t)(p * ntap)];
+                for (int j = 0; j < 48; j++) u += c0[j] * past[j];
+                w |= (uint64_t)(u > off) << (e * per_env + p);
             }
         }
         return w;
@@ -208,7 +220,7 @@ static void both(Host *h) { // one word of h, the other host kept level with it
     while (o->now() < h->now()) o->step();
     h->step();
 }
-static void cfg_edge(Host *h) { both(h); if (h->R == 5) both(h); }
+static void cfg_edge(Host *h) { both(h); if (h->R == 5 && h->W == 20) both(h); }
 uint32_t rd(uint32_t off) {
     Host *h = cur;
     return h->with([&](auto &v) {
@@ -243,7 +255,7 @@ void wait_us(unsigned us) {
 int i2c_dev(int, int, const uint8_t *, int, uint8_t *, int) { return -2; }
 
 int main(int argc, char **argv) {
-    if (argc < 4) { fprintf(stderr, "usage: rsim DIR 5|2.5 5|2.5 [name=value ...]\n"); return 2; }
+    if (argc < 4) { fprintf(stderr, "usage: rsim DIR 5|2.5|5w40 5|2.5|5w40 [name=value ...]\n"); return 2; }
     std::string dir = argv[1];
     Netlist nl; nl.load(dir + "/nets.txt");
     for (int k = 4; k < argc; k++) { std::string s = argv[k]; size_t e = s.find('='); if (e != std::string::npos) P[s.substr(0, e)] = atof(s.c_str() + e + 1); }
@@ -251,7 +263,7 @@ int main(int argc, char **argv) {
     Host h[2];
     auto clocks = [&] { for (int k = 0; k < 2; k++) { std::string c(1, h[k].tag); h[k].ck.x = P["ppm" + c] * 1e-6; h[k].ck.o = P["off" + c]; h[k].ck.r = P["ramp" + c] * 1e-6; } };
     for (int k = 0; k < 2; k++) {
-        host[k] = &h[k]; h[k].tag = (char)('A' + k); h[k].R = atof(argv[2 + k]) > 4 ? 5 : 2; h[k].rng.seed((uint64_t)P["seed"] * 77 + (uint64_t)k);
+        host[k] = &h[k]; h[k].tag = (char)('A' + k); h[k].R = atof(argv[2 + k]) > 4 ? 5 : 2; h[k].W = strstr(argv[2 + k], "w40") ? 40 : 20; h[k].rng.seed((uint64_t)P["seed"] * 77 + (uint64_t)k);
         h[k].load(dir);
         for (int l = 0; l < 2; l++) { Module &m = h[k].r[l].m; m.build(nl, k * 2 + l); m.wire(); m.ramp = 1e-3; }
         // the identity, as tools/identity.py writes it
@@ -261,7 +273,7 @@ int main(int argc, char **argv) {
     }
     clocks(); refresh();
     // a clock that starts late or early: the hosts' word counts begin at the reading 0 or later
-    for (auto &x : h) { x.n = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
+    for (auto &x : h) { x.n = x.base = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
     auto slow = [&] { for (auto &x : h) for (auto &q : x.r) q.m.tau_rise = P["slowdis"] > 0 ? P["taudis"] : 20e-9 / 2.2; };
     slow();
     cur = &h[0];
@@ -278,6 +290,7 @@ int main(int argc, char **argv) {
             double t = host[0]->now();
             if (c == "time") printf("%.15g\n", t);
             else if (c == "diff") printf("%.17g\n", h[0].ck.T(t) - h[1].ck.T(t));          // A's clock less B's, s, at A's time now
+            else if (c == "base") printf("%.17g %.17g\n", (double)h[0].base * h[0].Tw, (double)h[1].base * h[1].Tw);      // each clock's reading at the gateware's word 0
             else if (c == "clocks") printf("%.17g %.17g %.17g %.17g %.17g %.17g\n", h[0].ck.x, h[0].ck.o, h[0].ck.r, h[1].ck.x, h[1].ck.o, h[1].ck.r);
             else printf("%.17g\n", P[c]);
         }
