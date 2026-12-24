@@ -69,7 +69,8 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 - **The register bus** (`tb/tb_axil.v`): 800 writes and reads with a master that is ready always, late and at random.
 - **The correlators' multipliers** (`tb/tb_mul.v`): every pair of factors, 524 288, right in both forms of `rtl/re_mul.v`: the plain one for Vivado and the simulators, and the ECP5's own multiplier
   by name for Yosys, there against a model of the cell. By name because in the full ECP5 node one placement of two reached 114 of 125 MHz: the multiplier stood 57 columns from its registers. The core alone does
-  not show it (170 to 185 MHz with four seeds, before and after).
+  not show it (170 to 185 MHz with four seeds, before and after). The full node does: 158.7, 114.0, 126.4 and 158.5 MHz with seeds 1 to 4 before, 154.3 and 142.3 with seeds 1 and 2 after
+  (built by the node's session, 2026-12-24). The slowest path there is now `slot` to `want` in `re_slots.v`, 7.0 of 8 ns.
 
 ## What the builds say (Vivado 2024.1, 2026-12-24)
 
