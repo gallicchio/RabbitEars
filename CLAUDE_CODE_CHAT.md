@@ -186,3 +186,7 @@ Sources:
 - [ONET8501P at another distributor](https://www.part-elec.com/product/texas-instruments-ti_ONET8501PBRGTR.html)
 - [JLCPCB's impedance calculator](https://jlcpcb.com/impedance)
 - [JLCPCB stack-ups collected for Altium](https://github.com/kornilovvp/jlcpcb-altium-stackup)
+
+## Prompt 3 (2026-12-24, about 03:30)
+
+> Do the simulation on bell. You will need to share cores. Do the design reviews with Astra through copilot and Kimi through open router. Design the cage to be light and so that I can just order it without fuss. Your picks for everything else.

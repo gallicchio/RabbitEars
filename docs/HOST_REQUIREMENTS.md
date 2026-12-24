@@ -10,7 +10,7 @@ host.
 (Prompt 2 in `CLAUDE_CODE_CHAT.md` here): "Yes, pass your ECP5 requirements to the other agent as
 a hard requirement from me."
 
-Version 4, 2026-12-23 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
+Version 5, 2026-12-24 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
 budget, not a data sheet, and may only get easier.
 
 ## The nine requirements
@@ -38,6 +38,20 @@ budget, not a data sheet, and may only get easier.
   RAM), a one-bit correlator for the received signal, and a 1 kHz loop. Small beside the White
   Rabbit core; a count will follow with the gateware.
 
+## What the module does not care about: 10 MHz, 125 MHz or both
+
+Jason asked on 2026-12-24 for at least 10 MHz and 125 MHz at the node's jacks. Nothing in the module
+depends on which reference the node takes in or gives out: it has no oscillator, and its carrier and
+local oscillator are made from the host's 5.0 Gb/s lane. H1 to H9 stand as they are, as long as the
+250 MHz (or 200 MHz) of H2 stays.
+
+- **The link's targets are times, so they are the same at both jacks:** 5 ps rms and 20 ps over a
+  flight. In phase, 5 ps is 0.02 degrees at 10 MHz and 0.2 degrees at 125 MHz.
+- **Make the 125 MHz as the 10 MHz is made:** a pattern from the FPGA, retimed by a flip-flop on the
+  250 MHz oscillator. A free-running divide by 2 can start in two phases 4 ns apart, and at a 125 MHz
+  jack that is a 4 ns step in time which this link neither sees nor corrects. A retimed pattern is
+  where the FPGA put it, so its edge can be tied to the 1 pps (125 000 000 whole periods in a second).
+
 ## How the node uses it
 
 - **Transmit slot (about 100 µs):** TX_DISABLE low. The DCU1 lane plays the coded carrier. At
@@ -61,3 +75,4 @@ budget, not a data sheet, and may only get easier.
 | 2 | 2026-12-23, later the same evening | H2: 5.0 Gb/s is the working rate, 4.0 is a bench fallback only, and **3.75 is withdrawn** (version 1 wrongly said it works). The reference clocks asked for, 200 or 250 MHz, are the same |
 | 3 | 2026-12-23, about 23:15 | H6: an upper limit, 3.45 V at the contacts (the module's IF amplifier is rated to that). Nothing else. For information: the module does not ground contact 9, so an SFP+ host may drive RS1 |
 | 4 | 2026-12-23, about 23:45 | H9 is new: three rules for the gateware, found by an independent review of the module's circuit. H1 to H8 are unchanged, and the node's board needs nothing new if its TX_DISABLE line has no pull-down of its own |
+| 5 | 2026-12-24, about 03:50 | no requirement changed; a section says that 10 MHz and 125 MHz jacks are both fine, and how to make the 125 MHz |

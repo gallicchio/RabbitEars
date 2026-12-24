@@ -12,9 +12,10 @@ ground vias (31.6 to 33.4, 1.1 to 2.9): nothing stands under those either.
 TONGUE = (7.5, 9.2)             # length, width: the part inside the host's connector and the module's open tail
 BODY_W = 11.4                   # inside the shell: 13.4 less 1.0 a side
 BEZEL = 44.3
-NOSE_W = 13.4                   # outside the cage: 15.7 at most (A + 2 E), so a shell wall of 1.0 fits
+NOSE_W = BODY_W                 # the shell steps outward at the bezel, so the board must not (mech/shell.py)
 LENGTH = 53.3
-HEAT = (37.6, 1.1, 40.8, 4.4)   # bare on the underside
+HEAT = (37.6, 1.1, 40.8, 4.4)   # no part here on the underside
+BARE = (38.0, 1.2, 40.7, 4.3)   # no solder mask here either: a thermal pad joins it to the shell's block (mech/shell.py)
 TALL_UNDER = 1.6                # what fits below the board: 2.25 (N) less a 0.5 floor, less 0.15 [est]
 
 T, B = "T", "B"

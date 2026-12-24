@@ -40,7 +40,7 @@ RF = PR.RF_NETS
 def outline(b):
     (tl, tw), h, n = P.TONGUE, P.BODY_W / 2, P.NOSE_W / 2
     q = tw / 2
-    half = [(0, -q), (tl, -q), (tl, -h), (P.BEZEL, -h), (P.BEZEL, -n), (P.LENGTH, -n)]
+    half = [(0, -q), (tl, -q), (tl, -h)] + ([(P.BEZEL, -h), (P.BEZEL, -n)] if n != h else []) + [(P.LENGTH, -n)]
     pts = half + [(x, -y) for x, y in reversed(half)]
     for a, c in zip(pts, pts[1:] + pts[:1]):
         s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
@@ -50,6 +50,17 @@ def outline(b):
         s.SetWidth(mm(0.05))
         b.Add(s)
     return pts
+
+
+def bare(b):
+    """The solder mask's opening under the power amplifier."""
+    s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT)
+    s.SetStart(V(P.BARE[0], P.BARE[1]))
+    s.SetEnd(V(P.BARE[2], P.BARE[3]))
+    s.SetLayer(pcbnew.B_Mask)
+    s.SetWidth(0)
+    s.SetFilled(True)
+    b.Add(s)
 
 
 def width_at(x):
@@ -87,6 +98,7 @@ def main():
     tb.SetDate(BI.DATE)
     tb.SetRevision(BI.REV)
     outline(b)
+    bare(b)
     nets = {}
     for n in c.nets:
         nets[n] = pcbnew.NETINFO_ITEM(b, n)
