@@ -62,10 +62,11 @@ tx = [TAP, ("PE43711 attenuator, least setting", -2.6, 2.6, None, "[ds] typ near
       ("TQP5525 at 3.3 V", 30.5, 7.0, 27.0, "[ds] 30.5 dB at 3.3 V; P1dB scaled from +32 at 5 V [est]"),
       SW, BPF_ANT, LINE(0.4)]
 rx = [LINE(0.4), BPF_ANT, SW, SW, LNA, BPF_IN, LNA, LINE(0.3),
-      ("LTC5510 mixer, 3.3 V", 0.0, 13.0, 8.0, "[est] its sheet is specified to 3 GHz in; 1.5 dB, 11.6 dB there"),
-      ("IF band-pass, 150 to 280 MHz", -2.0, 2.0, None, "[est]"),
+      ("HHM1752A2 balun and its match", -1.9, 1.9, None, "[ds] 1.2 at most, and 0.7 [sim] sim/networks.py"),
+      ("LTC5510 mixer, 3.3 V", 0.5, 13.0, 8.0, "[est] about +0.7 at 5.8 GHz and 5 V in its sheet's page 26; noise by guess, 11.6 at 3 GHz"),
+      ("lattice and IF band-pass", -1.8, 1.8, None, "[sim] sim/networks.py"),
       ("TRF37D73 IF amplifier", 20.0, 3.3, 16.0, "[ds] near 200 MHz: 20 dB, read from its curve"),
-      ("6 dB pad", -6.0, 6.0, None, "protects the limiter's input")]
+      ("3 dB pad", -3.0, 3.0, None, "keeps the limiter's input under its 2.5 V limit")]
 
 if __name__ == "__main__":
     print("carrier %.1f, LO %.1f, IF %.1f MHz; pattern %.1f Gb/s; LO's copy at %.1f MHz" % (FC, LO, IF, RATE / 1e3, 2 * RATE - LO))

@@ -45,7 +45,7 @@ def _save(c):
     with open(CACHE + ".lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         disk = _load()
-        for k, v in c.items():
+        for k, v in list(c.items()):
             if k not in disk or str(v.get("t", "")) >= str(disk[k].get("t", "")) if isinstance(v, dict) else True:
                 disk[k] = v
         tmp = "%s.%d.tmp" % (CACHE, os.getpid())

@@ -4,8 +4,8 @@ An open 5.8 GHz radio in an SFP module. Two of them, each in a host that runs ou
 the hosts' clocks together to a few picoseconds by two-way time transfer, with one drone FPV
 antenna each.
 
-**Status (2026-12-23): the architecture, the frequencies and the main parts are chosen from data
-sheets and a budget. There is no schematic and no board. Nothing is measured.** Marks: [ds] a data
+**Status (2026-12-23): the circuit exists as a checked netlist (129 parts), and every part has a
+place on the SFP outline with no overlap. No track is routed. Nothing is measured.** Marks: [ds] a data
 sheet, [INF] the SFP agreement INF-8074i, [sim] a script in `sim/`, [est] an estimate.
 
 ## 1. Decisions
@@ -41,6 +41,10 @@ host TD ─ limiter ─ filter ─ amp ─ filter ─ amp ─┬─ 75 ohm tap �
 host RD ─ limiter ─ pad ─ IF amp ─ IF filter ─ mixer ─ amp ─ filter ─ amp ─ switch ─────┘
 ```
 
+The circuit itself is `gen/circuit.py`: every part, pin and net, with the reasons beside them.
+`python3 gen/circuit.py` checks supplies, logic levels, back-powering and the transmit interlock in
+four states of the board, and writes the netlist and `mfg/bom.csv`.
+
 One chain makes both the transmit signal and the local oscillator, because the host plays one at a
 time. Levels from `sim/chain_budget.py`:
 
@@ -49,8 +53,8 @@ time. Levels from `sim/chain_budget.py`:
 | Out of the first limiter, near 5.8 GHz | -20 dBm [arithmetic] |
 | At the antenna jack | +18 dBm |
 | LO at the mixer | -1.9 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
-| Receiver noise figure | 3.8 dB; 6.8 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
-| Signal to noise density at 1 km, two 2 dBi antennas | 81 dB-Hz: 0.09 ps in a 1 kHz loop, with half the time spent receiving |
+| Receiver noise figure | 3.9 dB; 6.9 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
+| Signal to noise density at 1 km, two 2 dBi antennas | 81 dB-Hz: 0.10 ps in a 1 kHz loop, with half the time spent receiving |
 | At 10 km, a dish adding 20 dB | the same |
 | Supply | 545 mA transmitting, 292 receiving, 1.4 W average [est] |
 
@@ -63,13 +67,15 @@ Stock is JLCPCB's on 2026-12-23.
 | Limiters, 2 | ONET8501P | **8** | 11 GHz, 25 ps edges, 600 mV out [ds]. Too few for five boards: buy elsewhere, or find a second source |
 | Filters, 3 | TDK DEA165538BT-2236B1-H | 3051 | 1.2 dB; 27 dB at 4.4 to 4.6 GHz [ds]. TDK marks it not for new designs |
 | Antenna filter | TDK DEA165538BT-2263A1-H | 2638 | 0.63 dB, takes 31 dBm [ds] |
-| Amplifiers, 4 | SKY65404-31 | 1327 | 13 dB, 1.0 dB noise, 3 V [ds]. CostasLink lost 15 dB at 5.8 GHz to where its 0.5 pF input capacitor was laid: section 7 |
+| Amplifiers, 4 | SKY65404-31 | 1327 | 13 dB, 1.0 dB noise, 3 V [ds]. CostasLink lost 15 dB at 5.8 GHz to where its 0.5 pF input capacitor was laid: section 8 |
 | Attenuator | PE43711 | 1038 | 31.75 dB; starts at full attenuation in serial and latched modes [ds] |
 | Power amplifier | TQP5525 | 99 | 30.5 dB and +22 dBm linear at 3.3 V; on in 0.4 µs [ds] |
 | Switches, 2 | BGS12WN6 | **26** | 0.46 dB; 26 to 28 dB of isolation; 160 ns; 26 dBm continuous [ds] |
-| Mixer | LTC5510 | 33 | 3.3 V, 0 dBm LO, on in 0.6 µs [ds]. **Specified to 3 GHz at its input**; it reaches 6 GHz with a match to be found |
+| Mixer | LTC5510 | 33 | 3.3 V, 0 dBm LO, on in 0.6 µs [ds]. Its sheet's page 26 shows it working to 6 GHz, with about 0.7 dB of gain near 5.8 GHz at 5 V |
+| Mixer's balun | TDK HHM1752A2 | 3935 | 1.6 x 0.8 mm, 50 to 200 ohm [ds]. 0.8 nH a side and 0.3 pF bring it to the mixer: 0.7 dB lost, 2.5 without them [sim]. TDK marks it not for new designs |
 | IF amplifier | TRF37D73 | 1119 | 20 dB at 3.3 V [ds] |
-| Control | TLA2528 (3563) or ADS7128 (2414), an identity EEPROM, a temperature sensor | | the pins start as inputs [ds, ADS7128], so nothing is on until it is told |
+| Supplies | TPS22965, TPS7A2030 | 6218, 29377 | A slow-start switch, so that plugging in draws about 6 mA of charging current [arithmetic]; and a quiet 3.0 V for the timing chain, so that the amplifier's 0.4 A steps stay out of it |
+| Control | ADS7128, an identity EEPROM, a temperature sensor | 2414 | the pins start as inputs [ds, ADS7128], so nothing is on until it is told |
 
 ## 5. Rules the circuit must keep
 
@@ -89,14 +95,37 @@ Mb/s each way at 1 km is reasonable [est]: enough for ssh and live telemetry, no
 gateware, so the module does not change. The frame gets a timing part and a data part from the
 start.
 
-## 7. Open, in the order they matter
+## 7. The floorplan
 
-1. **The mixer at 5.8 GHz.** Its data sheet specifies the input to 3 GHz. Find the input match from
-   its curves, or choose a mixer made for the band (HMC219B: 2.5 to 7 GHz, but 13 dBm of LO).
-2. **The limiter's supply:** 8 in stock.
-3. **Heat:** 1.4 W in a closed SFP shell, most of it in the PA.
-4. **The LNA's input network,** laid with its capacitor on the pin's own pad, and checked by a model
-   of the copper before ordering (CostasLink rev B, row 8).
-5. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
-6. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
-7. **The shell and its latch:** machined, printed, or taken from a stock module.
+![Every part in its place on the SFP outline](docs/images/floorplan.png)
+
+`gen/place.py` holds the places, `gen/board.py` makes `hardware/RabbitEars.kicad_pcb` and measures it.
+
+- **The board is 53.3 mm long:** 44.3 in the cage and 9.0 outside, where it is 13.4 mm wide, then the
+  SMA jack. An SFP module may be 15.7 mm wide there [INF table 1], so the cages beside stay free.
+- **Parts fill 42 % of the top and 34 % of the underside.** KiCad's rule check finds no fault with
+  the parts as placed; its 353 open connections are the routing still to do.
+- **The 5.8 GHz connections are about 1 mm each,** but for three: antenna 7 mm, switch to switch 5,
+  and the LO's 4 [straight lines].
+- **Each amplifier's input capacitor stands 0.4 mm from its pin** (4 mm on the CostasLink board that
+  lost 15 dB).
+- **Nothing stands under the power amplifier,** so its heat can go through the board to the shell.
+
+## 8. Open, in the order they matter
+
+1. **The routing and the copper's own effect at 5.8 GHz.** Check the amplifiers' inputs and the mixer's
+   match with a model of the real copper before ordering (CostasLink rev B, row 8).
+2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
+   with 26 dB of gain before it, 3 dB more would cost the receiver little.
+3. **Heat:** 1.4 W average in a closed shell, most of it in the power amplifier. Not yet calculated.
+4. **The shell and its latch:** not designed. The shell must carry heat and the antenna's pull.
+5. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
+   legs need 0.57 mm shims, or another jack.
+6. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
+7. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 46 order lines
+   carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
+   assembly come on top. So $100 is about where it lands, not safely under.
+8. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
+9. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+10. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
+    a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.

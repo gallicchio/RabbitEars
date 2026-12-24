@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Make hardware/RabbitEars.kicad_pcb: the outline of the SFP agreement and every part of gen/circuit.py where gen/place.py
+puts it, with its nets. Parts only: no copper is laid. Then measure the floorplan and stop if it does not hold.
+
+    python3 gen/board.py            writes the board, build/floorplan.json, prints the report; exit 1 on any fault
+
+Runs inside KiCad's own Python (it starts itself there through tools/kienv.py).
+"""
+import json
+import math
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+if "--inside" not in sys.argv:
+    import kienv
+    sys.exit(subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"], cwd=ROOT, stderr=subprocess.DEVNULL if "-q" in sys.argv else None).returncode)
+
+import pcbnew                                                           # noqa: E402
+import board_info as BI                                                 # noqa: E402
+import circuit                                                          # noqa: E402
+import footprints as FP                                                 # noqa: E402
+import place as P                                                       # noqa: E402
+
+OX, OY = 120.0, 80.0
+mm = pcbnew.FromMM
+V = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
+RF = ("PAT_P", "PAT_1", "CH_1", "CH_2", "CH_3", "CH_4", "CARRIER", "TX_1", "TX_2", "PA_IN", "PA_OUT", "PA_SW", "ANT_1", "ANT", "RX_1", "RX_2", "RX_3",
+      "RX_4", "RX_5", "RX_6", "RX_7", "MB_P", "MB_N", "MM_P", "MM_N", "MIX_P", "MIX_N", "LO_P", "LO_N")
+
+
+def outline(b):
+    (tl, tw), h, n = P.TONGUE, P.BODY_W / 2, P.NOSE_W / 2
+    q = tw / 2
+    half = [(0, -q), (tl, -q), (tl, -h), (P.BEZEL, -h), (P.BEZEL, -n), (P.LENGTH, -n)]
+    pts = half + [(x, -y) for x, y in reversed(half)]
+    for a, c in zip(pts, pts[1:] + pts[:1]):
+        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
+        s.SetStart(V(*a))
+        s.SetEnd(V(*c))
+        s.SetLayer(pcbnew.Edge_Cuts)
+        s.SetWidth(mm(0.05))
+        b.Add(s)
+    return pts
+
+
+def width_at(x):
+    return P.TONGUE[1] if x < P.TONGUE[0] else P.BODY_W if x < P.BEZEL else P.NOSE_W
+
+
+def rect(fp, layer):
+    """The part's outline on a layer, as (x0, y0, x1, y1) in board millimetres."""
+    r = None
+    for g in fp.GraphicalItems():
+        if g.GetLayer() == layer and g.Type() == pcbnew.PCB_SHAPE_T:
+            w = g.GetWidth() / 2
+            x = g.GetBoundingBox()
+            q = (x.GetLeft() + w, x.GetTop() + w, x.GetRight() - w, x.GetBottom() - w)
+            r = q if r is None else (min(r[0], q[0]), min(r[1], q[1]), max(r[2], q[2]), max(r[3], q[3]))
+    return None if r is None else tuple(round(pcbnew.ToMM(int(v)) - o, 3) for v, o in zip(r, (OX, OY, OX, OY)))
+
+
+def overlap(a, b, gap=0.0):
+    return min(a[2], b[2]) - max(a[0], b[0]) > gap and min(a[3], b[3]) - max(a[1], b[1]) > gap
+
+
+def main():
+    c = circuit.build()
+    faults = []
+    missing = [r for r in c.parts if r not in P.AT] + ["%s (not in the circuit)" % r for r in P.AT if r not in c.parts]
+    if missing:
+        print("no place for: " + " ".join(missing))
+        return 1
+    b = pcbnew.CreateEmptyBoard()
+    b.SetCopperLayerCount(6)
+    b.GetDesignSettings().SetBoardThickness(mm(1.0))
+    tb = b.GetTitleBlock()
+    tb.SetTitle(BI.NAME + ": floorplan, no copper yet")
+    tb.SetDate(BI.DATE)
+    tb.SetRevision(BI.REV)
+    outline(b)
+    nets = {}
+    for n in c.nets:
+        nets[n] = pcbnew.NETINFO_ITEM(b, n)
+        b.Add(nets[n])
+    fps, pads = {}, {}
+    for ref, inst in c.parts.items():
+        x, y, rot, side = P.AT[ref]
+        f = pcbnew.FootprintLoad(FP.OUT, FP.name_of(inst))
+        f.SetReference(ref)
+        f.SetValue(inst.value)
+        f.SetFPIDAsString("RabbitEars:" + FP.name_of(inst))
+        f.SetPosition(V(x, y))
+        b.Add(f)
+        if side == "B":
+            f.Flip(V(x, y), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        f.SetOrientationDegrees(rot)
+        f.Reference().SetVisible(False)
+        for p in f.Pads():
+            net = inst.net.get(p.GetNumber())
+            if net:
+                p.SetNet(nets[net])
+                q = p.GetPosition()
+                pads.setdefault(net, []).append((ref, p.GetNumber(), pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY))
+        fps[ref] = f
+    os.makedirs(BI.HW, exist_ok=True)
+    path = os.path.join(BI.HW, BI.NAME + ".kicad_pcb")
+    pcbnew.SaveBoard(path, b)
+
+    # ---- does it hold?
+    cy, body = {}, {}
+    for r, f in fps.items():
+        under = P.AT[r][3] == "B"
+        cy[r] = rect(f, pcbnew.B_CrtYd if under else pcbnew.F_CrtYd)
+        body[r] = rect(f, pcbnew.B_Fab if under else pcbnew.F_Fab) or cy[r]
+    refs = list(fps)
+    for i, r in enumerate(refs):
+        for s in refs[i + 1:]:
+            both = "J1" in (r, s) or "J2" in (r, s)
+            if P.AT[r][3] != P.AT[s][3] and not both:
+                continue
+            if overlap(cy[r], cy[s], 0.011):
+                if (r, s) in P.CLOSE or (s, r) in P.CLOSE:
+                    g = tuple(v + d for v, d in zip(body[r], (-0.12, -0.12, 0.12, 0.12)))
+                    if not overlap(g, body[s]):
+                        continue
+                    faults.append("%s and %s: bodies nearer than 0.12 mm" % (r, s))
+                else:
+                    faults.append("%s and %s: courtyards overlap by %.2f x %.2f" % (
+                        r, s, min(cy[r][2], cy[s][2]) - max(cy[r][0], cy[s][0]), min(cy[r][3], cy[s][3]) - max(cy[r][1], cy[s][1])))
+    for r, f in fps.items():                            # every pad 0.3 mm inside the edge
+        if r in ("J1", "J2"):
+            continue
+        for p in f.Pads():
+            q = p.GetBoundingBox()
+            x0, y0, x1, y1 = (pcbnew.ToMM(int(v)) - o for v, o in zip((q.GetLeft(), q.GetTop(), q.GetRight(), q.GetBottom()), (OX, OY, OX, OY)))
+            room = min(min(width_at(x0), width_at(x1)) / 2 - max(abs(y0), abs(y1)), P.LENGTH - x1, x0)
+            if room < 0.299:
+                faults.append("%s pad %s is %.2f mm from the edge" % (r, p.GetNumber(), room))
+        if P.AT[r][3] == "B" and overlap(cy[r], P.HEAT):
+            faults.append("%s stands under the power amplifier" % r)
+    lines = {}
+    for n in RF:
+        at = [q for q in pads[n] if q[0] not in ("C121", "C131", "C321", "C331")]
+        done, todo, tot, worst = [at[0]], at[1:], 0.0, 0.0
+        while todo:                                     # the shortest tree through its pads
+            d, k = min((math.dist(p[2:], q[2:]), q) for p in done for q in todo)
+            tot, worst = tot + d, max(worst, d)
+            done.append(k)
+            todo.remove(k)
+        lines[n] = round(tot, 2)
+    shunt = {}
+    for cap, u in P.CLOSE:
+        n = c.parts[cap].net["1"]
+        a = next(q for q in pads[n] if q[0] == cap)
+        d = next(q for q in pads[n] if q[0] == u)
+        shunt[cap] = round(math.dist(a[2:], d[2:]), 2)
+        if shunt[cap] > 0.8:
+            faults.append("%s is %.2f mm from its pin (CostasLink rev B, row 8)" % (cap, shunt[cap]))
+    area = {s: sum((q[2] - q[0]) * (q[3] - q[1]) for r, q in cy.items() if P.AT[r][3] == s and r not in ("J1", "J2")) for s in "TB"}
+    room = (P.BEZEL - P.TONGUE[0]) * P.BODY_W + (P.LENGTH - 5.7 - P.BEZEL) * P.NOSE_W + 3.2 * 9.2
+    print("%d parts, %d on top, %d under" % (len(fps), sum(v[3] == "T" for v in P.AT.values()), sum(v[3] == "B" for v in P.AT.values())))
+    print("courtyards fill %.0f %% of the top and %.0f %% of the underside" % (100 * area["T"] / room, 100 * area["B"] / room))
+    print("5.8 GHz lines, straight from pad to pad, mm: " + ", ".join("%s %.1f" % (k, v) for k, v in lines.items()))
+    print("  the longest: %s" % ", ".join("%s %.1f" % kv for kv in sorted(lines.items(), key=lambda kv: -kv[1])[:4]))
+    print("input capacitors, centre to pin, mm: " + ", ".join("%s %.2f" % kv for kv in sorted(shunt.items())))
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    json.dump(dict(lines=lines, shunt=shunt, faults=faults, courtyard=cy), open(os.path.join(ROOT, "build", "floorplan.json"), "w"), indent=1)
+    print("%d faults" % len(faults) + "".join("\n  " + f for f in faults))
+    return 1 if faults else 0
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.stdout.flush()
+    os._exit(code)                                      # KiCad's Python can fall over on the way out

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "RabbitEars")(type "KiCad")(uri "${KIPRJMOD}/lib/RabbitEars.pretty")(options "")(descr ""))
+)
