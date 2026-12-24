@@ -31,14 +31,14 @@ BLOCK = C("3p3")                # series-resonant near 5 GHz in 0201: the DC blo
 def supplies(c):
     """H6: 3.20 V or more at the contacts. The load switch starts the module slowly: 10 nF gives 3.9 ms a volt, so its 25 uF
     draw 6 mA, and the mixer's supply rises slower than the 1 ms its data sheet asks. The timing chain and the RF switches
-    run from a quiet 3.0 V, so that the amplifier's 400 mA steps do not reach them."""
+    run from a quiet 3.0 V, so that the amplifier's 400 mA steps do not reach them; so do the attenuator and the I2C parts,
+    which draw 3 mA together, and the ADC measures against it."""
     c.block = "supplies"
     c.rail("VHOST", 3.3, lo=3.20, hi=3.45, source="the host, both contacts joined (H6); 3.45 is the IF amplifier's limit")
     c.regulator("U901", "VOUT", "3V3", 3.3, 0.05, "VHOST", kind="switch", dropout=0.015, imax=1000)
     c.regulator("U902", "OUT", "3V0", 3.0, 0.015, "3V3", dropout=0.10, imax=300)
     c.filtered("3V3_RX", "3V3", 0.02)
     c.filtered("3V3_LIM", "3V3", 0.01)
-    c.filtered("3V3_D", "3V3", 0.01)
     c.add("U901", lib.tps22965(), VIN="VHOST", ON="VHOST", VBIAS="VHOST", GND="GND", CT="SS", VOUT="3V3")
     c.two("C901", C("1u"), "VHOST", "GND")
     c.two("C902", C("10n", "0402"), "SS", "GND")
@@ -49,8 +49,6 @@ def supplies(c):
     c.two("FB901", FB(), "3V3", "3V3_RX")
     c.two("C906", C("1u"), "3V3_RX", "GND")
     c.two("FB902", FB(), "3V3", "3V3_LIM")
-    c.two("FB903", FB(), "3V3", "3V3_D")
-    c.two("C907", C("1u"), "3V3_D", "GND")
 
 
 def host(c):
@@ -106,9 +104,9 @@ def transmit(c):
     Attenuator, power amplifier (Qorvo's circuit, at 3.3 V: R7 is 0 ohm and is left out), switch, filter, jack. L201 bleeds
     static from the antenna; 10 nH is near its own resonance at 5.8 GHz, so the line hardly sees it."""
     c.block = "transmit"
-    c.add("U201", lib.pe43711(), GND="GND", VDD="3V3_D", RF1="TX_1", RF2="TX_2", LE="ATT_LE", CLK="ATT_CLK", SI="ATT_SI",
-          **{"P/S": "3V3_D", "D0": "GND", "C16": "GND", "C8": "GND", "C4": "GND", "C2": "GND", "C1": "GND", "C0.5": "GND"})
-    c.two("C201", C("100n"), "3V3_D", "GND")
+    c.add("U201", lib.pe43711(), GND="GND", VDD="3V0", RF1="TX_1", RF2="TX_2", LE="ATT_LE", CLK="ATT_CLK", SI="ATT_SI",
+          **{"P/S": "3V0", "D0": "GND", "C16": "GND", "C8": "GND", "C4": "GND", "C2": "GND", "C1": "GND", "C0.5": "GND"})
+    c.two("C201", C("100n"), "3V0", "GND")
     c.two("C202", BLOCK, "TX_2", "PA_IN")
     c.add("U202", lib.tqp5525(), GND="GND", RF_IN="PA_IN", PA_EN="TX_ON", VCC1="3V3", VCC2="3V3", VCC3="3V3", DET="PA_DET", RF_OUT="PA_OUT")
     c.two("C203", C("100n"), "3V3", "GND")                               # VCC1
@@ -190,8 +188,8 @@ def intermediate(c):
 
 def control(c):
     c.block = "control"
-    c.two("R501", R("4k7"), "3V3_D", "TX_DISABLE")                       # wins against the 150 uA pull-down of an ECP5 not yet configured
-    c.two("R502", R("10k"), "3V3_D", "ARM_N")
+    c.two("R501", R("4k7"), "3V0", "TX_DISABLE")                       # wins against the 150 uA pull-down of an ECP5 not yet configured
+    c.two("R502", R("10k"), "3V0", "ARM_N")
     c.two("R503", R("10k"), "3V0", "CHAIN_OFF")
     c.two("R504", R("10k"), "TX_ON", "GND")
     c.two("R505", R("10k"), "ATT_LE", "GND")
@@ -208,16 +206,16 @@ def control(c):
     c.two("C505", C("220p"), "RX_WAIT", "GND")
     c.add("U502", lib.gate("inv"), A="RX_WAIT", Y="RX_ON", VCC="3V0", GND="GND")
     c.two("C501", C("100n"), "3V0", "GND")
-    c.add("U503", lib.ads7128(), AVDD="3V3_D", DVDD="3V3_D", GND="GND", DECAP="DECAP", SCL="SCL", SDA="SDA", IO0="PA_DET", IO1="ARM_N",
+    c.add("U503", lib.ads7128(), AVDD="3V0", DVDD="3V0", GND="GND", DECAP="DECAP", SCL="SCL", SDA="SDA", IO0="PA_DET", IO1="ARM_N",
           IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6="RATE_SEL_S", IO7="TX_ON_S")
     c.two("R509", R("10k"), "TX_ON", "TX_ON_S")                          # software can read what the interlock decided, not drive it
-    c.two("C502", C("1u"), "3V3_D", "GND")
+    c.two("C502", C("1u"), "3V0", "GND")
     c.two("C503", C("1u"), "DECAP", "GND")
-    c.add("U504", lib.eeprom(), SCL="SCL", SDA="SDA", VCC="3V3_D", GND="GND", WP="EE_WP")
-    c.two("R510", R("10k"), "3V3_D", "EE_WP")
+    c.add("U504", lib.eeprom(), SCL="SCL", SDA="SDA", VCC="3V0", GND="GND", WP="EE_WP")
+    c.two("R510", R("10k"), "3V0", "EE_WP")
     c.add("TP501", lib.tp(), **{"1": "EE_WP"})                           # ground it to write the identity
-    c.add("U505", lib.tmp117(), SCL="SCL", SDA="SDA", GND="GND", ADD0="GND", ALERT="TX_FAULT", **{"V+": "3V3_D"})
-    c.two("C504", C("100n"), "3V3_D", "GND")
+    c.add("U505", lib.tmp117(), SCL="SCL", SDA="SDA", GND="GND", ADD0="GND", ALERT="TX_FAULT", **{"V+": "3V0"})
+    c.two("C504", C("100n"), "3V0", "GND")
     c.must_rest_low("TX_ON", "the power amplifier's enable")
     for n in ("ATT_LE", "ATT_CLK"):
         c.must_rest_low(n, "the attenuator must keep its 31.75 dB")

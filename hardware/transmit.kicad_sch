@@ -1518,116 +1518,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "RabbitEars:PWR_3V3_D"
-			(power)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Value" "3V3_D"
-				(at 0 3.556 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "PWR_3V3_D_0_1"
-				(polyline
-					(pts
-						(xy -0.7620 1.2700)
-						(xy 0.0000 2.5400)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.0000 0.0000)
-						(xy 0.0000 2.5400)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.0000 2.5400)
-						(xy 0.7620 1.2700)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "PWR_3V3_D_1_1"
-				(pin power_in line
-					(at 0.00 0.00 90)
-					(length 0.00)
-					(name "3V3_D"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.02 1.02)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "RabbitEars:PWR_GND"
 			(power)
 			(pin_numbers
@@ -2359,14 +2249,14 @@
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/7d753772-56f6-b7e9-e2cc-cbcbd6ad5301" (reference "U201") (unit 1)))))
 	(global_label "TX_1" (shape input) (at 40.6400 101.6000 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "f288ba55-b9d7-b0c3-33d6-533b3461ba0e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 40.6400 101.6000 180) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "RabbitEars:PWR_3V3_D") (at 76.2000 83.8200 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
-		(uuid "3aaaada8-806b-df0b-bb77-04c5bc93f356")
+	(symbol (lib_id "RabbitEars:PWR_3V0") (at 76.2000 83.8200 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+		(uuid "c7f3913b-2503-3271-7ea8-43a1a147e669")
 		(property "Reference" "#PWR" (at 76.2000 83.8200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Value" "3V3_D" (at 76.2000 80.0100 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "3V0" (at 76.2000 80.0100 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "" (at 76.2000 83.8200 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 76.2000 83.8200 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Description" "" (at 76.2000 83.8200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "cbbb8748-3f20-f6ee-c0cc-7c86921161f8"))
+		(pin "1" (uuid "d96d8c8e-5af9-0ad4-c5c8-457a98084fee"))
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/7d753772-56f6-b7e9-e2cc-cbcbd6ad5301" (reference "#PWR") (unit 1)))))
 	(symbol (lib_id "RabbitEars:C") (at 91.4400 92.7100 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "47944fba-f1cb-57f5-b391-1afea6277267")

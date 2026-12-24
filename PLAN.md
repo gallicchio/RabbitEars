@@ -43,7 +43,8 @@ host RD ─ limiter ─ pad ─ IF amp ─ IF filter ─ mixer ─ amp ─ filte
 
 The circuit itself is `gen/circuit.py`: every part, pin and net, with the reasons beside them.
 `python3 gen/circuit.py` checks supplies, logic levels, back-powering and the transmit interlock in
-four states of the board, and writes the netlist and `mfg/bom.csv`.
+five states of the board, and writes the netlist and `mfg/bom.csv`. The same circuit is drawn as six
+KiCad sheets and a root (`hardware/`, by `gen/draw.py`); KiCad's own netlist of the drawing equals the model.
 
 One chain makes both the transmit signal and the local oscillator, because the host plays one at a
 time. Levels from `sim/chain_budget.py`:
@@ -51,12 +52,12 @@ time. Levels from `sim/chain_budget.py`:
 | Quantity | Value |
 |---|---|
 | Out of the first limiter, near 5.8 GHz | -20 dBm [arithmetic] |
-| At the antenna jack | +18 dBm |
-| LO at the mixer | -1.9 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
+| At the antenna jack | +17.7 dBm |
+| LO at the mixer | -2.2 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
 | Receiver noise figure | 3.9 dB; 6.9 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
 | Signal to noise density at 1 km, two 2 dBi antennas | 81 dB-Hz: 0.10 ps in a 1 kHz loop, with half the time spent receiving |
 | At 10 km, a dish adding 20 dB | the same |
-| Supply | 545 mA transmitting, 292 receiving, 1.4 W average [est] |
+| Supply | 545 mA transmitting, 288 receiving, 1.4 W average [est] |
 
 ## 4. The parts
 
@@ -80,7 +81,9 @@ Stock is JLCPCB's on 2026-12-23.
 ## 5. Rules the circuit must keep
 
 - **It transmits only if software armed it over I2C AND the host holds TX_DISABLE low.** Both rest
-  at off with resistors, so an unknown host, an unplugged pin and a reset all mean silence.
+  at off with resistors, so an unknown host and an unplugged pin mean silence. A host that resets while
+  it holds the module armed does NOT silence it by itself: ARM_N is a bit in U503 and stays until it is written or the 3.3 V
+  goes. Its TX_DISABLE does, if it rests high; the host rule H9 asks for both.
 - **Transmitting turns off the receive amplifiers, the mixer and the IF amplifier,** and the second
   switch opens. The first receive amplifier may see +10 dBm when off [ds]; two switches leave it
   about -33 dBm.
@@ -111,13 +114,38 @@ start.
   lost 15 dB).
 - **Nothing stands under the power amplifier,** so its heat can go through the board to the shell.
 
+### The copper
+
+`gen/stack.py` holds the layers, `gen/copper.py` the copper planned by hand, `gen/routes.json` what the open router
+(KiCadRoutingTools, `tools/route.py`) added for the slow lines.
+
+| Layer | Use |
+|---|---|
+| Top | parts, every 5.8 GHz line, the 5 Gb/s pairs |
+| In1 | ground, unbroken: what every line on the top is measured against |
+| In2 | both supplies and no signal: 3.3 V along the upper edge to the power amplifier, 3.0 V in the middle |
+| In3 | slow signals, ground between them |
+| In4 | ground, unbroken |
+| Bottom | parts, slow signals |
+
+- **The stack is JLCPCB's JLC06101H-7628A,** six layers, 1.016 mm [JLCPCB's own calculator, 2026-12-23]. A 0.32 mm line with
+  0.25 mm gaps is 50.3 ohm and loses 0.026 dB a millimetre at 5.8 GHz [sim, `sim/line_study.py`].
+- **The jack's pad is 49.4 ohm** with all four inner layers cut away under it, and 44 if the cut stops one layer short
+  [sim, `sim/launch_study.py`]. The jack's pin and the step at the end are not in that figure.
+- **Every amplifier's small ground land has three ground vias in it,** the power amplifier's 25. The order must ask for vias
+  filled and capped, since many stand in pads.
+
 ## 8. Open, in the order they matter
 
 1. **The routing and the copper's own effect at 5.8 GHz.** Check the amplifiers' inputs and the mixer's
    match with a model of the real copper before ordering (CostasLink rev B, row 8).
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.
-3. **Heat:** 1.4 W average in a closed shell, most of it in the power amplifier. Not yet calculated.
+3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
+   amplifier. Its junction stands about 20 K above the shell if a 0.5 mm pad of 3 W/mK joins the board to the
+   shell; with air there instead it would be 350 K, so **the pad is not optional**. The shell stands 32 K above
+   the air in a switch with fans and 39 K alone on a bench. In a cage in still air it is 81 K if the cage takes
+   nothing by touch, which would be too hot (the amplifier is specified to 85 C), so the shell must press on the cage.
 4. **The shell and its latch:** not designed. The shell must carry heat and the antenna's pull.
 5. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
@@ -125,7 +153,10 @@ start.
 7. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 46 order lines
    carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
    assembly come on top. So $100 is about where it lands, not safely under.
-8. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
-9. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
-10. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
+8. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector
+   (with every part at its best, 0 dB could put more than the switch's 26 dBm on it); set the thermometer's polarity
+   bit; keep the 3.0 V rail's drop to a few mV (the first limiter needs 2.95 V and gets 2.955 at worst).
+9. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
+10. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+11. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.

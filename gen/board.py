@@ -130,7 +130,7 @@ def main():
     if router:
         cu.bars()
         cu.routed(sys.argv[sys.argv.index("--router") + 1:])
-        path = os.path.join(ROOT, "build", "route", "in.kicad_pcb")
+        path = os.path.join(os.environ.get("ROUTE_DIR") or os.path.join(ROOT, "build", "route"), "in.kicad_pcb")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         shutil.copy(os.path.join(BI.HW, BI.NAME + ".kicad_pro"), path.replace("_pcb", "_pro"))
     else:
@@ -139,7 +139,11 @@ def main():
     cu.pours()
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     pcbnew.SaveBoard(path, b)
+    for k, n in cu.grids.items():                       # a chip's ground land with at least two ground vias in it, but for the two small slow ones
+        if n < 2 and k.split(".")[0] not in ("J2", "U503", "U505"):
+            faults.append("%s has %d ground vias in its land" % (k, n))
     if router:
+        print("\n".join(faults))
         return 1 if faults else 0
 
     # ---- does it hold?

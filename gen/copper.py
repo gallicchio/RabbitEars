@@ -13,13 +13,13 @@ import place as PL
 import stack
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROUTES = os.path.join(HERE, "routes.json")
+ROUTES = os.path.join(os.environ["ROUTE_DIR"], "routes.json") if "ROUTE_DIR" in os.environ else os.path.join(HERE, "routes.json")
 LAYER = {"F.Cu": pcbnew.F_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "In3.Cu": pcbnew.In3_Cu, "In4.Cu": pcbnew.In4_Cu, "B.Cu": pcbnew.B_Cu}
 W50 = 0.32                                              # 50.3 ohm beside ground at 0.25 mm (sim/line_study.json)
 VIA = (0.4, 0.2)                                        # pad, drill
 GAP = 0.1                                               # the rule (gen/project.py)
 APART = 0.45                                            # centre to centre: 0.25 mm between holes
-PLANE = {"GND": "In1.Cu", "3V3": "In2.Cu", "3V0": "In3.Cu"}   # a pad of one of these gets a via of its own
+PLANE = {"GND": "In1.Cu", "3V3": "In2.Cu", "3V0": "In2.Cu"}   # a pad of one of these gets a via of its own
 
 # ---- the lines laid by hand: net, width, points; "ref.pin" is a pad's centre
 LINES = [
@@ -43,19 +43,27 @@ LINES = [
     ("RD_P", 0.3, [(3.8, -1.85), "C412.2"]), ("RD_N", 0.3, [(3.8, -2.65), "C413.2"]),
     ("RDL_P", 0.2, ["U402.11", (8.2, -1.95), "C412.1"]), ("RDL_N", 0.2, ["U402.10", (8.45, -2.45), (8.25, -2.65), "C413.1"]),
 ]
+# two slow lines that the router found no way for: net, layer, width, points
+SLOW = [("RX_LOAD", "F.Cu", 0.2, ["U301.3", (42.7, -2.35), "R301.1"]),
+        ("3V0", "In3.Cu", 0.3, ["U302.6", (38.8, -1.8), (39.1, -1.5), (44.95, -1.5)]),      # the two switches, east of the 3.3 V
+        ("SS", "In3.Cu", 0.15, ["U901.6", (9.78, -0.38), (11.55, -0.38), (12.1, -0.93)])]
 E = 0.3                                                 # copper to the board's edge
 (TL, TW), H, N_ = PL.TONGUE, PL.BODY_W / 2 - E, PL.NOSE_W / 2 - E
 Q = TW / 2 - E
 BOARD = [(E, -Q), (TL + E, -Q), (TL + E, -H), (PL.BEZEL + E, -H), (PL.BEZEL + E, -N_), (PL.LENGTH - E, -N_)]
 BOARD = BOARD + [(x, -y) for x, y in reversed(BOARD)]
 box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]       # noqa: E731
+# both supplies on In2 and no signal there. 3.3 V: the west end, a finger to the regulator, the upper edge, then down to the power amplifier's
+# corner. 3.0 V: the rest. (With the router let onto the supply layers, its tracks cut the 3.0 V into islands.) In3 is the signals'.
+IN_3V3 = [(5.7, -5.4), (29.9, -5.4), (42.5, -5.4), (42.5, 5.4), (35.4, 5.4), (35.4, -0.85), (39.6, -0.85), (39.6, -3.8), (31.9, -3.8), (31.9, -4.5), (29.9, -4.5), (29.9, -3.8), (27.3, -3.8), (27.3, -1.5), (25.4, -1.5), (25.4, -3.8),
+          (17.0, -3.8), (17.0, 0.3), (15.5, 0.3), (15.5, 4.3), (13.2, 4.3), (13.2, 1.0), (10.7, 1.0), (10.7, 5.4), (5.7, 5.4)]
 # net, layer, polygon, priority, clearance
 ZONES = [("GND", "F.Cu", BOARD, 0, 0.2), ("GND", "B.Cu", BOARD, 0, 0.15), ("GND", "In1.Cu", BOARD, 0, 0.15), ("GND", "In4.Cu", BOARD, 0, 0.15),
          ("GND", "In2.Cu", BOARD, 0, 0.15), ("GND", "In3.Cu", BOARD, 0, 0.15),
-         ("3V3", "In2.Cu", box(5.7, -4.9, 43.9, 5.2), 2, 0.15), ("3V0", "In3.Cu", box(9.0, -4.9, 45.4, 5.2), 2, 0.15),
+         ("3V3", "In2.Cu", IN_3V3, 3, 0.15), ("3V0", "In2.Cu", box(10.6, -5.4, 39.8, 5.4), 2, 0.15), ("3V0", "In2.Cu", box(42.4, -5.4, 46.9, 5.4), 2, 0.15),
          ("VHOST", "F.Cu", box(3.6, -0.5, 7.0, 1.12), 3, 0.15), ("VHOST", "B.Cu", box(4.75, -0.5, 7.75, 1.35), 3, 0.1),
          ("3V3", "B.Cu", box(8.93, -0.3, 11.05, 1.4), 3, 0.1), ("3V3", "F.Cu", box(37.3, -0.52, 39.95, 1.25), 3, 0.1)]
-VIAS = [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3), (6.72, -0.1), (6.72, 0.9))] + \
+VIAS = [("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
        [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
 # no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
 VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
@@ -64,6 +72,32 @@ VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55
 BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 0.3, 28.6, 2.3), False), (("F.Cu",), box(22.0, 0.3, 28.3, 1.2), False),
         (("F.Cu",), box(46.7, -0.5, 47.9, 2.8), False), (("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"), box(47.3, -1.6, 53.3, 1.6), True),
         (("In1.Cu", "In4.Cu"), BOARD, False)]
+
+
+# no stitching via here: the supplies' narrow places on In2, where a row of them would cut the copper through
+NECKS = [box(5.7, -5.6, 42.6, -3.6), box(34.6, -4.0, 37.0, -0.6), box(11.0, -1.3, 17.2, 1.4), box(12.5, 4.1, 16.6, 5.6), box(35.0, -0.9, 42.6, 5.6), box(42.5, -5.6, 44.0, -2.0)]
+
+
+OVER_3V0 = [box(10.6, -5.4, 39.8, 5.4), box(42.4, -5.4, 46.9, 5.4)]
+
+
+def within(p, pts):
+    n, c = len(pts), False
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+        if (y0 > p[1]) != (y1 > p[1]) and p[0] < (x1 - x0) * (p[1] - y0) / (y1 - y0) + x0:
+            c = not c
+    return c
+
+
+def on_its_copper(net, x, y, r=0.33):
+    """Does a supply's via at (x, y) stand in that supply's own shape on In2, all round?"""
+    if net not in ("3V3", "3V0"):
+        return True
+    ring = [(x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4)) for k in range(8)]
+    if net == "3V3":
+        return all(within(q, IN_3V3) for q in ring)
+    return all(any(within(q, b) for b in OVER_3V0) and not within(q, IN_3V3) for q in ring)
 
 
 def seg_dist(p, a, b):
@@ -208,7 +242,7 @@ class Copper:
                  for dy in ([0] + [s * k * 0.05 for k in range(1, int(max(0, h / 2 - 0.12) / 0.05) + 1) for s in (1, -1)])]
         inpad.sort(key=lambda q: math.dist(q, (cx, cy)))
         for q in inpad:
-            if self.via_ok(net, *q):
+            if on_its_copper(net, *q) and self.via_ok(net, *q):
                 self.via(net, *q)
                 return 0.0
         for k in range(4, 37):                          # rings, 0.05 mm at a time, to 1.8 mm
@@ -218,7 +252,7 @@ class Copper:
                 q = (round(cx + d * math.cos(a), 3), round(cy + d * math.sin(a), 3))
                 near = [v for v in self.vias if v[0] == net and math.dist(v[1:3], q) < 0.05]
                 w_ = min(0.3, max(0.15, min(w, h)))
-                if (near or self.via_ok(net, *q)) and self.track_ok(net, L, (cx, cy), q, w_):
+                if (near or on_its_copper(net, *q) and self.via_ok(net, *q)) and self.track_ok(net, L, (cx, cy), q, w_):
                     if not near:
                         self.via(net, *q)
                     self.track(net, L, (cx, cy), q if not near else near[0][1:3], w_)
@@ -234,7 +268,14 @@ class Copper:
                 if not self.track_ok(net, "F.Cu", a, b, w):
                     self.faults.append("the planned line %s from (%.2f, %.2f) to (%.2f, %.2f) has no room" % (net, *a, *b))
                 self.track(net, "F.Cu", a, b, w)
-        for net, x, y in VIAS:
+        for net, layer, w, pts in SLOW:
+            pts = [self.at[p] if isinstance(p, str) else p for p in pts]
+            for a, b in zip(pts, pts[1:]):
+                if not self.track_ok(net, layer, a, b, w):
+                    self.faults.append("the planned line %s from (%.2f, %.2f) to (%.2f, %.2f) has no room" % (net, *a, *b))
+                self.track(net, layer, a, b, w)
+        for net, *q in VIAS:
+            x, y = self.at[q[0]] if isinstance(q[0], str) else q
             if not self.via_ok(net, x, y):
                 self.faults.append("the planned via of %s at (%.2f, %.2f) has no room" % (net, x, y))
             self.via(net, x, y)
@@ -301,7 +342,7 @@ class Copper:
         while y <= 6.21:
             x = 0.6
             while x < PL.LENGTH - 0.4:
-                if x > 4.4 and all(abs(x - v[0]) > 0.75 or abs(y - v[1]) > 0.75 or math.hypot(x - v[0], y - v[1]) > 0.75 for v in ground) and \
+                if x > 4.4 and not any(q[0][0] < x < q[2][0] and q[0][1] < y < q[2][1] for q in NECKS) and all(abs(x - v[0]) > 0.75 or abs(y - v[1]) > 0.75 or math.hypot(x - v[0], y - v[1]) > 0.75 for v in ground) and \
                         self.via_ok("GND", round(x, 3), round(y, 3), extra=0.05, own_pads=True):
                     self.via("GND", round(x, 3), round(y, 3))
                     ground.append((x, y))

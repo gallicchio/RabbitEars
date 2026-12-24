@@ -123,7 +123,7 @@ def chain(c):
     note(xn - 20 * G, y - 24 * G, "In a transmit slot the pattern is the coded 5787.5 MHz signal and goes down through 75 ohm to the attenuator. In a receive slot it is "
          "a 5575 MHz tone, the mixer's local oscillator, and goes right.", cols=52)
     sig(30.48, y - 16 * G, "TD: 5.0 Gb/s, 100 ohm, 500 to 2400 mVpp", cols=26)
-    sig(xn + G, y - 9 * G, "-1.9 dBm at the mixer (computed)", cols=20)
+    sig(xn + G, y - 9 * G, "-2.2 dBm at the mixer (computed)", cols=20)
 
 
 def transmit(c):
@@ -390,8 +390,7 @@ def host(c):
     flag("3V0", p[0] + 8 * G, p[1])
     finish(r)
     y2 = y + 34 * G
-    for k, (fb, cap, net, words) in enumerate((("FB901", "C906", "3V3_RX", "mixer and IF amplifier, 147 mA"), ("FB902", None, "3V3_LIM", "the second limiter, 48 mA"),
-                                               ("FB903", "C907", "3V3_D", "attenuator and control"))):
+    for k, (fb, cap, net, words) in enumerate((("FB901", "C906", "3V3_RX", "mixer and IF amplifier, 147 mA"), ("FB902", None, "3V3_LIM", "the second limiter, 48 mA"))):
         x0 = 154.94 + k * 32 * G
         flag("3V3", x0, y2)
         e = ser(fb, x0, y2, lead=2 * G)
@@ -443,7 +442,7 @@ def control(c):
     port(e[0], e[1] + G, "TX_ON_S", face="down", shape="output", size=1.0)
     finish(i, skip=("Y",))
     right_port(xy(i, "Y"), "RX_ON")
-    note(256.54, y - 14 * G, "It transmits only if TX_DISABLE is low AND software has made ARM_N low. Both rest high, so an unknown host, a missing one and a reset all mean "
+    note(256.54, y - 14 * G, "It transmits only if TX_DISABLE is low AND software has made ARM_N low. Both rest high: an unknown host or an unplugged pin means "
          "silence.\n- TX_ON high: power amplifier on, IF amplifier off.\n- RX_ON high: both switches to the receiver; receive amplifiers and mixer on. It rises 1.5 to 3 us after TX_ON falls, when the "
          "power amplifier is silent, and falls at once.\n"
          "- TX_ON_S lets software read the result. It cannot drive it: 10 k stands between.", cols=60)
@@ -464,7 +463,7 @@ def control(c):
     vser("R510", q[0] - 9 * G, q[1], dy=1, lead=0)
     e = sch.PLACED["R510"][0]
     bot = max((e.pin("1"), e.pin("2")), key=lambda z: z[1])
-    S_power_down("3V3_D", *bot)
+    S_power_down("3V0", *bot)
     finish(m)
     t = chip("U505", 292.1, y2, pin="SCL")
     decouple(t, ["V+"], ["C504"])

@@ -57,11 +57,13 @@ TAP = ("through the 75 ohm tap", _tap - 0.2, 0.2 - _tap, None, "[arithmetic] + p
 SW = ("BGS12WN6", -0.5, 0.5, None, "[ds] 0.46 typ at 5150-5925")
 LINE = lambda d: ("line, launch or pads", -d, d, None, "[est]")
 
-common = [("DC block, line", -0.3, 0.3, None, "[est]"), BPF_IN, LNA, BPF_IN, LNA]
+BLK = lambda n: ("another DC block" if n == 1 else "%d more DC blocks" % n, -0.12 * n, 0.12 * n, None, "[est] 3.3 pF 0201 with its pads")
+
+common = [("DC block, line", -0.3, 0.3, None, "[est]"), BPF_IN, BLK(1), LNA, BLK(1), BPF_IN, BLK(1), LNA]
 tx = [TAP, ("PE43711 attenuator, least setting", -2.6, 2.6, None, "[ds] typ near 6 GHz"),
       ("TQP5525 at 3.3 V", 30.5, 7.0, 27.0, "[ds] 30.5 dB at 3.3 V; P1dB scaled from +32 at 5 V [est]"),
       SW, BPF_ANT, LINE(0.4)]
-rx = [LINE(0.4), BPF_ANT, SW, SW, LNA, BPF_IN, LNA, LINE(0.3),
+rx = [LINE(0.4), BPF_ANT, SW, SW, LNA, BLK(1), BPF_IN, BLK(1), LNA, LINE(0.3),
       ("HHM1752A2 balun and its match", -1.9, 1.9, None, "[ds] 1.2 at most, and 0.7 [sim] sim/networks.py"),
       ("LTC5510 mixer, 3.3 V", 0.5, 13.0, 8.0, "[est] about +0.7 at 5.8 GHz and 5 V in its sheet's page 26; noise by guess, 11.6 at 3 GHz"),
       ("lattice and IF band-pass", -1.8, 1.8, None, "[sim] sim/networks.py"),
@@ -98,7 +100,7 @@ if __name__ == "__main__":
         js = 1e12 / (2 * math.pi * FC * 1e6) / math.sqrt(2 * 10 ** ((cn0 - 2.0 - 40) / 10))
         print("%6.3f km  %6.1f dB  %6.1f dBm  %5.1f dB-Hz  %6.3f ps         %6.3f ps   (antennas %+d dB)" % (d, fspl, pr, cn0, j, js, ga))
     mA = {"limiter 1 (ONET8501P)": (48, 48), "chain amplifiers, 2": (22, 22), "attenuator, switches, logic, sensors": (5, 5),
-          "power amplifier": (420, 0), "receive amplifiers, 2": (0, 22), "mixer, off in transmit slots (0.6 us)": (2, 94), "IF amplifier": (0, 53),
+          "power amplifier": (420, 0), "receive amplifiers, 2": (0, 22), "mixer, off in transmit slots (0.6 us)": (2, 90), "IF amplifier": (0, 53),
           "limiter 2": (48, 48)}
     t, r = (sum(v[i] for v in mA.values()) for i in (0, 1))
     print("\nsupply current, mA (typical; the PA is an estimate from 470 at +22 dBm OFDM)")

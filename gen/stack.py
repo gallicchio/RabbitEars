@@ -6,8 +6,8 @@ Layer Stackup dialog before ordering: JLCPCB changes its templates.
 
     F.Cu    parts and every 5.8 GHz line
     In1.Cu  ground, solid: the reference of every line on the top
-    In2.Cu  supplies first, control lines
-    In3.Cu  control lines, supplies
+    In2.Cu  the two supplies, no signals
+    In3.Cu  control lines, ground between them
     In4.Cu  ground, solid
     B.Cu    parts, control lines, the IF's middle
 """
@@ -21,7 +21,7 @@ THICKNESS = round(sum(t for _, _, t in STACKUP), 4)
 GROUND = ["In1.Cu", "In4.Cu"]
 FILLS = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]
 COPPER = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
-ROUTE = ["F.Cu", "In2.Cu", "B.Cu", "In3.Cu"]
+ROUTE = ["F.Cu", "B.Cu", "In3.Cu"]
 VIA_D, VIA_DRILL = 0.45, 0.25
 
 

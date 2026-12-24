@@ -22,18 +22,26 @@ import kienv                                                            # noqa: 
 import project                                                          # noqa: E402
 from sexp import parse, kids, kid, val                                  # noqa: E402
 
-KCT, W = os.path.join(ROOT, "build", "kct"), os.path.join(ROOT, "build", "route")
-KEPT = os.path.join(ROOT, "gen", "routes.json")
+# ROUTE_DIR=build/route_b ROUTE_ORDER=near,signals,rest: a trial of its own beside the others, its routes.json there and not in gen/
+TRIAL = os.environ.get("ROUTE_DIR")
+KCT, W = os.path.join(ROOT, "build", "kct"), os.path.abspath(TRIAL) if TRIAL else os.path.join(ROOT, "build", "route")
+KEPT = os.path.join(W if TRIAL else os.path.join(ROOT, "gen"), "routes.json")
 X0, Y0 = 120.0, 80.0
-ONE = ["--layers", "F.Cu", "In2.Cu", "In3.Cu", "B.Cu", "--layer-costs", "1.6", "2.5", "1", "1", "--track-width", "0.127", "--clearance", "0.1", "--via-size", "0.4",
+ONE = ["--layers", "F.Cu", "In3.Cu", "B.Cu", "--layer-costs", "1.6", "1", "1", "--track-width", "0.127", "--clearance", "0.1", "--via-size", "0.4",
        "--via-drill", "0.2", "--grid-step", "0.05", "--fab-tier", "standard", "--keep-input-copper", "--escalation", "board", "--max-iterations", "3000000"]
-PLANNED = list(project.RF_NETS) + ["TD_P", "TD_N", "TD_PA", "TD_NA", "RD_P", "RD_N", "RDL_P", "RDL_N", "GND", "3V3", "3V0", "VHOST"]
+PLANNED = list(project.RF_NETS) + ["TD_P", "TD_N", "TD_PA", "TD_NA", "RD_P", "RD_N", "RDL_P", "RDL_N", "GND", "3V3", "3V0", "VHOST", "RX_LOAD", "SS"]
 # the 212.5 MHz lines and the small loops first: they have the least room for a detour
-NEAR = ["PAT_N", "PAT_NT", "IF_*", "LIM_*", "COC*", "EN*", "RX_LOAD", "IADJ", "SS", "DECAP", "DQ9", "DQ18"]
-RAILS = ["3V3_RX", "3V3_LIM", "3V3_D"]
-STAGES = {"near": (NEAR, ONE), "rails": (RAILS, ONE + ["--power-nets"] + RAILS + ["--power-nets-widths", "0.3", "0.25", "0.2", "--rip-existing-nets", "*"]),
+NEAR = ["PAT_N", "PAT_NT", "IF_*", "LIM_*", "COC*", "EN*", "IADJ", "DECAP", "DQ9", "DQ18"]
+RAILS = ["3V3_RX", "3V3_LIM"]
+STAGES = {"near": (NEAR, ONE), "rails": (RAILS, ONE + ["--power-nets"] + RAILS + ["--power-nets-widths", "0.3", "0.25", "--rip-existing-nets", "*"]),
           "rest": (["*"] + ["!" + n for n in PLANNED + RAILS], ONE + ["--rip-existing-nets", "*"])}
-MOVES = {"rails": ["near"], "rest": ["near", "rails"]}                  # the stages whose copper this one may move; it then holds theirs too
+STAGES["hard"] = (["ATT_*", "PA_DET", "CHAIN_OFF"], ONE)                  # what the router fails on when it comes last
+STAGES["signals"] = (STAGES["rest"][0], ONE + ["--rip-existing-nets", "*"])
+STAGES["last"] = (RAILS, STAGES["rails"][1])
+MOVES = {"rails": ["near"], "rest": ["near", "rails"], "signals": ["near"], "last": ["near", "signals"]}   # the stages whose copper this one may move; it holds theirs too
+ORDER = os.environ.get("ROUTE_ORDER", "near,rails,rest").split(",")
+STAGES = {s: STAGES[s] for s in ORDER}
+MOVES = {s: [t for t in ORDER[:ORDER.index(s)]] for s in ORDER if s in MOVES}
 
 
 def new_copper(path):

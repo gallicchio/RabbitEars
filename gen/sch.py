@@ -82,7 +82,7 @@ def lib_id(ptype):
 
 
 # nets that are not rails of the model but read as one, drawn with a flag: the controller's own core supply
-FLAG_AS_RAIL = {"3V3_RX", "3V3_LIM", "3V3_D"}               # supplies behind a ferrite: no regulator of the model makes them
+FLAG_AS_RAIL = {"3V3_RX", "3V3_LIM"}               # supplies behind a ferrite: no regulator of the model makes them
 
 
 def is_supply(net):

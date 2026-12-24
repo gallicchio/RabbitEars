@@ -10,10 +10,10 @@ host.
 (Prompt 2 in `CLAUDE_CODE_CHAT.md` here): "Yes, pass your ECP5 requirements to the other agent as
 a hard requirement from me."
 
-Version 3, 2026-12-23 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
+Version 4, 2026-12-23 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
 budget, not a data sheet, and may only get easier.
 
-## The eight requirements
+## The nine requirements
 
 | # | Requirement | Why |
 |---|---|---|
@@ -25,6 +25,7 @@ budget, not a data sheet, and may only get easier.
 | H6 | **3.3 V at the radio cage: 600 mA continuous and in 100 µs steps, 3.20 to 3.45 V at the cage's contacts.** VccT and VccR each through its own inductor of 0.1 ohm or less, with 100 µF or more after them | The transmitter's amplifier turns on and off with the slots. The step must not move the oscillator's supply: feed the cage from the switching 3.3 V, never from the clocks' quiet rail. An SFP host promises only 300 mA (1 W); this module declares Power Level II (1.5 W) (est.) |
 | H7 | **The TD and RD pairs good to 6 GHz:** an SFP+ connector and cage (not SFP), 100 ohm pairs, no AC-coupling capacitors on the host (they are in the module, by the SFP rules), no stubs, and at most 2 dB of loss at 5.8 GHz from the FPGA's ball to the cage | The module remakes the edges with a limiting amplifier, but it can only keep the timing it is given |
 | H8 | **The DCU1 transmit word clock goes to the DDMTD** (one more input of the phase detector) | The transmit FIFO's delay changes at each reset when 2:1 gearing is used (DroneChirp-ECP5's gateware README, section 4), and 5 Gb/s needs that gearing. The node must know where its pattern starts to a fraction of 86 ps. The module can also loop its own transmitter to its receiver, which measures the whole path |
+| H9 | **Gateware, no change to the board: be quiet around each switch, and disarm before a reset.** (a) From 1 µs before to 1 µs after TX_DISABLE falls, and from 1 µs before it rises until 1 µs after, play a pattern with nothing near 5.8 GHz: 1010... at 5 Gb/s, whose lines are at 2.5 and 7.5 GHz. (b) Use what is received only from 4 µs after TX_DISABLE rises. (c) Before the FPGA is reconfigured or reset, write ARM_N high over I2C, or cut the cage's 3.3 V; and TX_DISABLE must rest high, never low, while the FPGA has no configuration | (a) The power amplifier takes up to 0.8 µs to turn off and asks for its input to be removed first (TQP5525 sheet, page 2), and the receive slot's tone at 5575 MHz must never reach the antenna. (b) The module holds its receiver off for 1.5 to 3 µs after a transmit slot, until that amplifier is silent (computed). (c) Arming is a bit in a chip of the module: it outlives a host's reset. The module's own pull-up on TX_DISABLE is 4.7 k, which wins against the ECP5's pull-down (up to 150 µA) in an unconfigured FPGA; a stronger pull-down on the host's board would not be safe |
 
 ## Useful, not required
 
@@ -49,6 +50,8 @@ budget, not a data sheet, and may only get easier.
   after a command over I2C *and* with TX_DISABLE low.
 - **Identity:** an ordinary SFP EEPROM at I2C address 0x50, with a vendor name that tells the host
   this is a radio.
+- **TX_FAULT reads "fault" on a new module** until the bring-up software has set one bit in the
+  thermometer's own memory. After that it means "too hot".
 
 ## Changes
 
@@ -57,3 +60,4 @@ budget, not a data sheet, and may only get easier.
 | 1 | 2026-12-23, about 22:45 | first |
 | 2 | 2026-12-23, later the same evening | H2: 5.0 Gb/s is the working rate, 4.0 is a bench fallback only, and **3.75 is withdrawn** (version 1 wrongly said it works). The reference clocks asked for, 200 or 250 MHz, are the same |
 | 3 | 2026-12-23, about 23:15 | H6: an upper limit, 3.45 V at the contacts (the module's IF amplifier is rated to that). Nothing else. For information: the module does not ground contact 9, so an SFP+ host may drive RS1 |
+| 4 | 2026-12-23, about 23:45 | H9 is new: three rules for the gateware, found by an independent review of the module's circuit. H1 to H8 are unchanged, and the node's board needs nothing new if its TX_DISABLE line has no pull-down of its own |
