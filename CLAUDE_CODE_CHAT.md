@@ -1,0 +1,137 @@
+# Chat with Claude about wireless-white-rabbit, a 5.8 GHz radio in an SFP module for picosecond time transfer
+
+Every prompt is recorded here as it was typed, with minor typos fixed, followed by the response much as it appeared in the chat. Times are US Pacific.
+
+The idea was planned as items 3 and 4 of `~/mudd/other/big-plans/PROJECTS.md`, in another session whose log is `~/mudd/other/big-plans/CLAUDE_CHAT.md`. This log starts with the first prompt typed in this repository. A sibling project, `~/pcbs/ECP5-white-rabbit`, was started the same evening by another agent and has its own log.
+
+## Prompt 1 (2026-12-23, about 21:25)
+
+> I want to design an open source wireless SFP or SFP+ module to plug into a white rabbit capable switch, which would do transfer of things like a 10 MHz clock, 1pps, or IRIG-B, along with coordinated time stamping and coordinated outputs. This was one of the items in ~/mudd/other/big-plans/ so look there for more information. Another agent is working on a totally open ECP5-white-rabbit platform. My vision would be that I'd plug one of these things into two different white rabbit capable switches, screw on a 5.8 GHz drone FPV antenna into each and I could move things around at drone speeds and everything would stay synchronized to some low number of picoseconds from the two-way time transfer protocol. Maybe I'd need two antennas on each side if TX and RX really cannot be multiplexed. Maybe I'd need fancier parabolic dish antennas to go farther. Maybe I'll need external LNAs or PAs. But at least at first, I should be able to go from drone to drone or drone to ground over distances that people do this with drones and it should just work with simple, light, relatively low cost components.
+>
+> Start by reading the relevant parts of ~/pcbs/ai-pcb-design, where my lessons on circuit, schematic, and PCB design live. Feel free to modify or add to this as you learn new things. Look at my other PCBs, especially the CostasLink ones, which talk about time transfer.
+>
+> Log all prompts and responses in a CLAUDE_CODE_CHAT.md file, like from the other repos. Try to make the response that I see in chat as similar as is reasonable to what's logged.
+>
+> Ask me any questions that need to be answered and then I'll switch you from Fable to Opus.
+
+## Response 1 2026-12-23 21:25 - 21:50 Claude Fable 5.2
+
+Nothing is designed yet. I read the background, checked a few facts, and ended with ten questions. Each has my pick, so "your picks" is a complete answer. Question 1 decides most of the rest.
+
+### What I read
+
+- big-plans: items 3 and 4 of `PROJECTS.md`, the time-transfer research note of 2026-12-12, and `drone-two-way-time-transfer/` (its `README.md` and `BOARD_PLAN.md`).
+- ai-pcb-design: `AGENTS.md`, `MAINTAINING.md`, the boards list, and the working, planning, agent-ops and standards topics in full.
+- CostasLink-FMC's `docs/TIME_TRANSFER.md` and `docs/SYNCHRONIZATION.md`.
+- The other agent's first response and research note in `~/pcbs/ECP5-white-rabbit`. Through them, DroneChirp-ECP5's transceiver notes and your bench record of the Brain-1 and ZCU102 transceivers.
+- Nine web searches. The sources are at the end.
+
+### What I found
+
+1. **Nobody sells or publishes a radio in an SFP module** (one search for the module, one for open SFP designs). Radios with an SFP *port* are common. An FPGA inside an SFP+ module does exist: Microchip sells one built on a PolarFire. So the object is possible, and it would be new.
+2. **White Rabbit has crossed a radio link once that I can find.** Standard equipment went through fixed millimetre-wave Ethernet radios and held under 2 ps of precision over 500 m (Gilligan et al. 2020, read only as other papers' summaries). It worked because that radio is 1.6 GHz wide and carries the 1.25 Gb/s line signal untouched.
+3. **That cannot be done at 5.8 GHz.** The band is 125 to 150 MHz wide. White Rabbit's line signal needs five to ten times that. So the module cannot be a "radio fibre". Something has to end the gigabit stream and run its own exchange over the air.
+4. **Stock White Rabbit could not follow a drone anyway.** At 10 m/s the path changes by 33 ps every millisecond. White Rabbit re-measures its link about once a second (from memory; to check). The two-way exchange has to run at kilohertz rates in the radio layer, as your simulation of 2026-12-23 assumed.
+5. **Your earlier work already chose the radio:** one antenna, one carrier, the two directions in turn in short slots. Then reflections, wind-up and the antenna's phase pattern cancel in the clock: 0.3 ps rms simulated on your flight, against 3.9 ps as the CostasLink boards are built. So one antenna jack, not two.
+6. **Noise is not the limit.** With +20 dBm into 2 dBi antennas at both ends I get 86 dB-Hz at 1 km and 66 dB-Hz at 10 km (my arithmetic, 4 dB noise figure). That is about 0.1 ps and 0.8 ps of carrier jitter in a 1 kHz loop. The limit is each module's transmit delay drifting against its receive delay with temperature: 1 to 3 ps/°C a module, by CostasLink-FMC's estimate.
+7. **A spread code suits the rules better than a bare carrier.** FCC 15.247 allows 1 W of digitally modulated signal, at least 500 kHz wide, in 5725 to 5850 MHz. A bare carrier falls under 15.249: about -1.2 dBm. The code also names the carrier cycle and carries the data. (Search summaries, not legal advice.)
+8. **An SFP cage gives a module very little:** 3.3 V, about 1 W (1.5 or 2 W where the host allows), I2C, a few slow pins, and one fast pair each way. There is no clock pin. The host's clock reaches the module only inside the serial stream. (From memory; the search confirmed only that three power levels exist.)
+9. **You own no White Rabbit switch** (the other agent's search of your records). The hosts on your shelf with SFP cages are two ZCU102s, whose transceivers ran error-free to 16.25 Gb/s on your bench, and two Brain-1s with dual-SFP pods, at 3.75 Gb/s. The ECP5 node is planned with an ECP5-5G (5 Gb/s) and two cages.
+
+### The decision that shapes everything: where the intelligence sits
+
+**A. A whole node in the module.** An ECP5 with a transceiver, a steered oscillator, a synthesizer and the radio, all inside. It speaks standard White Rabbit to its host: a slave to the switch at one end, a master to the switch at the other.
+
+- For: it works in anyone's unmodified switch.
+- Against:
+  - The smallest such FPGA is a 10 mm, 0.5 mm-pitch BGA. The module is 13.4 mm wide (from memory). So either nothing fits beside it, or the module grows a head wider than its cage.
+  - About 1.5 to 2.5 W and $150 to $250 a module (both est.; the FPGA alone was $39 to $86 in November).
+  - Two more White Rabbit hops in the chain, each a few picoseconds at best.
+  - It needs White Rabbit running on an ECP5 with open tools. Nobody has that yet, and it is the other project's main risk.
+
+**B. A radio head.** Only the radio is in the module: filters, amplifiers, a transmit/receive switch and one mixer. The host's own transceiver is the modem. In effect the SFP cage becomes the mezzanine connector for a radio, which answers your note in item 3, "SFP module? Or Syzygy or FMC?"
+
+- How it works:
+  - The host plays the 5.8 GHz signal as a one-bit pattern, as DroneChirp does. At 5 Gb/s a repeating pattern puts a line anywhere on a fine grid. Near 5.8 GHz that line is about 17 dB below the pattern's main line (my arithmetic, before the driver's own roll-off). A ZCU102 can make 5.8 GHz directly.
+  - The module filters and amplifies that line. In transmit slots it is the coded signal, and it goes to the antenna.
+  - In receive slots the host plays a steady tone instead. The module uses it as the local oscillator, and the mixed-down signal returns to the host as one bit.
+- For:
+  - The carrier is the host's clock times a ratio of integers, by construction. There is no synthesizer, no second FPGA and nothing to lock.
+  - No extra hops: the radio steers the node's own timebase.
+  - A true SFP size with one SMA on its nose, under 1 W, and $30 to $60 (all est.).
+  - First light on hosts you own now, before the ECP5 node exists.
+  - Its filters, amplifiers and switch are what A would need anyway.
+- Against:
+  - It works only in a host that runs our gateware: the ECP5 node, a ZCU102, a Brain-1. Another maker's switch is reached by a fibre to the ECP5 node, which becomes the wireless bridge.
+  - How much 5.8 GHz comes out of each host's transceiver is not known. One bench measurement settles it (question 8). A limiting amplifier in the module can remake the edges if it is weak.
+  - Whether an ECP5's receiver can take a one-bit signal without its clock recovery wandering is not known. DroneChirp-ECP5 avoids the question with flip-flops outside the FPGA. I have two ways round it to check (`docs/RESEARCH_2026-12-23.md`, section 6).
+  - The ECP5 node must give it a lane (question 7).
+
+**My pick: B for rev A.** It is the smaller, cheaper and better-timed module, and it can be tested on boards you already have. A becomes a later board, once White Rabbit runs on an ECP5.
+
+### What I plan unless you say otherwise
+
+- One SMA antenna jack, one carrier near 5.79 GHz, the directions in turn in slots of about 100 µs, and a spread code 50 to 100 MHz wide. The carrier's phase gives the picoseconds. The code names the cycle and carries the data.
+- The transmitter stays off until it is commanded on over I2C. A module plugged into a host that does not know it radiates nothing. This is your rule for boards near telescopes.
+- A temperature sensor on the radio chain and an identity EEPROM on the I2C bus, as any SFP has.
+- An unfitted bias tee on the antenna line, so that an amplifier at a dish can be powered up the coax later.
+- KiCad from generators, JLCPCB assembly, open tools for the gateware that ships, and nothing bought or ordered without your word.
+
+### Questions
+
+1. **Whose switches?** Must the module work in another maker's unmodified White Rabbit switch (then it is A)? Or is it enough that it works in hosts running our open gateware, with other makers' switches reached by a fibre to the ECP5 node (then it is B)?
+   *My pick:* B for rev A, and A as a later board.
+2. **Size.** May the module cover the cages beside it?
+   *My pick for B:* no. A true SFP outline that takes only its own cage, sticking out 20 to 30 mm as copper modules do, with the SMA on its nose.
+   *If you choose A:* I would ask for a head outside the cage that is wider than the cage, and for 2 W.
+3. **Antennas.** Which 5.8 GHz antennas do you have or mean to buy: SMA or RP-SMA, right-hand or left-hand circular?
+   *My pick:* an SMA jack on the module and a right-hand pair. Both ends must have the same hand. Cloverleaf and pagoda types have a null along their axis: right for drone to drone at one height, wrong for a drone straight above.
+4. **Power and the rules.** *My pick:* +20 dBm at the jack at most, settable 30 dB down, built to the limits of FCC 15.247, not certified, as home-built units (five at most). Do you hold an amateur licence? Would the college apply for an experimental licence if more power, or a flight, needs one?
+5. **Targets.** *My pick:*
+   - 1 km between two omnidirectional antennas, and 10 km with a dish at one end;
+   - 30 m/s and 3 g;
+   - the two hosts' timebases within 5 ps rms of each other, and within 20 ps over a flight, after a side-by-side calibration and with temperature logged;
+   - on the bench, the referee is the two hosts' 10 MHz outputs on your 13-input comparator.
+
+   Is that your "low number of picoseconds", and are the ranges right?
+6. **Data and nodes.** *My pick:* timing first, plus a slow management channel (about 100 kb/s, enough to read the far node's status), and a pair of nodes. The frame format gets addresses and time slots, so one ground node can serve several drones later. Or must Ethernet frames cross the link, and at how many megabits a second?
+7. **The ECP5 node.** B needs three things of it:
+   - a transceiver lane that runs raw at 5 Gb/s while the fibre lane runs at 1.25 Gb/s. On the 25F both lanes may share one PLL (from memory), which would mean the 45F;
+   - the cage's TX_DISABLE, rate-select and LOS on FPGA pins;
+   - a cage and traces good to 6 GHz.
+
+   May I write these as a page in this repository for you to pass to the other agent? Its repository is read-only to me.
+   *My pick:* yes, before it fixes its FPGA.
+8. **The first measurement.** Before layout I want the spectrum near 5.8 GHz out of a ZCU102's and a Brain-1's SFP cage while they play a pattern. What do you have that sees 5.8 GHz (an analyzer, the RFSoC 4x2, a HackRF)? Does your SZG-BRK-TXR, or anything else, bring a transceiver pair out to SMA? This waits for the lab, like your other bench checks.
+   *My pick:* I design meanwhile with a limiting amplifier at the module's input, so the board does not depend on the answer.
+9. **Cost and count.** *My pick:* aim under $100 a module, assembled, and five in rev A: two pairs and a spare. I will price it before promising.
+10. **The name.** `wireless-white-rabbit` is a working name, since "White Rabbit" is the Collaboration's mark. *My suggestion:* RabbitEars, because rabbit ears are an antenna. I have not checked it against other products. Do you have one in mind?
+
+Answer by number here or in `ANSWERS.md`. The same list is in `QUESTIONS.md`.
+
+### Housekeeping
+
+- **This folder is now a local git repository** with one commit and no remote. You create the GitHub one when you choose.
+- **New files:** `CLAUDE_CODE_CHAT.md` (this log), `AGENTS.md` and `CLAUDE.md` (notes for the next agent), `docs/RESEARCH_2026-12-23.md` (every fact above with its evidence, the arithmetic, and the open points of B), `LICENSE`, `LICENSE-HARDWARE.txt`, `.gitignore`, and `QUESTIONS.md` (ignored by git).
+- **big-plans and ECP5-white-rabbit are untouched.**
+- **ai-pcb-design has one new lesson, in its `INBOX.md` and not committed:** when two boards that depend on each other start in parallel sessions, read the sibling's log before writing your own questions. The other agent's first response changed my recommendation twice. I left it in the inbox because the topic files there have other sessions' uncommitted edits.
+
+Sources:
+- [Merlo, Mghabghab and Nanzer 2023, which describes the White Rabbit radio result](https://arxiv.org/pdf/2206.08457)
+- [Gilligan et al. 2020, White Rabbit over millimetre-wave radios (not opened)](https://doi.org/10.1109/TUFFC.2020.2989667)
+- [Rico et al. 2015, time transfer over a microwave link](https://infoscience.epfl.ch/record/208971/files/IEEE%20copyrighted%20IFCS_EFTF_publication%20%202015%20M%20Rico%20JP%20Aubry%20C%20Botteron%20PA%20FArine%205091.pdf)
+- [Riverside Research, ION 2024](https://riversideresearch.org/uploads/Academic-Paper/ION_2024_RRI.pdf)
+- [US 11,864,140, time synchronization among unmanned aircraft](https://patents.google.com/patent/US11864140)
+- [Microchip AN4364, an SFP+ module with a PolarFire FPGA](https://www.microchip.com/content/dam/mchp/documents/FPGA/ApplicationNotes/ApplicationNotes/PolarFire_FPGA_SFP_Plus_Module_AN4364_VA.pdf)
+- [Microchip on its Smart SFP+](https://www.microchip.com/en-us/about/media-center/blog/2025/smart-enhanced-sfp-hw-intelligence-inside-enhanced-sfp-module)
+- [Osmocom's SFP breakout](https://projects.osmocom.org/projects/misc-hardware/wiki/Sfp-breakout)
+- [SFP Doctor](https://github.com/fizzyade/sfpdoctor)
+- [An SFP extender](https://github.com/carrotIndustries/sfp-extender)
+- [Maynooth: FPGA transceivers that synthesize binary RF signals](https://mural.maynoothuniversity.ie/id/eprint/1395/1/samp_mgt_final.pdf)
+- [MERL TR2018-075, an FPGA all-digital transmitter](https://shadow.merl.com/publications/docs/TR2018-075.pdf)
+- [White Rabbit calibration wiki](https://ohwr.org/project/white-rabbit/wikis/Calibration)
+- [White Rabbit calibration procedure, 2015](https://white-rabbit.web.cern.ch/documents/WR_Calibration-v1.1-20151109.pdf)
+- [47 CFR 15.247, Cornell](https://www.law.cornell.edu/cfr/text/47/15.247)
+- [47 CFR 15.247, eCFR](https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15/subpart-C/subject-group-ECFR2f2e5828339709e/section-15.247)
+- [SFF-8432, the SFP+ module and cage (found, not opened)](https://www.prolabs.com/assets/uploads/docs/SFF-8432-SFP+-Module-and-Cage.pdf)
+- [The SFP agreement, INF-8074i (found, not opened)](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/791/SFP-MSA.pdf)

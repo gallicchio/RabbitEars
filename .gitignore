@@ -1,0 +1,27 @@
+# Vendors' documents: copyrighted, kept on disk only. reference/ is for vendors' drawings,
+# models and other projects' files that are not ours to republish.
+/datasheets
+/reference/
+
+# Scratch space for the build.
+/build/
+
+# Temporary questions and answers between Jason and the agent.
+/QUESTIONS.md
+/ANSWERS.md
+
+# KiCad writes these while a project is open.
+*.kicad_prl
+fp-info-cache
+*-backups/
+~*.lck
+*.lck
+.history/
+
+# Python.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Unison (the file sync between the owner's computers) leaves these while it works.
+.unison*

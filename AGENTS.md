@@ -1,0 +1,63 @@
+# AGENTS.md: notes for coding agents working on wireless-white-rabbit
+
+`wireless-white-rabbit` is a working name (question 10 in `CLAUDE_CODE_CHAT.md`, Response 1).
+
+The aim: an open 5.8 GHz radio in an SFP module. Two of them, each in a White Rabbit capable host
+with a drone FPV antenna screwed on, keep the two hosts' clocks together to a few picoseconds by
+two-way time transfer while one of them moves at drone speeds. The hosts then give out 10 MHz,
+1 pps and IRIG-B, time-stamp inputs and make outputs at agreed times.
+
+**Status (2026-12-23): nothing is designed.** The first session read the background and asked
+Jason ten questions. The first of them chooses between two architectures and decides everything
+else. Start with the end of [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md), then
+[`docs/RESEARCH_2026-12-23.md`](docs/RESEARCH_2026-12-23.md). No data sheet has been read and no
+part is chosen.
+
+This file was written on the computer `bell`. No lab instrument was tried from it.
+
+## Ground rules
+
+- **The lessons shared by Jason's boards** are in
+  [ai-pcb-design](https://github.com/gallicchio/ai-pcb-design) (`~/pcbs/ai-pcb-design`). Start
+  at its `AGENTS.md`, read what its table lists for the stage you are at, and add new lessons
+  there as its `MAINTAINING.md` says, in the session that teaches them.
+- **Log every prompt** in [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md): `## Prompt N (date, time)`
+  with the prompt as typed, minor typos fixed; then `## Response N YYYY-MM-DD HH:MM - HH:MM
+  <model>` with the response much as Jason saw it in the chat. Inside a response, `##` headings
+  become `###`. Times come from `date`, never from an estimate.
+- **Questions** go in the chat and in `QUESTIONS.md`; Jason may answer in `ANSWERS.md`. Git
+  ignores both.
+- **Open tools only** for any FPGA work: no vendor synthesis, placement or IP in what ships.
+  Jason's Xilinx boards may serve as test hosts.
+- **Every number has its source** or is marked as an estimate. Computed is not measured.
+- **Read the data sheet of every part before designing its block.** Data sheets go in
+  `datasheets/`, which git ignores.
+- **One antenna, one carrier, the two directions in turn.** That is what makes reflections,
+  wind-up and the antenna's phase pattern cancel in the clock (`docs/RESEARCH_2026-12-23.md`
+  section 2). Do not split transmit and receive onto two antennas or two carriers without new
+  evidence.
+- **The transmitter is off until it is commanded on.** A module plugged into a host that does not
+  know it must radiate nothing.
+- **Nothing is ordered or bought without Jason's word.**
+- **This repository will be public.** No e-mail addresses, network addresses, prices paid, or
+  who paid, in anything committed.
+
+## Other places
+
+- **Every other board in `~/pcbs` is read-only.** Copy from them; never edit them.
+  - `~/pcbs/ECP5-white-rabbit`: the sibling project, an open White Rabbit node on an ECP5 with SFP
+    cages, started the same evening by another agent. It is the host this module will most likely
+    plug into. Read its log before each session here; what this module needs of it goes in a
+    page in *this* repository for Jason to pass on.
+  - `~/pcbs/CostasLink-FMC/docs/TIME_TRANSFER.md`: a two-way scheme on a 5.8 GHz link, its error
+    budget, and the published results to beat. `~/pcbs/CostasLink-PYNQ-Z2` is the rev A that was
+    built and measured; its `bringup/BRINGUP_LOG.md` has what 5 GHz parts did on a real board.
+  - `~/pcbs/DroneChirp-TXR` and `~/pcbs/DroneChirp-ECP5`: one-bit patterns played from FPGA
+    transceivers as RF sources (`sim/pattern_gen.py`), one-bit receivers, the ECP5 transceiver on
+    open tools, and Jason's bench record of the Brain-1 and ZCU102 transceivers
+    (`DroneChirp-TXR/docs/PRIOR_WORK.md`).
+  - `~/pcbs/GPSDO-PYNQ-Z2`: the 13-input comparator that will referee any timing claim.
+- **`~/mudd/other/big-plans`** is where the idea was planned: `PROJECTS.md` items 3 and 4,
+  `research/round3_time_transfer_white_rabbit_2026-12-12.md`, and
+  `drone-two-way-time-transfer/` (a simulation on a real flight, and a board plan). It belongs to
+  another session: read it, do not edit it.
