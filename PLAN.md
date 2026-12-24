@@ -106,13 +106,27 @@ start.
 
 - **The board is 53.3 mm long:** 44.3 in the cage and 9.0 outside, where it is 13.4 mm wide, then the
   SMA jack. An SFP module may be 15.7 mm wide there [INF table 1], so the cages beside stay free.
-- **Parts fill 42 % of the top and 34 % of the underside.** KiCad's rule check finds no fault with
-  the parts as placed; its 353 open connections are the routing still to do.
-- **The 5.8 GHz connections are about 1 mm each,** but for three: antenna 7 mm, switch to switch 5,
-  and the LO's 4 [straight lines].
+- **Parts fill 43 % of the top and 36 % of the underside.**
+- **The 5.8 GHz connections are about 1 mm each,** but for three: the LO's 6.7 mm, the antenna's
+  5.2 and switch to switch 5.0 [straight lines].
 - **Each amplifier's input capacitor stands 0.4 mm from its pin** (4 mm on the CostasLink board that
   lost 15 dB).
 - **Nothing stands under the power amplifier,** so its heat can go through the board to the shell.
+
+### What an independent review changed
+
+A second agent read the netlist against the data sheets before any copper was laid. It found no wrong pin, supply or
+exposed pad, and eight things to act on. What changed in the circuit:
+
+- **The receiver now waits for the transmitter to fall silent.** The power amplifier takes up to 0.8 µs to turn off
+  [ds] and the switches move in 0.2 [ds]. RX_ON falls at once and rises 1.5 to 3 µs late [arithmetic] (D501, R512, C505, U502).
+- **A blocking capacitor stands at every amplifier pin that met a filter,** five in all: neither maker says
+  whether those pins carry DC, and CostasLink's notes say the output does.
+- **The mixer's bias resistor is 1 k,** the data sheet's value for an output below 1.2 GHz, not 1.8 k.
+- **TX_DISABLE's pull-up is 4.7 k,** to win against the pull-down of an ECP5 that is not yet configured.
+- **The host's RATE_SEL reaches the ADC through 10 k,** because at each plug-in the host's 3.3 V is there about 13 ms before
+  the module's own.
+- Later, while routing: the attenuator and the I2C parts moved from a filtered 3.3 V to the quiet 3.0 V.
 
 ### The copper
 
@@ -137,8 +151,9 @@ start.
 
 ## 8. Open, in the order they matter
 
-1. **The routing and the copper's own effect at 5.8 GHz.** Check the amplifiers' inputs and the mixer's
-   match with a model of the real copper before ordering (CostasLink rev B, row 8).
+1. **The copper's own effect at 5.8 GHz.** Check the amplifiers' inputs and the mixer's
+   match with a model of the real copper before ordering (CostasLink rev B, row 8). Only the lines and the jack's pad
+   have been solved, each alone.
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.
 3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
@@ -150,7 +165,7 @@ start.
 5. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
 6. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
-7. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 46 order lines
+7. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 49 order lines
    carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
    assembly come on top. So $100 is about where it lands, not safely under.
 8. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector

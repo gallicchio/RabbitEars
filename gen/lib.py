@@ -178,8 +178,8 @@ def gate(kind):
 
 
 def schottky():
-    """KiCad's D_SOD-323: pad 1 is the cathode."""
-    return _part("BAT54WS", [Pin(1, "K", PAS), Pin(2, "A", PAS)], "C22629", "JLCPCB's listing: 30 V, 200 mA", "Schottky diode", "D")
+    """KiCad's D_SOD-523: pad 1 is the cathode."""
+    return _part("RB521S-30", [Pin(1, "K", PAS), Pin(2, "A", PAS)], "C8523", "JLCPCB's listing: 30 V, 200 mA", "Schottky diode", "D")
 
 
 def ads7128():

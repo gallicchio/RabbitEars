@@ -43,9 +43,13 @@ LINES = [
     ("RD_P", 0.3, [(3.8, -1.85), "C412.2"]), ("RD_N", 0.3, [(3.8, -2.65), "C413.2"]),
     ("RDL_P", 0.2, ["U402.11", (8.2, -1.95), "C412.1"]), ("RDL_N", 0.2, ["U402.10", (8.45, -2.45), (8.25, -2.65), "C413.1"]),
 ]
-# two slow lines that the router found no way for: net, layer, width, points
+# slow lines that the router found no way for: net, layer, width, points
 SLOW = [("RX_LOAD", "F.Cu", 0.2, ["U301.3", (42.7, -2.35), "R301.1"]),
         ("3V0", "In3.Cu", 0.3, ["U302.6", (38.8, -1.8), (39.1, -1.5), (44.95, -1.5)]),      # the two switches, east of the 3.3 V
+        ("IADJ", "F.Cu", 0.15, ["U304.8", "R302.1"]), ("VHOST", "B.Cu", 0.3, ["U901.1", "U901.4", (5.55, -0.35)]), ("3V0", "B.Cu", 0.2, ["R502.1", "U103.6"]),
+        ("3V3_RX", "B.Cu", 0.25, ["C408.1", "U401.1"]), ("3V3_RX", "B.Cu", 0.25, ["C408.1", (20.5, -1.35)]), ("3V3_RX", "In3.Cu", 0.25, [(20.5, -1.35), (20.5, -4.2), (21.27, -4.95), (22.32, -4.95)]),
+        ("3V0", "B.Cu", 0.25, ["U504.4", (31.1, -2.7)]),
+        ("3V3_RX", "In3.Cu", 0.3, ["L407.1", (24.75, -4.95), (22.32, -4.95)]), ("3V3_RX", "F.Cu", 0.2, ["U304.6", "U304.7"]),
         ("SS", "In3.Cu", 0.15, ["U901.6", (9.78, -0.38), (11.55, -0.38), (12.1, -0.93)])]
 E = 0.3                                                 # copper to the board's edge
 (TL, TW), H, N_ = PL.TONGUE, PL.BODY_W / 2 - E, PL.NOSE_W / 2 - E
@@ -55,15 +59,15 @@ BOARD = BOARD + [(x, -y) for x, y in reversed(BOARD)]
 box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]       # noqa: E731
 # both supplies on In2 and no signal there. 3.3 V: the west end, a finger to the regulator, the upper edge, then down to the power amplifier's
 # corner. 3.0 V: the rest. (With the router let onto the supply layers, its tracks cut the 3.0 V into islands.) In3 is the signals'.
-IN_3V3 = [(5.7, -5.4), (29.9, -5.4), (42.5, -5.4), (42.5, 5.4), (35.4, 5.4), (35.4, -0.85), (39.6, -0.85), (39.6, -3.8), (31.9, -3.8), (31.9, -4.5), (29.9, -4.5), (29.9, -3.8), (27.3, -3.8), (27.3, -1.5), (25.4, -1.5), (25.4, -3.8),
-          (17.0, -3.8), (17.0, 0.3), (15.5, 0.3), (15.5, 4.3), (13.2, 4.3), (13.2, 1.0), (10.7, 1.0), (10.7, 5.4), (5.7, 5.4)]
+IN_3V3 = [(5.7, -5.4), (42.5, -5.4), (42.5, 5.4), (35.4, 5.4), (35.4, -0.85), (39.6, -0.85), (39.6, -3.8), (27.2, -3.8), (27.2, 0.4),
+          (15.5, 0.4), (15.5, 4.3), (13.2, 4.3), (13.2, 1.0), (10.7, 1.0), (10.7, 5.4), (5.7, 5.4)]
 # net, layer, polygon, priority, clearance
 ZONES = [("GND", "F.Cu", BOARD, 0, 0.2), ("GND", "B.Cu", BOARD, 0, 0.15), ("GND", "In1.Cu", BOARD, 0, 0.15), ("GND", "In4.Cu", BOARD, 0, 0.15),
          ("GND", "In2.Cu", BOARD, 0, 0.15), ("GND", "In3.Cu", BOARD, 0, 0.15),
          ("3V3", "In2.Cu", IN_3V3, 3, 0.15), ("3V0", "In2.Cu", box(10.6, -5.4, 39.8, 5.4), 2, 0.15), ("3V0", "In2.Cu", box(42.4, -5.4, 46.9, 5.4), 2, 0.15),
          ("VHOST", "F.Cu", box(3.6, -0.5, 7.0, 1.12), 3, 0.15), ("VHOST", "B.Cu", box(4.75, -0.5, 7.75, 1.35), 3, 0.1),
          ("3V3", "B.Cu", box(8.93, -0.3, 11.05, 1.4), 3, 0.1), ("3V3", "F.Cu", box(37.3, -0.52, 39.95, 1.25), 3, 0.1)]
-VIAS = [("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
+VIAS = [("IADJ", "R302.1"), ("3V0", 31.1, -2.7), ("3V0", "U103.6"), ("3V3_RX", 20.5, -1.35), ("3V3_RX", "L407.1"), ("3V3_RX", 22.32, -4.95), ("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
        [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
 # no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
 VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
@@ -74,6 +78,8 @@ BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 
         (("In1.Cu", "In4.Cu"), BOARD, False)]
 
 
+# the router may cross these two necks of the supplies but not put a via in them
+NO_VIA = [box(26.2, -5.6, 41.0, -3.85), box(12.5, 4.3, 16.7, 5.6)]
 # no stitching via here: the supplies' narrow places on In2, where a row of them would cut the copper through
 NECKS = [box(5.7, -5.6, 42.6, -3.6), box(34.6, -4.0, 37.0, -0.6), box(11.0, -1.3, 17.2, 1.4), box(12.5, 4.1, 16.6, 5.6), box(35.0, -0.9, 42.6, 5.6), box(42.5, -5.6, 44.0, -2.0)]
 
@@ -319,6 +325,8 @@ class Copper:
     def bars(self):
         for layers, pts, vias in BARS:
             self.area(layers, pts, tracks=False, vias=not vias)
+        for pts in NO_VIA:
+            self.area(list(LAYER), pts, vias=False)
 
     def routed(self, stages=None):
         """The router's copper, from gen/routes.json."""

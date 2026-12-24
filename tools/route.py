@@ -29,12 +29,13 @@ KEPT = os.path.join(W if TRIAL else os.path.join(ROOT, "gen"), "routes.json")
 X0, Y0 = 120.0, 80.0
 ONE = ["--layers", "F.Cu", "In3.Cu", "B.Cu", "--layer-costs", "1.6", "1", "1", "--track-width", "0.127", "--clearance", "0.1", "--via-size", "0.4",
        "--via-drill", "0.2", "--grid-step", "0.05", "--fab-tier", "standard", "--keep-input-copper", "--escalation", "board", "--max-iterations", "3000000"]
-PLANNED = list(project.RF_NETS) + ["TD_P", "TD_N", "TD_PA", "TD_NA", "RD_P", "RD_N", "RDL_P", "RDL_N", "GND", "3V3", "3V0", "VHOST", "RX_LOAD", "SS"]
+PLANNED = list(project.RF_NETS) + ["TD_P", "TD_N", "TD_PA", "TD_NA", "RD_P", "RD_N", "RDL_P", "RDL_N", "GND", "3V3", "3V0", "VHOST", "RX_LOAD", "SS", "IADJ"]
 # the 212.5 MHz lines and the small loops first: they have the least room for a detour
-NEAR = ["PAT_N", "PAT_NT", "IF_*", "LIM_*", "COC*", "EN*", "IADJ", "DECAP", "DQ9", "DQ18"]
+NEAR = ["PAT_N", "PAT_NT", "IF_*", "LIM_*", "COC*", "EN*", "DECAP", "DQ9", "DQ18"]
 RAILS = ["3V3_RX", "3V3_LIM"]
 STAGES = {"near": (NEAR, ONE), "rails": (RAILS, ONE + ["--power-nets"] + RAILS + ["--power-nets-widths", "0.3", "0.25", "--rip-existing-nets", "*"]),
           "rest": (["*"] + ["!" + n for n in PLANNED + RAILS], ONE + ["--rip-existing-nets", "*"])}
+STAGE_RAILS = STAGES["rails"][1]
 STAGES["hard"] = (["ATT_*", "PA_DET", "CHAIN_OFF"], ONE)                  # what the router fails on when it comes last
 STAGES["signals"] = (STAGES["rest"][0], ONE + ["--rip-existing-nets", "*"])
 STAGES["last"] = (RAILS, STAGES["rails"][1])
@@ -83,10 +84,10 @@ def run(stage, lift=()):
     kept, order = json.load(open(KEPT)) if os.path.exists(KEPT) else {}, list(STAGES)
     whole = dict(kept)
     if stage == "mend":
-        stage = "rest"
-        kept["rest"] = dict(kept["rest"], **{k: [t for t in kept["rest"][k] if t[0] not in lift] for k in ("tracks", "vias")})
+        stage = [s for s in order if s in kept][-1]
+        kept[stage] = dict(kept[stage], **{k: [t for t in kept[stage][k] if t[0] not in lift] for k in ("tracks", "vias")})
         write(kept)
-        nets, options, before = list(lift), STAGES["rest"][1] + STAGES["rails"][1][len(ONE):-2], ["+rest"]
+        nets, options, before = list(lift), ONE + STAGE_RAILS[len(ONE):], ["+" + stage]
     else:
         nets, options = STAGES[stage]
         before = [s for s in order[:order.index(stage)] if s in kept]
@@ -104,7 +105,7 @@ def run(stage, lift=()):
     os.chmod(ki, 0o755)
     t = time.time()
     with open(log, "w") as f:
-        subprocess.run([os.path.join(KCT, ".venv", "bin", "python"), os.path.join(KCT, "py_router", "route.py"), a, b, "--nets"] + nets + options, stdout=f,
+        subprocess.run([os.path.join(KCT, ".venv", "bin", "python"), os.path.join(KCT, "py_router", "route.py"), a, b, "--nets"] + nets + options + os.environ.get("ROUTE_EXTRA", "").split(), stdout=f,
                        stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONHASHSEED="0", KICAD_PYTHON=ki), cwd=ROOT)
     if not os.path.exists(b):
         write(whole)

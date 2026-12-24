@@ -7615,13 +7615,13 @@
 		)
 		(comp
 			(ref "D501")
-			(value "BAT54WS")
-			(footprint "RabbitEars:D_SOD-323")
+			(value "RB521S-30")
+			(footprint "RabbitEars:D_SOD-523")
 			(fields
 				(field
-					(name "LCSC") "C22629")
+					(name "LCSC") "C8523")
 				(field
-					(name "Footprint") "RabbitEars:D_SOD-323")
+					(name "Footprint") "RabbitEars:D_SOD-523")
 				(field
 					(name "Datasheet")
 				)
@@ -7636,7 +7636,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C22629")
+				(value "C8523")
 			)
 			(property
 				(name "Sheetname")
