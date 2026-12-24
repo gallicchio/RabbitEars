@@ -1,0 +1,50 @@
+       from above
+                                                                                                   2 x M2 x 0.4 - 6H, thread 4.5 deep
+                                                                                                   drill 1.6 x 6.0 deep
+
+
+
+13.6                                                                                        11.1
+
+
+
+
+                                                 50.8
+
+
+                                                                                                                                                              from the front
+       from the side
+
+
+                                                                                                                                                        8.7
+8.7
+
+                                                                                                                                                                       13.6
+                                                 50.8
+
+
+       from below
+
+
+
+
+13.6
+
+
+
+
+                                                 50.8
+
+
+                                                                                                       RabbitEars, part 2 of 2: TRAY
+                                                                                                       Material: aluminium 6061-T6
+                                                                                                       Finish: as machined. No anodising, no coating, no bead blasting, do not polish
+                                                                                                       General tolerance: ISO 2768 class m. Nothing tighter is needed
+                                                                                                       Outer edges broken 0.1 to 0.2. No burrs
+                                                                                                       THREADS: 2 x M2 x 0.4, 6H, full thread 4.5 deep, drill 1.6 x 6.0 deep, from the top
+                                                                                                       The 3D file (RabbitEars-tray.step) rules for the shape; the holes in it are drawn at 1.6
+                                                                                                       Floor 0.8; two shallow pockets leave 0.5
+                                                                                                       The small wedge under the floor (0.45 high) is wanted: it is the latch post
+
+       Millimetres. Scale 2.5:1 on A3. One solid per file. Open hardware, CERN-OHL-P-2.0.
+

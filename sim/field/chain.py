@@ -194,11 +194,11 @@ def jack():
 GAIN = dict(lna=13.0, lna_max=16.0, bpf=-1.4, tap=-9.4, att=-2.6, pa=30.0)
 
 
-def leak():
-    """What leaks past the chips inside the shell. A loop's gain is the leak from an output back to an input plus everything between them."""
-    print("\nLeaks inside the shell, from the whole model: worst of 5.0-6.5 GHz, chips at 50 ohm")
+def leak(kind="top"):
+    """What leaks past the chips inside the shell ("top"), or on the bare board on a bench ("topopen"). A loop's gain is the leak from an output back to an input plus everything between them."""
+    print("\nLeaks", "inside the shell" if kind == "top" else "on the bare board, no shell", "from the whole model: worst of 5.0-6.5 GHz, chips at 50 ohm")
     try:
-        n = Net("top", M.LEAK)
+        n = Net(kind, M.LEAK)
     except (FileNotFoundError, ValueError) as e:
         print("  not solved yet (%s)" % e)
         return
@@ -232,9 +232,9 @@ def leak():
 def save():
     """Keeps what this needs, small enough for git: one file for each window, the driven ports' columns."""
     os.makedirs(KEPT, exist_ok=True)
-    for k in list(M.WINDOWS) + ["jack", "top"]:
+    for k in list(M.WINDOWS) + ["jack", "top", "topopen"]:
         try:
-            n = Net(k, M.LEAK if k == "top" else None)
+            n = Net(k, M.LEAK if k.startswith("top") else None)
         except FileNotFoundError:
             print("  %s: nothing to keep" % k)
             continue
@@ -250,7 +250,7 @@ def main():
             print("  " + Net(k).check())
         except FileNotFoundError:
             print("  %s: nothing yet" % k)
-    through(), lna_inputs(), tap(), mixer(), jack(), leak()
+    through(), lna_inputs(), tap(), mixer(), jack(), leak(), leak("topopen")
 
 
 if __name__ == "__main__":

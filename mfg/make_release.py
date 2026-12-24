@@ -43,8 +43,8 @@ N, OUT = BI.NAME, BI.RELEASE
 LAYERS = "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 HAND = {"J2": "the SMA jack: made for a 1.57 mm board, soldered by hand with 0.57 mm shims under its lower legs"}
 TWO_ENDS = re.compile(r"^(R|C|L)_0\d\d\d_")                              # no way round to get wrong
-MODEL = {"C27749420": "BGS12WN6E6329XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF", "C699536": "TMP117AIDRVR"}   # the full order code of the same part
-BY_NUMBER = {"C113123": "LQW15ANR12J00D: Murata's R12 is 120 nH; JLCPCB's record names no value"}
+MODEL = {"C114953": "BGS12SN6E6327XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF"}   # the full order code of the same part
+BY_NUMBER = {"LQW15ANR12J00D": 120e-9}  # Murata R12; C113123's description omits the inductance
 SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6}
 
 
@@ -88,8 +88,8 @@ def codes(rows, assembled, refresh):
         if want is not None:
             d = (p.get("describe") or "").replace("µ", "u")
             have = [float(a) * SI[b] for a, b in re.findall(r"([\d.]+)\s*([pnumkM]?)" + kind + r"(?![a-zA-Z])", d)]
-            if not have and r["LCSC"] in BY_NUMBER:
-                continue
+            if not have and r["MPN"] in BY_NUMBER:
+                have = [BY_NUMBER[r["MPN"]]]
             if not any(abs(h - want) <= 1e-6 * max(h, want) for h in have):
                 bad.append("%s: %s here, JLCPCB says %s" % (r["LCSC"], r["Comment"], d[:90]))
         n = int(r["Quantity"]) * 2 * assembled
@@ -147,7 +147,10 @@ def place(parts, B):
         out[ref] = dict(native=dict(X=X, Y=Y, side=side, R=R), jlc=row, moved=(dx, -dy))
         if TWO_ENDS.match(f["short"]):
             continue
-        if named(fit):
+        diode = f["short"] == "D_SOD-523"
+        if diode and not (fit and fit["how"] == "by name" and fit["n"] == 2 and fit["worst"] <= FC.LAND_OK):
+            stop("%s: cannot verify both diode ends by number" % ref)
+        if named(fit) or diode:
             worst, allow = misses(f, code, fit, row, B["aux"])
             if worst > allow:
                 bad.append("%s (%s, %s): JLCPCB's drawing as uploaded misses our pad by %.2f mm, %.2f allowed" % (ref, code, side, worst, allow))
@@ -212,6 +215,15 @@ def main():
     os.makedirs(OUT)
 
     all_rows = list(csv.DictReader(open(os.path.join(HERE, "bom.csv"), encoding="utf-8")))
+    listed = collections.Counter()
+    for r in all_rows:
+        refs = r["Designator"].split(",")
+        if int(r["Quantity"]) != len(refs) or not r["LCSC"]:
+            stop("missing code or wrong quantity: " + r["Designator"])
+        listed.update(refs)
+    for ref, count in listed.items():
+        if count != 1:
+            stop("duplicate designator in mfg/bom.csv: " + ref)
     rows = [r for r in all_rows if not set(r["Designator"].split(",")) & set(HAND)]
     if {x for r in all_rows for x in r["Designator"].split(",")} - {x for r in rows for x in r["Designator"].split(",")} != set(HAND):
         stop("a line of mfg/bom.csv mixes parts for JLCPCB and for the hand")
@@ -221,6 +233,10 @@ def main():
     if not B["filled"] or abs(B["thickness"] - 1.0) > 1e-6 or len(B["copper"]) != 6:
         stop("the panel: %d filled polygons, %.2f mm, %d layers" % (B["filled"], B["thickness"], len(B["copper"])))
     fps = {f["ref"]: f for f in B["fps"] if re.match(r"[A-Z]+\d+$", f["ref"]) and not f["ref"].startswith(("MB", "FID", "TOOL"))}
+    expected = {ref for ref, f in fps.items() if not f["dnp"] and base(ref) not in {"J1", "TP501"}}
+    ordered = set(listed) | {"%s%d" % (key(r)[0], key(r)[1] + 1000) for r in listed}
+    if expected != ordered:
+        stop("BOM vs fitted panel: missing %s, extra %s" % (sorted(expected - ordered), sorted(ordered - expected)))
     parts = {ref: (f, code[base(ref)]) for ref, f in fps.items() if base(ref) in code}
     if len(parts) != 2 * len(code) or any(f["dnp"] for f, _ in parts.values()):
         stop("%d placements for %d parts on two boards" % (len(parts), len(code)))
@@ -264,6 +280,10 @@ def main():
     files = gerbers()
 
     vias = collections.Counter((v[2], v[3]) for v in B["vias"])
+    thermal = collections.Counter((f["ref"], p["number"], p["w"], p["drill"])
+                                  for f in B["fps"] for p in f["pads"] if p["type"] == "thru_hole")
+    if thermal:                                                         # the note below speaks of vias only: a plated hole in a land would drain its solder
+        stop("plated holes that belong to a footprint: %s" % thermal)
     d_min = min(v[3] for v in B["vias"])
     F = ["%s rev %s: the order at JLCPCB (written %s)" % (N, BI.REV, datetime.date.today()), "", "NOTHING IS TO BE ORDERED WITHOUT JASON'S WORD.", "",
          "BOARD", "  Upload %s_gerbers.zip." % N,
@@ -278,8 +298,9 @@ def main():
          "ASSEMBLY", "  Standard, both sides, %d of the %d panels: %d modules. Rails, fiducials and tooling holes are on the panel: added by customer." % (a.assembled, a.panels, 2 * a.assembled),
          "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d codes, %d placements a panel. Confirm parts placement: YES. Depanel: NO." % (N, N, len(rows), len(cpl)),
          "  Look at every line of PLACEMENT_CHECKS.txt in the preview before paying.", "",
+         "  Check the cathode stripe of D501 and D1501 against pad 1 on both bottom assemblies.", "",
          "BY HAND AFTERWARDS"] + ["  %s: %s." % kv for kv in HAND.items()] + [
-         "  Break the boards out and sand the sides flush: the shell leaves 0.15 mm beside the board. Order the jacks (%s) and the shims apart." % next(r["LCSC"] for r in all_rows if r["Designator"] == "J2"), "",
+         "  Break the boards out and sand the sides flush: the shell leaves 0.2 mm beside the board. Order the jacks (%s) and the shims apart." % next(r["LCSC"] for r in all_rows if r["Designator"] == "J2"), "",
          "PARTS for %d modules: %d US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:" % (2 * a.assembled, round(total))] + stock[:8] + [
          "", "CHECKED: KiCad's check clean on the board and the panel; every code's part number and value; %d chips laid down from JLCPCB's drawings; no part wants a hole that is not there." % (len(proven) // 2),
          "Files: " + ", ".join(files)]

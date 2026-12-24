@@ -54,7 +54,7 @@ _thru = 20 * math.log10(2 * _z / (50 + _z))
 _tap = _thru + 20 * math.log10(50 / (50 + R_TAP))
 THRU = ("past the 75 ohm tap, to the LO", _thru - 0.2, 0.2 - _thru, None, "[arithmetic] + pads")
 TAP = ("through the 75 ohm tap", _tap - 0.2, 0.2 - _tap, None, "[arithmetic] + pads")
-SW = ("BGS12WN6", -0.5, 0.5, None, "[ds] 0.46 typ at 5150-5925")
+SW = ("BGS12SN6", -0.63, 0.63, None, "[ds] 0.53 typ at 5000, 0.65 at 6000")
 LINE = lambda d: ("line, launch or pads", -d, d, None, "[est]")
 CU = lambda what, d: ("copper: " + what, -d, d, None, "[sim] sim/field/chain.py, with 0.05 dB for the metal's own loss [est]")
 A_SW, SW_FIL, FIL_JACK, SW_SW, SW_LNA = CU("amplifier to switch", 0.29), CU("switch to filter", 0.42), CU("filter to jack", 0.30), CU("switch to switch", 0.34), CU("switch to amplifier, its input", 0.25)
@@ -101,8 +101,8 @@ if __name__ == "__main__":
         j = 1e12 / (2 * math.pi * FC * 1e6) / math.sqrt(2 * 10 ** ((eff - 30) / 10))
         js = 1e12 / (2 * math.pi * FC * 1e6) / math.sqrt(2 * 10 ** ((cn0 - 2.0 - 40) / 10))
         print("%6.3f km  %6.1f dB  %6.1f dBm  %5.1f dB-Hz  %6.3f ps         %6.3f ps   (antennas %+d dB)" % (d, fspl, pr, cn0, j, js, ga))
-    mA = {"limiter 1 (ONET8501P)": (48, 48), "chain amplifiers, 2": (22, 22), "attenuator, switches, logic, sensors": (5, 5),
-          "power amplifier": (420, 0), "receive amplifiers, 2": (0, 22), "mixer, off in transmit slots (0.6 us)": (2, 90), "IF amplifier": (0, 53),
+    mA = {"limiter 1 (ONET8501P)": (48, 48), "chain amplifiers, 2, with their enables": (27, 27), "attenuator, switches, logic, sensors": (5, 5),
+          "power amplifier": (420, 0), "receive amplifiers, 2, with their enables": (0, 27), "mixer, off in transmit slots (0.6 us)": (2, 90), "IF amplifier": (0, 53),
           "limiter 2": (48, 48)}
     t, r = (sum(v[i] for v in mA.values()) for i in (0, 1))
     print("\nsupply current, mA (typical; the PA is an estimate from 470 at +22 dBm OFDM)")

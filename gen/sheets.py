@@ -189,7 +189,7 @@ def transmit(c):
     about(u, "PE43711: 0 to 31.75 dB. It wakes at 31.75 dB, and P/S high selects its serial port.", cols=40, dy=3 * G)
     about(a, "TQP5525: 30.5 dB and +22 dBm linear at 3.3 V. On only while TX_ON is high, about 420 mA then (estimate). The 220 pF and 2 ohm are Qorvo's, one on "
              "each side of VCC3. DET tells the software what it sends.", cols=52, dy=3 * G)
-    about(s, "BGS12WN6: RX_ON high joins the antenna to the receiver.", cols=34, dy=3 * G)
+    about(s, "BGS12SN6: RX_ON high joins the antenna to the receiver.", cols=34, dy=3 * G)
     note(q[0] + 10 * G, y + 14 * G, "L201 bleeds static off the antenna. 10 nH is near its own resonance at 5.8 GHz, so the line hardly sees it.", cols=36)
     sig(p[0] + 2 * G, y - 20 * G, "+18 dBm at most (computed), settable 30 dB down", cols=26)
 
@@ -254,7 +254,7 @@ def receive(c):
     tag(p[0] + 0.5 * G, p[1], "IADJ", size=0.8)
     down("R302", p[0] + 3 * G, p[1])
     finish(m, shapes={"OUT+": "output", "OUT-": "output"})
-    about(s, "The second BGS12WN6. While transmitting it joins the receiver to nothing and this side to 50 ohm: with the first, about 52 dB between the power "
+    about(s, "The second BGS12SN6. While transmitting it joins the receiver to nothing and this side to 50 ohm: with the first, 33 dB or more between the power "
              "amplifier and U302, which stands +10 dBm when off.", cols=44, dy=9 * G)
     about(t, "HHM1752A2, 50 to 200 ohm. 0.8 nH in each leg and 0.3 pF bring 200 ohm to the mixer's 42 + j22: 0.7 dB lost, 2.5 without them (computed). The two legs "
              "are exchanged, which turns the IF over and changes nothing else.", cols=46, dy=12 * G)
@@ -478,9 +478,6 @@ def control(c):
             S_power_down("3V0", *bt)
         else:
             down(ref, x, y3, drop=2 * G)
-        if ref == "R508":
-            e = ser("R513", x, y3 + G, lead=2 * G)
-            right_port(e, "RATE_SEL_S", n=1)
     about(u, "ADS7128, address 0x10: each pin an ADC input or a GPIO, and an input until software says otherwise, so the resistors decide what rests where.", cols=44, dy=3 * G)
     about(m, "The module's identity, address 0x50. Ground TP501 to write it.", cols=34, dy=3 * G)
     about(t, "Thermometer, address 0x48, 0.1 degree. ALERT is TX_FAULT: set it active high in its own EEPROM, so that a hot module reports a fault.", cols=42, dy=3 * G)

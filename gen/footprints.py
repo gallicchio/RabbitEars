@@ -21,9 +21,9 @@ COSTAS, BENCH = PCBS + "/CostasLink-PYNQ-Z2/hardware/lib/CostasLink.pretty/", PC
 
 # part value -> footprint; two-pin parts by kind and size
 OF = {"SFP plug": "SFP_Plug", "SMA jack": "SMA_Amphenol_132289", "pad": "TestPad_1mm", "ONET8501P": "VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
-      "ADS7128": "VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm", "DEA165538BT-2236B1-H": "TDK_DEA165538", "DEA165538BT-2263A1-H": "TDK_DEA165538",
+      "ADS7128": "VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm", "DEA165538BT-2236B1-H": "TDK_DEA165538", "DEA165538BT-2263A1-H": "TDK_DEA165538_2263",
       "SKY65404-31": "SKY65404-31_QFN-6_1.5x1.5mm", "PE43711": "pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm", "TQP5525": "QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
-      "BGS12WN6": "Infineon_TSNP-6", "LTC5510": "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm", "HHM1752A2": "TDK_HHM17",
+      "BGS12SN6": "Infineon_TSNP-6", "LTC5510": "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm", "HHM1752A2": "TDK_HHM17",
       "TRF37D73": "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm", "TPS22965": "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
       "TMP117": "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "SN74LVC1G02DCKR": "SOT-353_SC-70-5", "SN74LVC1G14DCKR": "SOT-353_SC-70-5", "RB521S-30": "D_SOD-523",
       "AT24C02": "SOT-23-5", "TPS7A2030": "SOT-23-5"}
@@ -37,7 +37,7 @@ def name_of(inst):
     if inst.type.value in OF:
         return OF[inst.type.value]
     k = {"FB": "L"}.get(t.prefix, t.prefix)
-    return "%s_%s_%sMetric" % (k, t.footprint, METRIC[t.footprint])
+    return "%s_%s_%sMetric" % (k, t.footprint, METRIC[t.footprint]) + ("_NoPaste" if inst.dnp else "")      # a part that is not fitted gets no paste
 
 
 SOURCE = {}
@@ -99,6 +99,12 @@ def tdk_filter():
     return fp("TDK_DEA165538", "TDK DEA165538BT, 1.6 x 0.8 mm, its land pattern", L + [box(-0.8, -0.4, 0.8, 0.4, "F.Fab"), box(-0.95, -0.55, 0.95, 0.55, "F.CrtYd")])
 
 
+def tdk_filter_2263():
+    """The antenna's filter has a land pattern of its own (its sheet, page 5): one middle land, shorter ends."""
+    L = [pad(1, -0.555, 0, 0.25, 0.55), pad(3, 0.555, 0, 0.25, 0.55), pad(2, 0, 0, 0.4, 0.6)]
+    return fp("TDK_DEA165538_2263", "TDK DEA165538BT-2263A1-H, 1.6 x 0.8 mm, its land pattern", L + [box(-0.8, -0.4, 0.8, 0.4, "F.Fab"), box(-0.95, -0.55, 0.95, 0.55, "F.CrtYd")])
+
+
 def tdk_balun():
     L = [pad(n, x, y, 0.3, 0.5) for n, x, y in ((1, -0.55, 0.5), (2, 0, 0.5), (3, 0.55, 0.5), (4, 0.55, -0.5), (5, 0, -0.5), (6, -0.55, -0.5))]
     return fp("TDK_HHM17", "TDK HHM1752A2, 1.6 x 0.8 mm, its land pattern", L + [box(-0.8, -0.4, 0.8, 0.4, "F.Fab"), box(-0.95, -0.9, 0.95, 0.9, "F.CrtYd")])
@@ -114,7 +120,7 @@ def test_pad():
     return fp("TestPad_1mm", "a bare pad", [pad(1, 0, 0, 1, 1, '"F.Cu" "F.Mask"'), box(-0.65, -0.65, 0.65, 0.65, "F.CrtYd")], "exclude_from_pos_files exclude_from_bom")
 
 
-DRAWN = {"SFP_Plug": sfp_plug, "SMA_Amphenol_132289": sma, "TDK_DEA165538": tdk_filter, "TDK_HHM17": tdk_balun, "Infineon_TSNP-6": tsnp6, "TestPad_1mm": test_pad}
+DRAWN = {"SFP_Plug": sfp_plug, "SMA_Amphenol_132289": sma, "TDK_DEA165538": tdk_filter, "TDK_DEA165538_2263": tdk_filter_2263, "TDK_HHM17": tdk_balun, "Infineon_TSNP-6": tsnp6, "TestPad_1mm": test_pad}
 
 
 def main():
@@ -129,8 +135,16 @@ def main():
         if n in DRAWN:
             open(to, "w").write(DRAWN[n]())
         else:
-            src = SOURCE[n] + n + ".kicad_mod" if n in SOURCE else os.path.join(share, STOCK[n] + ".pretty", n + ".kicad_mod")
-            shutil.copy(src, to)
+            base = n.removesuffix("_NoPaste")
+            src = SOURCE[n] + n + ".kicad_mod" if n in SOURCE else os.path.join(share, STOCK[base] + ".pretty", base + ".kicad_mod")
+            text = open(src, encoding="utf-8").read()
+            if n != base:
+                text = re.sub(r'\n\t\(pad "" smd roundrect\n(?:\t\t[^\n]*\n)+\t\)', "", text).replace(' "F.Paste"', "").replace('(footprint "%s"' % base, '(footprint "%s"' % n, 1)
+                assert "F.Paste" not in text and text.count('(pad "') == 2, n
+            if n.startswith("pSemi"):                   # its nine plated holes of 0.25: ordinary vias instead (gen/copper.py), filled and capped like all the others
+                text, k = re.subn(r'\n\t\(pad "25" thru_hole [^\n]*', "", text)
+                assert k == 9, k
+            open(to, "w", encoding="utf-8").write(text)
     bad = []
     for i in c.parts.values():                          # every pin of the model has a pad, and every pad a pin
         text = open(os.path.join(OUT, name_of(i) + ".kicad_mod")).read()

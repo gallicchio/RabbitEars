@@ -3203,12 +3203,12 @@
 		(comp
 			(ref "FL201")
 			(value "DEA165538BT-2263A1-H")
-			(footprint "RabbitEars:TDK_DEA165538")
+			(footprint "RabbitEars:TDK_DEA165538_2263")
 			(fields
 				(field
 					(name "LCSC") "C2835388")
 				(field
-					(name "Footprint") "RabbitEars:TDK_DEA165538")
+					(name "Footprint") "RabbitEars:TDK_DEA165538_2263")
 				(field
 					(name "Datasheet")
 				)
@@ -3787,11 +3787,11 @@
 		)
 		(comp
 			(ref "U203")
-			(value "BGS12WN6")
+			(value "BGS12SN6")
 			(footprint "RabbitEars:Infineon_TSNP-6")
 			(fields
 				(field
-					(name "LCSC") "C27749420")
+					(name "LCSC") "C114953")
 				(field
 					(name "Footprint") "RabbitEars:Infineon_TSNP-6")
 				(field
@@ -3803,12 +3803,12 @@
 			)
 			(libsource
 				(lib "RabbitEars")
-				(part "BGS12WN6")
+				(part "BGS12SN6")
 				(description "SPDT RF switch")
 			)
 			(property
 				(name "LCSC")
-				(value "C27749420")
+				(value "C114953")
 			)
 			(property
 				(name "Sheetname")
@@ -4032,12 +4032,12 @@
 		(comp
 			(ref "C304")
 			(value "0p3 DNP")
-			(footprint "RabbitEars:C_0201_0603Metric")
+			(footprint "RabbitEars:C_0201_0603Metric_NoPaste")
 			(fields
 				(field
 					(name "LCSC") "C76927")
 				(field
-					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+					(name "Footprint") "RabbitEars:C_0201_0603Metric_NoPaste")
 				(field
 					(name "Datasheet")
 				)
@@ -5233,11 +5233,11 @@
 		)
 		(comp
 			(ref "U301")
-			(value "BGS12WN6")
+			(value "BGS12SN6")
 			(footprint "RabbitEars:Infineon_TSNP-6")
 			(fields
 				(field
-					(name "LCSC") "C27749420")
+					(name "LCSC") "C114953")
 				(field
 					(name "Footprint") "RabbitEars:Infineon_TSNP-6")
 				(field
@@ -5249,12 +5249,12 @@
 			)
 			(libsource
 				(lib "RabbitEars")
-				(part "BGS12WN6")
+				(part "BGS12SN6")
 				(description "SPDT RF switch")
 			)
 			(property
 				(name "LCSC")
-				(value "C27749420")
+				(value "C114953")
 			)
 			(property
 				(name "Sheetname")
@@ -6552,7 +6552,7 @@
 			(footprint "RabbitEars:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C167487")
+					(name "LCSC") "C1012787")
 				(field
 					(name "Footprint") "RabbitEars:L_0402_1005Metric")
 				(field
@@ -6569,7 +6569,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C167487")
+				(value "C1012787")
 			)
 			(property
 				(name "Sheetname")
@@ -6612,7 +6612,7 @@
 			(footprint "RabbitEars:L_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C167487")
+					(name "LCSC") "C1012787")
 				(field
 					(name "Footprint") "RabbitEars:L_0402_1005Metric")
 				(field
@@ -6629,7 +6629,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C167487")
+				(value "C1012787")
 			)
 			(property
 				(name "Sheetname")
@@ -8321,7 +8321,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "7e0947fe-ac05-c1f3-30a1-bd76e2e86661")
+			(tstamps "12fe848e-9159-936b-9b12-30b5a8e883de")
 			(units
 				(unit
 					(name "A")
@@ -8382,66 +8382,6 @@
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
 			(tstamps "e3f9edae-4ed4-c38b-c93e-37f2a714d693")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-						(pin
-							(num "2")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "R513")
-			(value "10k")
-			(footprint "RabbitEars:R_0402_1005Metric")
-			(fields
-				(field
-					(name "LCSC") "C25744")
-				(field
-					(name "Footprint") "RabbitEars:R_0402_1005Metric")
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description")
-				)
-			)
-			(libsource
-				(lib "RabbitEars")
-				(part "R")
-				(description "Resistor")
-			)
-			(property
-				(name "LCSC")
-				(value "C25744")
-			)
-			(property
-				(name "Sheetname")
-				(value "control")
-			)
-			(property
-				(name "Sheetfile")
-				(value "control.kicad_sch")
-			)
-			(property
-				(name "ki_keywords")
-				(value "R res resistor")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "R_*")
-			)
-			(sheetpath
-				(names "/control/")
-				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
-			)
-			(tstamps "9f598f13-9aa1-2d17-bffa-476c73e1945c")
 			(units
 				(unit
 					(name "A")
@@ -9015,13 +8955,13 @@
 		)
 		(libpart
 			(lib "RabbitEars")
-			(part "BGS12WN6")
+			(part "BGS12SN6")
 			(description "SPDT RF switch")
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "BGS12WN6")
+					(name "Value") "BGS12SN6")
 				(field
 					(name "Footprint")
 				)
@@ -12744,30 +12684,9 @@
 				(pin "1")
 				(pintype "passive")
 			)
-			(node
-				(ref "R513")
-				(pin "1")
-				(pintype "passive")
-			)
 		)
 		(net
 			(code "65")
-			(name "RATE_SEL_S")
-			(class "Default")
-			(node
-				(ref "R513")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "U503")
-				(pin "5")
-				(pinfunction "IO6_5")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "66")
 			(name "RDL_N")
 			(class "Default")
 			(node
@@ -12783,7 +12702,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "66")
 			(name "RDL_P")
 			(class "Default")
 			(node
@@ -12799,7 +12718,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "67")
 			(name "RD_N")
 			(class "Default")
 			(node
@@ -12815,7 +12734,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "68")
 			(name "RD_P")
 			(class "Default")
 			(node
@@ -12831,7 +12750,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "69")
 			(name "RS1")
 			(class "Default")
 			(node
@@ -12847,7 +12766,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "70")
 			(name "RX_1")
 			(class "Default")
 			(node
@@ -12864,7 +12783,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "71")
 			(name "RX_2")
 			(class "Default")
 			(node
@@ -12880,7 +12799,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "72")
 			(name "RX_3")
 			(class "Default")
 			(node
@@ -12901,7 +12820,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "73")
 			(name "RX_4")
 			(class "Default")
 			(node
@@ -12917,7 +12836,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "74")
 			(name "RX_4A")
 			(class "Default")
 			(node
@@ -12933,7 +12852,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "75")
 			(name "RX_5")
 			(class "Default")
 			(node
@@ -12949,7 +12868,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "76")
 			(name "RX_5A")
 			(class "Default")
 			(node
@@ -12970,7 +12889,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "77")
 			(name "RX_6")
 			(class "Default")
 			(node
@@ -12986,7 +12905,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "78")
 			(name "RX_7")
 			(class "Default")
 			(node
@@ -13002,7 +12921,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "79")
 			(name "RX_LOAD")
 			(class "Default")
 			(node
@@ -13018,7 +12937,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "80")
 			(name "RX_ON")
 			(class "Default")
 			(node
@@ -13057,7 +12976,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "81")
 			(name "RX_WAIT")
 			(class "Default")
 			(node
@@ -13084,7 +13003,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "82")
 			(name "SCL")
 			(class "Default")
 			(node
@@ -13119,7 +13038,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "83")
 			(name "SDA")
 			(class "Default")
 			(node
@@ -13154,7 +13073,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "84")
 			(name "SS")
 			(class "Default")
 			(node
@@ -13170,7 +13089,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "85")
 			(name "TD_N")
 			(class "Default")
 			(node
@@ -13186,7 +13105,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "86")
 			(name "TD_NA")
 			(class "Default")
 			(node
@@ -13202,7 +13121,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "87")
 			(name "TD_P")
 			(class "Default")
 			(node
@@ -13218,7 +13137,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "88")
 			(name "TD_PA")
 			(class "Default")
 			(node
@@ -13234,7 +13153,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "89")
 			(name "TX_1")
 			(class "Default")
 			(node
@@ -13250,7 +13169,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "90")
 			(name "TX_2")
 			(class "Default")
 			(node
@@ -13266,7 +13185,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "91")
 			(name "TX_DISABLE")
 			(class "Default")
 			(node
@@ -13288,7 +13207,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "92")
 			(name "TX_FAULT")
 			(class "Default")
 			(node
@@ -13305,7 +13224,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "93")
 			(name "TX_ON")
 			(class "Default")
 			(node
@@ -13349,7 +13268,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "94")
 			(name "TX_ON_S")
 			(class "Default")
 			(node
@@ -13365,7 +13284,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "95")
 			(name "VHOST")
 			(class "Default")
 			(node
@@ -13411,7 +13330,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "96")
 			(name "unconnected-(T301-NC-Pad6)")
 			(class "Default")
 			(node
@@ -13422,7 +13341,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "97")
 			(name "unconnected-(U101-LOS-Pad8)")
 			(class "Default")
 			(node
@@ -13433,7 +13352,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "98")
 			(name "unconnected-(U202-DET_ALT-Pad7)")
 			(class "Default")
 			(node
@@ -13444,7 +13363,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "99")
 			(name "unconnected-(U304-TEMP-Pad1)")
 			(class "Default")
 			(node
@@ -13455,7 +13374,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "100")
 			(name "unconnected-(U402-SDA-Pad16)")
 			(class "Default")
 			(node
@@ -13466,7 +13385,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "101")
 			(name "unconnected-(U502-NC-Pad1)")
 			(class "Default")
 			(node
@@ -13477,7 +13396,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "102")
 			(name "unconnected-(U503-ADDR-Pad11)")
 			(class "Default")
 			(node
@@ -13488,7 +13407,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "103")
 			(name "unconnected-(U503-ALERT-Pad12)")
 			(class "Default")
 			(node
@@ -13496,6 +13415,17 @@
 				(pin "12")
 				(pinfunction "ALERT_12")
 				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "104")
+			(name "unconnected-(U503-IO6-Pad5)")
+			(class "Default")
+			(node
+				(ref "U503")
+				(pin "5")
+				(pinfunction "IO6_5")
+				(pintype "bidirectional+no_connect")
 			)
 		)
 		(net

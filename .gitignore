@@ -40,3 +40,9 @@ sim/**/*.h5
 /design_reviews/*/project/
 /design_reviews/*/work/big/
 /design_reviews/_runs/
+/design_reviews/*/work/datasheets/
+/design_reviews/*/work/schematic*
+/design_reviews/*/work/*.log
+/design_reviews/*/work/*.json
+/design_reviews/*/work/pids.txt
+/design_reviews/*/work/blind_*

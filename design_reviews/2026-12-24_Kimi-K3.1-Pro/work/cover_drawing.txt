@@ -1,0 +1,48 @@
+       from above
+
+
+
+
+15.3
+
+
+
+
+                                                          61.2
+                                                                                                                                                    from the front
+       from the side
+
+
+                                                                                                                                              8.6
+8.6
+
+                                                                                                                                                                 15.3
+                                                          61.2
+
+
+       from below
+
+
+
+
+15.3
+
+
+
+
+                                                          61.2
+
+
+                                                                                            RabbitEars, part 1 of 2: COVER
+                                                                                            Material: aluminium 6061-T6
+                                                                                            Finish: as machined. No anodising, no coating, no bead blasting, do not polish
+                                                                                            General tolerance: ISO 2768 class m. Nothing tighter is needed
+                                                                                            Outer edges broken 0.1 to 0.2. No burrs inside
+                                                                                            No threads. 2 plain holes, 2.2 through
+                                                                                            The 3D file (RabbitEars-cover.step) rules for the shape
+                                                                                            Thinnest wall 0.65 (the two rear skirts), side walls 0.8, roof 0.8
+
+
+
+       Millimetres. Scale 2.5:1 on A3. One solid per file. Open hardware, CERN-OHL-P-2.0.
+

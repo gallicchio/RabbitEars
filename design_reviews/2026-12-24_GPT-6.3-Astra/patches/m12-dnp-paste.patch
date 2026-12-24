@@ -1,0 +1,31 @@
+diff --git a/gen/footprints.py b/gen/footprints.py
+index a8a7460..abc07c6 100644
+--- a/gen/footprints.py
++++ b/gen/footprints.py
+@@ -37,6 +37,8 @@ def name_of(inst):
+     if inst.type.value in OF:
+         return OF[inst.type.value]
+     k = {"FB": "L"}.get(t.prefix, t.prefix)
++    if inst.dnp and k == "C" and t.footprint == "0201":
++        return "C_0201_0603Metric_NoPaste"
+     return "%s_%s_%sMetric" % (k, t.footprint, METRIC[t.footprint])
+ 
+ 
+@@ -128,6 +130,17 @@ def main():
+         to = os.path.join(OUT, n + ".kicad_mod")
+         if n in DRAWN:
+             open(to, "w").write(DRAWN[n]())
++        elif n == "C_0201_0603Metric_NoPaste":
++            # Keep the stock copper and mask; only the two paste apertures are separate pads.
++            base = n.removesuffix("_NoPaste")
++            src = os.path.join(share, STOCK[base] + ".pretty", base + ".kicad_mod")
++            with open(src) as f:
++                text = f.read()
++            text, count = re.subn(r'\n\t\(pad "" smd roundrect\n(?:\t\t[^\n]*\n)+\t\)', "", text)
++            if count != 2 or "F.Paste" in text:
++                raise ValueError("Check the two paste-only apertures of " + base)
++            with open(to, "w") as f:
++                f.write(text.replace('(footprint "' + base + '"', '(footprint "' + n + '"', 1))
+         else:
+             src = SOURCE[n] + n + ".kicad_mod" if n in SOURCE else os.path.join(share, STOCK[n] + ".pretty", n + ".kicad_mod")
+             shutil.copy(src, to)

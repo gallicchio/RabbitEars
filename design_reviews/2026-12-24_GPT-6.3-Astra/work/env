@@ -1,0 +1,20 @@
+# Source from the review directory, then cd project as needed.
+export D="$PWD" W="$PWD/work" TMPDIR="$PWD/work/big/tmp"
+export EM="$HOME/.local/micromamba/envs/em/bin/python" KICAD_APPRUN="$HOME/.local/kicad10/AppDir/sharun"
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 MAGICK_THREAD_LIMIT=2
+export XDG_CONFIG_HOME="$TMPDIR/config" XDG_CACHE_HOME="$TMPDIR/cache" XDG_DATA_HOME="$TMPDIR/data" MPLCONFIGDIR="$TMPDIR/mpl"
+export PYTHONDONTWRITEBYTECODE=1
+job() (
+    printf '%s %s\n' "$BASHPID" "$*" >> "$W/pids.txt"
+    exec nice -n 19 taskset -c 0-3 "$@"
+)
+pdf() {
+    local paths=("$D"/project/datasheets/"$1"*.pdf)
+    [[ ${#paths[@]} = 1 && -f "${paths[0]}" ]] || return 1
+    pdftotext -layout "${paths[0]}" - | awk -v lo="${2:-1}" -v hi="${3:-1000}" 'BEGIN{RS="\f"}NR>=lo&&NR<=hi{print "=== PDF",NR; print}' | sed -E 's/   +/  /g;/^ *$/d'
+}
+pic() {
+    local paths=("$D"/project/datasheets/"$1"*.pdf)
+    [[ ${#paths[@]} = 1 && -f "${paths[0]}" ]] || return 1
+    pdftoppm -f "$2" -l "$2" -singlefile -scale-to "${4:-1250}" -png "${paths[0]}" "$TMPDIR/$3"
+}

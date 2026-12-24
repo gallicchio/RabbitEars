@@ -10,7 +10,7 @@
 		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
 	)
 	(lib_symbols
-		(symbol "RabbitEars:BGS12WN6"
+		(symbol "RabbitEars:BGS12SN6"
 			(pin_names
 				(offset 0.762)
 			)
@@ -25,7 +25,7 @@
 					)
 				)
 			)
-			(property "Value" "BGS12WN6"
+			(property "Value" "BGS12SN6"
 				(at 0 -13.97 0)
 				(effects
 					(font
@@ -60,7 +60,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "BGS12WN6_0_1"
+			(symbol "BGS12SN6_0_1"
 				(rectangle
 					(start -7.62 7.62)
 					(end 7.62 -7.62)
@@ -73,7 +73,7 @@
 					)
 				)
 			)
-			(symbol "BGS12WN6_1_1"
+			(symbol "BGS12SN6_1_1"
 				(pin passive line
 					(at -12.70 5.08 0)
 					(length 5.08)
@@ -1674,14 +1674,14 @@
 		)
 	)
 	(text "Receive: a second switch, two amplifiers, and the mixer down to 212.5 MHz" (exclude_from_sim no) (at 20.3200 20.3200 0) (effects (font (size 2.50 2.50) (bold yes)) (justify left bottom)) (uuid "2fe367e6-f5cd-ba3c-99c4-b78892f88a19"))
-	(symbol (lib_id "RabbitEars:BGS12WN6") (at 50.8000 101.6000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+	(symbol (lib_id "RabbitEars:BGS12SN6") (at 50.8000 101.6000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "ca9fcbd2-b4f1-8b5f-ebd7-9af59f758edd")
 		(property "Reference" "U301" (at 47.8000 92.7100 0) (effects (font (size 1.27 1.27)) (justify right bottom)))
-		(property "Value" "BGS12WN6" (at 41.9100 110.4900 0) (effects (font (size 1.27 1.27)) (justify right top)))
+		(property "Value" "BGS12SN6" (at 41.9100 110.4900 0) (effects (font (size 1.27 1.27)) (justify right top)))
 		(property "Footprint" "RabbitEars:Infineon_TSNP-6" (at 50.8000 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 50.8000 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 50.8000 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "LCSC" "C27749420" (at 50.8000 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C114953" (at 50.8000 101.6000 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "5" (uuid "a682464b-21bb-4287-cc4d-5ea62f423e1c"))
 		(pin "6" (uuid "5787f45f-c5e1-7b2a-5654-830c16f7a0f6"))
 		(pin "1" (uuid "63e06536-dd2c-b6d1-c6bc-6e1cfec4ae08"))
@@ -2122,7 +2122,7 @@
 		(uuid "cf6a0fcd-83e2-afda-6a70-0d6896a7dbde")
 		(property "Reference" "C304" (at 279.1400 99.9800 0) (effects (font (size 1.00 1.00)) (justify right bottom)))
 		(property "Value" "0p3 DNP" (at 279.1400 100.6800 0) (effects (font (size 1.00 1.00)) (justify right top)))
-		(property "Footprint" "RabbitEars:C_0201_0603Metric" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Footprint" "RabbitEars:C_0201_0603Metric_NoPaste" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "LCSC" "C76927" (at 281.9400 100.3300 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
@@ -2232,9 +2232,9 @@
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.6800 104.1400 0) (effects (font (size 1.27 1.27)) (hide yes))))
 	(global_label "IF_P" (shape output) (at 360.6800 96.5200 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4751dcd5-fd05-d7ac-fd0a-c0a538b8cf64")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 360.6800 96.5200 0) (effects (font (size 1.27 1.27)) (hide yes))))
-	(text_box "The second BGS12WN6. While transmitting it\njoins the receiver to nothing and this side\nto 50 ohm: with the first, about 52 dB\nbetween the power amplifier and U302, which\nstands +10 dBm when off." (exclude_from_sim no) (at 43.1800 139.7000 0) (size 50.8000 12.7000)
+	(text_box "The second BGS12SN6. While transmitting it\njoins the receiver to nothing and this side\nto 50 ohm: with the first, 33 dB or more\nbetween the power amplifier and U302, which\nstands +10 dBm when off." (exclude_from_sim no) (at 43.1800 139.7000 0) (size 50.8000 12.7000)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
-		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "99e5ef92-052a-5a29-c8a0-88ea074bebf6"))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "018d6ae5-9e55-34a7-a7ca-affb7d8fdf28"))
 	(text_box "HHM1752A2, 50 to 200 ohm. 0.8 nH in each leg\nand 0.3 pF bring 200 ohm to the mixer's 42 +\nj22: 0.7 dB lost, 2.5 without them (computed).\nThe two legs are exchanged, which turns the IF\nover and changes nothing else." (exclude_from_sim no) (at 254.0000 144.7800 0) (size 54.6100 12.7000)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "13959e99-8331-0ef8-733f-1140ec7ffa86"))

@@ -1,0 +1,70 @@
+diff --git a/gen/lib.py b/gen/lib.py
+index 4fc8d21..04cafad 100644
+--- a/gen/lib.py
++++ b/gen/lib.py
+@@ -203,3 +203,3 @@ def tmp117():
+             Pin(5, "V+", PWR), Pin(6, "SDA", OD, "V+", abs_v=6.0, above_rail=1e9), Pin(7, "GND", GND)]
+-    return _part("TMP117", pins, "C699536", "TMP117: table 5-1", "thermometer, address 0x48", mpn="TMP117MAIDRVR",
++    return _part("TMP117", pins, "C699536", "TMP117: table 5-1", "thermometer, address 0x48", mpn="TMP117AIDRVR",
+                  supplies={"V+": dict(vmin=1.8, vmax=5.5, absmax=6.0)}, current={"V+": 0.2})
+diff --git a/mfg/make_release.py b/mfg/make_release.py
+index adc21f0..f1154a8 100644
+--- a/mfg/make_release.py
++++ b/mfg/make_release.py
+@@ -45,4 +45,4 @@ HAND = {"J2": "the SMA jack: made for a 1.57 mm board, soldered by hand with 0.5
+ TWO_ENDS = re.compile(r"^(R|C|L)_0\d\d\d_")                              # no way round to get wrong
+-MODEL = {"C27749420": "BGS12WN6E6329XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF", "C699536": "TMP117AIDRVR"}   # the full order code of the same part
+-BY_NUMBER = {"C113123": "LQW15ANR12J00D: Murata's R12 is 120 nH; JLCPCB's record names no value"}
++MODEL = {"C27749420": "BGS12WN6E6329XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF"}   # the full order code of the same part
++BY_NUMBER = {"LQW15ANR12J00D": 120e-9}  # Murata R12; C113123's description omits the inductance
+ SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6}
+@@ -90,4 +90,4 @@ def codes(rows, assembled, refresh):
+             have = [float(a) * SI[b] for a, b in re.findall(r"([\d.]+)\s*([pnumkM]?)" + kind + r"(?![a-zA-Z])", d)]
+-            if not have and r["LCSC"] in BY_NUMBER:
+-                continue
++            if not have and r["MPN"] in BY_NUMBER:
++                have = [BY_NUMBER[r["MPN"]]]
+             if not any(abs(h - want) <= 1e-6 * max(h, want) for h in have):
+@@ -149,3 +149,6 @@ def place(parts, B):
+             continue
+-        if named(fit):
++        diode = f["short"] == "D_SOD-523"
++        if diode and not (fit and fit["how"] == "by name" and fit["n"] == 2 and fit["worst"] <= FC.LAND_OK):
++            stop("%s: cannot verify both diode ends by number" % ref)
++        if named(fit) or diode:
+             worst, allow = misses(f, code, fit, row, B["aux"])
+@@ -214,2 +217,11 @@ def main():
+     all_rows = list(csv.DictReader(open(os.path.join(HERE, "bom.csv"), encoding="utf-8")))
++    listed = collections.Counter()
++    for r in all_rows:
++        refs = r["Designator"].split(",")
++        if int(r["Quantity"]) != len(refs) or not r["LCSC"]:
++            stop("missing code or wrong quantity: " + r["Designator"])
++        listed.update(refs)
++    for ref, count in listed.items():
++        if count != 1:
++            stop("duplicate designator in mfg/bom.csv: " + ref)
+     rows = [r for r in all_rows if not set(r["Designator"].split(",")) & set(HAND)]
+@@ -223,2 +235,6 @@ def main():
+     fps = {f["ref"]: f for f in B["fps"] if re.match(r"[A-Z]+\d+$", f["ref"]) and not f["ref"].startswith(("MB", "FID", "TOOL"))}
++    expected = {ref for ref, f in fps.items() if not f["dnp"] and base(ref) not in {"J1", "TP501"}}
++    ordered = set(listed) | {"%s%d" % (key(r)[0], key(r)[1] + 1000) for r in listed}
++    if expected != ordered:
++        stop("BOM vs fitted panel: missing %s, extra %s" % (sorted(expected - ordered), sorted(ordered - expected)))
+     parts = {ref: (f, code[base(ref)]) for ref, f in fps.items() if base(ref) in code}
+@@ -266,2 +282,6 @@ def main():
+     vias = collections.Counter((v[2], v[3]) for v in B["vias"])
++    thermal = collections.Counter((f["ref"], p["number"], p["w"], p["drill"])
++                                  for f in B["fps"] for p in f["pads"] if p["type"] == "thru_hole")
++    if thermal != {("U201", "25", 0.45, 0.25): 9, ("U1201", "25", 0.45, 0.25): 9}:
++        stop("review the plated component drill callout: %s" % thermal)
+     d_min = min(v[3] for v in B["vias"])
+@@ -274,2 +294,4 @@ def main():
+          "  Vias: epoxy filled and capped (many stand in pads). Smallest %g mm with a %g mm hole. %s." % (min(v[2] for v in B["vias"] if v[3] == d_min), d_min, ", ".join("%d of %g/%g" % (n, *k) for k, n in sorted(vias.items()))),
++         "  Also fill, planarize and copper cap both faces of all 18 plated 0.45/0.25 mm ComponentDrills (U201/U1201 pad 25).",
++         "  These are thermal vias, not lead holes. Confirm both plated drill tools on the CAM fill map before fabrication.",
+          "  Green mask. Confirm production file: YES. No mark or order number on the board.",
+@@ -280,2 +302,3 @@ def main():
+          "  Look at every line of PLACEMENT_CHECKS.txt in the preview before paying.", "",
++         "  Check the cathode stripe of D501 and D1501 against pad 1 on both bottom assemblies.", "",
+          "BY HAND AFTERWARDS"] + ["  %s: %s." % kv for kv in HAND.items()] + [

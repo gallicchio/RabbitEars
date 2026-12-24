@@ -62,7 +62,7 @@ AT = {
     "R512": (30.3, 3.75, 180, B),
     "C505": (30.1, 4.72, 0, B),
     "D501": (32.5, 3.6, 0, B),
-    "R513": (14.9, -0.7, 0, B),
+   
 }
 # a shunt capacitor stands on its pin's own pad, inside the amplifier's courtyard: its body must still clear the amplifier's
 CLOSE = {("C121", "U102"), ("C131", "U103"), ("C321", "U302"), ("C331", "U303")}

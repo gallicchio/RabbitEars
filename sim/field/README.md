@@ -17,7 +17,7 @@ To solve a changed board: copy `hardware/RabbitEars.kicad_pcb` to `<folder>/boar
 so on (`model.py`'s head), and `chain.py save`.
 
 - **Windows, not the whole board.** `w1` to `w6` hold every match, 0.3 to 0.5 million cells each: 40 s to 3 minutes a port on two threads. On a busy machine two threads in each of six
-  windows did three times the work of ten threads on the whole. The whole top (`top`) is driven only at the seven ports that say what leaks.
+  windows did three times the work of ten threads on the whole. The whole top is driven only at the seven ports that say what leaks: `top` with the shell closed, `topopen` without it.
 - **The checks:** the matrices are reciprocal to 0.01 and pass no more power than they get to 1 % (`chain.py` prints both). A plain 0.32 mm line on the same mesh comes out at 50.0 ohm; the
   2D solver says 50.3.
 - **What is not in it:** the chips' own reflections (none has an S-parameter file), the parts' bodies beyond a metal cap at each end, copper's loss, the supplies, everything below In1 except in `jack`.
@@ -28,3 +28,7 @@ so on (`model.py`'s head), and `chain.py save`.
   got -5.5 dB. With links and no capacitor it gets -0.2 dB, and -0.2 to -0.6 with the mixer's impedance 20 % or 22 ohm off.
 - **The amplifiers' input capacitors are 0.3 pF, not the data sheet's 0.5:** our pads and the line to the pin are part of it. 0.1 to 0.3 dB is lost instead of 0.4 to 1.1.
 - **Nothing in the copper or through the shell's air closes a loop:** the worst, round U103 alone, has 21 dB to spare with every amplifier at its greatest gain; the long loops have 38 or more.
+- **The bare board on a bench is as quiet, as far as copper and air go.** Without the shell the worst loop, round U103, has 21 dB to spare at greatest gain, as with it. The loop round the whole
+  transmitter has 35 dB where the shell gives 60. So the electronics can be tested before a shell exists.
+- **After the outside reviews** the antenna filter got its own lands and the attenuator's ground vias were laid anew. `w4` and `jack` were solved again on that board; the other
+  windows hold no changed 5.8 GHz copper and are the first run's. The jack comes out at -24.0 dB and 0.29 dB of loss, where it was -23.4 and 0.30.

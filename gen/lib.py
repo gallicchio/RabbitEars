@@ -31,7 +31,7 @@ C_CODES = {
 }
 L_CODES = {
     ("0n8", "0201"): ("C156227", "LQP03TN0N8B02D"), ("10n", "0402"): ("C90642", "LQW15AN10NG00D"),
-    ("20n", "0402"): ("C167469", "LQW15AN20NG00D"), ("82n", "0402"): ("C167487", "LQW15AN82NG00D"),
+    ("20n", "0402"): ("C167469", "LQW15AN20NG00D"), ("82n", "0402"): ("C1012787", "LQW15AW82NG80D"),
     ("120n", "0402"): ("C113123", "LQW15ANR12J00D"), ("470n", "0402"): ("C913544", "LQW15CNR47K10D"),
 }
 
@@ -132,12 +132,13 @@ def tqp5525():
                  supplies={"VCC1": s, "VCC2": s, "VCC3": s})
 
 
-def bgs12wn6():
-    """CTRL low joins RFIN to RF1, high to RF2. CTRL may not pass VDD."""
+def bgs12sn6():
+    """CTRL low joins RFIN to RF1, high to RF2. CTRL may not pass VDD. The BGS12WN6 (C27749420) has the same pins, pads and truth table, 0.2 dB
+    less loss and 8 dB more isolation at 5.8 GHz: fit it where it can be had. JLCPCB had one of it on 2026-12-24, and 31 000 of this."""
     pins = [Pin(1, "RF2", ANA), Pin(2, "GND", GND), Pin(3, "RF1", ANA), Pin(4, "VDD", PWR), Pin(5, "RFIN", ANA),
-            Pin(6, "CTRL", IN, "VDD", vih=Level(v=1.0), vil=Level(v=0.45), above_rail=0.0)]
-    return _part("BGS12WN6", pins, "C27749420", "BGS12WN6: tables 2 to 6", "SPDT RF switch",
-                 supplies={"VDD": dict(vmin=1.65, vmax=3.6, absmax=4.2)}, current={"VDD": 0.1})
+            Pin(6, "CTRL", IN, "VDD", vih=Level(v=1.35), vil=Level(v=0.43), above_rail=0.0)]
+    return _part("BGS12SN6", pins, "C114953", "BGS12SN6_C114953: tables 2 to 7", "SPDT RF switch",
+                 supplies={"VDD": dict(vmin=1.8, vmax=3.5, absmax=3.6)}, current={"VDD": 0.18})
 
 
 def ltc5510():
@@ -147,7 +148,7 @@ def ltc5510():
     pins += [Pin(n, "GND", GND) for n in (9, 12, 13, 16, 17)]
     s = dict(vmin=3.1, vmax=3.5, absmax=6.0)
     return _part("LTC5510", pins, "C459909", "ltc5510.pdf: pages 2, 12, 17 to 19, 26", "active mixer",
-                 supplies={"VCC1": s, "VCC2": s}, current={"VCC1": 94})
+                 supplies={"VCC1": s, "VCC2": s}, current={"VCC1": 90})                     # with 1 k at IADJ, page 22; 64 of it through the two outputs
 
 
 def balun():
@@ -201,7 +202,7 @@ def eeprom():
 def tmp117():
     pins = [Pin(1, "SCL", IN, "V+", **dict(CMOS_IN, abs_v=6.0, above_rail=1e9)), Pin(2, "GND", GND), Pin(3, "ALERT", OD, "V+", abs_v=6.0, above_rail=1e9), Pin(4, "ADD0", IN, "V+", **CMOS_IN),
             Pin(5, "V+", PWR), Pin(6, "SDA", OD, "V+", abs_v=6.0, above_rail=1e9), Pin(7, "GND", GND)]
-    return _part("TMP117", pins, "C699536", "TMP117: table 5-1", "thermometer, address 0x48", mpn="TMP117MAIDRVR",
+    return _part("TMP117", pins, "C699536", "TMP117: table 5-1", "thermometer, address 0x48", mpn="TMP117AIDRVR",
                  supplies={"V+": dict(vmin=1.8, vmax=5.5, absmax=6.0)}, current={"V+": 0.2})
 
 

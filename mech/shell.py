@@ -28,21 +28,25 @@ N, T = 2.25, stack.THICKNESS                                            # the bo
 ZB, ZTOP = N, N + T
 AXIS = ZTOP + 0.38                                                      # the jack's pin, 0.76 thick, lies on its pad
 SHOULDER = 41.8                                                         # the latch post's face (U)
-STOP = SHOULDER + 2.5                                                   # the cage's front (V)
+STOP = SHOULDER + 2.55                                                  # the cage's front (V, 2.5 +-0.05: a little long, so that the post is sure to pass its hole)
 REAR = SHOULDER - 45.0                                                  # S
 OPEN = SHOULDER - 34.6                                                  # T: no floor behind this
 WIDE = 25.4                                                             # the front part, A wide and B high, starts here (28.5 from the rear at least, J)
-# The shop's ordinary tolerance is ISO 2768 class m: +-0.1 to 6 mm, +-0.2 to 30, +-0.3 to 120. The nominal sizes are chosen so that the parts fit at that
-# class, and nothing tighter has to be ordered: 0.1 under D and A, so 13.8 at most in a cage of 13.9 at least.
+# The shop's ordinary tolerance is ISO 2768 class m: +-0.1 to 6 mm, +-0.2 to 30, +-0.3 to 120. The two parts, the board and the cage clear one another at
+# that class (check "tolerances" below). The few sizes that the SFP agreement, the thermal pad or the board's seat hold closer are marked +-0.05 on the
+# drawings (MARKED): the shop applies a tighter tolerance only where a drawing shows it.
 HW_R, HW_F, HW_N = 13.3 / 2, 13.6 / 2, 15.3 / 2                         # half widths: rear D, front A, outside the cage (A + 2 E = 15.7 at most)
+CH_F, CH_R = 0.6, 0.5                                                   # the long edges, front and rear part: a cage's inner corners may be round to 0.65 (AT)
 TOP_R, TOP_F = 8.5, 8.6                                                 # C, B
 ROOF = 7.7                                                              # the roof's underside: 4.43 above the board
-IN, IN_N = 5.85, 6.9                                                    # half widths inside: 0.15 beside the board, which is cut to +-0.2 at worst; and round the front wall
+IN, IN_R, IN_N = 5.9, 6.05, 6.9                                         # half widths inside: 0.2 beside the board, which is cut to +-0.2 at worst; at the two rear skirts (R: 0.7 at most); round the front wall
+TW, WW = 5.6, 6.65                                                      # half widths of the tray and of its front wall
 FRONT0, FRONT1 = 55.0, 58.0                                             # the front wall: 3 mm, the jack takes 3.5 at most
-SCREW = (56.5, 5.55)
+SCREW = (56.5, 5.0)
 SLIDE = 2.2
 HOOK = (7.8, 9.8)                                                       # the tray's tabs, in x
-PAD = 0.40                                                              # room for a 0.5 mm thermal pad under the power amplifier
+PAD = 0.35                                                              # room for a 0.5 mm thermal pad under the power amplifier: pressed by 10 to 50 % at +-0.1
+HOLD = 0.15                                                             # the hold-down rails' play over the board
 FLOOR = 0.8
 
 
@@ -64,38 +68,52 @@ def prism(pts, z0, z1):
     return Part.Face(w).extrude(V(0, 0, z1 - z0))
 
 
+def wedge(pts, along, a, b):
+    """A prism of (x, z) points along y, or of (x, y) points along z."""
+    q = [V(x, a, w) if along == "y" else V(x, w, a) for x, w in pts]
+    return Part.Face(Part.makePolygon(q + q[:1])).extrude(V(0, b - a, 0) if along == "y" else V(0, 0, b - a))
+
+
 def cover():
     c = prism([(REAR, -HW_R), (WIDE, -HW_R), (WIDE + 0.5, -HW_F), (STOP, -HW_F), (STOP, -HW_N), (FRONT1, -HW_N), (FRONT1, HW_N), (STOP, HW_N), (STOP, HW_F), (WIDE + 0.5, HW_F), (WIDE, HW_R), (REAR, HW_R)], 0, TOP_F)
     c = c.cut(bx(REAR - 1, WIDE, -9, 9, TOP_R, TOP_F + 1))
+    for x0, x1, hw, top, k in ((REAR - 1, WIDE, HW_R, TOP_R, CH_R), (WIDE, STOP, HW_F, TOP_F, CH_F)):         # the long edges, for the cage's round corners
+        for s in (-1, 1):
+            for z, u in ((0, 1), (top, -1)):
+                w = Part.makePolygon([V(x0, s * (hw + 1), z - u), V(x0, s * (hw - k - 1), z - u), V(x0, s * (hw + 1), z + u * (k + 1)), V(x0, s * (hw + 1), z - u)])
+                c = c.cut(Part.Face(w).extrude(V(x1 - x0, 0, 0)))
     # inside: the skirts beside the host's connector are 0.7 (R); a cutter of 3 mm leaves 1.5 mm in the corners, as the shop asks at this depth
-    c = c.cut(bx(REAR + 1.0, OPEN + 3, -6.0, 6.0, -1, ROOF, 1.5)).cut(bx(REAR + 1.0, STOP + 5, -IN, IN, -1, ROOF, 1.5)).cut(bx(STOP + 0.85, FRONT1 + 5, -IN_N, IN_N, -1, ROOF, 1.5))
-    c = c.cut(bx(REAR - 1, REAR + 2.6, -6.0, 6.0, -1, ZB + 1.0 + 2.0))  # the rear shoulder, on which the cage's kick-out springs push: 2.0 above the board (M)
+    c = c.cut(bx(REAR + 1.0, OPEN + 3, -IN_R, IN_R, -1, ROOF, 1.5)).cut(bx(REAR + 1.0, STOP + 5, -IN, IN, -1, ROOF, 1.5)).cut(bx(STOP + 0.85, FRONT1 + 5, -IN_N, IN_N, -1, ROOF, 1.5))
+    c = c.cut(bx(52.4, FRONT0 + 1.0, -5.4, 5.4, ROOF - 1, 8.0, 1.0))          # over the jack's flange, 7.92 high +-0.2
+    c = c.cut(bx(REAR - 1, REAR + 2.6, -IN_R, IN_R, -1, ZB + 1.0 + 2.0))  # the rear shoulder, on which the cage's kick-out springs push: 2.0 above the board (M)
     # the rail that holds the board down: only where its edge has neither part nor track
-    for x0, x1, s in ((12.4, 17.8, -1), (24.9, 28.0, -1), (12.4, 19.0, 1), (42.0, 43.8, 1)):
-        y = sorted((s * 5.3, s * (IN + 0.1)))
-        c = c.fuse(bx(x0, x1, y[0], y[1], ZTOP + 0.1, ROOF + 0.1))
-    # the hook: the tab goes in from below at the notch and then along the slot
-    c = c.cut(both(HOOK[0] - 0.15, HOOK[1] + 0.25, 5.0, 9, 0.65, 1.75)).cut(both(HOOK[1] + 0.05, HOOK[1] + SLIDE + 0.25, 5.0, 9, -1, 1.75))
+    for x0, x1, s in ((12.4, 17.8, -1), (26.9, 28.0, -1), (12.4, 19.0, 1), (42.0, 43.8, 1)):      # and none sweeps over a part when the cover slides
+        y = sorted((s * 5.4, s * (IN + 0.1)))
+        c = c.fuse(bx(x0, x1, y[0], y[1], ZTOP + HOLD, ROOF + 0.1))
+    # the hook: the tab goes in from below at the notch and then along the slot, to whose end it is pushed: that sets V
+    c = c.cut(both(HOOK[0], HOOK[1] + 0.25, 5.0, 9, 0.65, 1.75)).cut(both(HOOK[1] + 0.05, HOOK[1] + SLIDE + 0.25, 5.0, 9, -1, 1.75))
     for s in (-1, 1):
-        c = c.cut(Part.makeCylinder(1.1, 5, V(SCREW[0], s * SCREW[1], TOP_F - 3)))
-    c = c.removeSplitter()
-    edges = [e for e in c.Edges if len(e.Vertexes) == 2 and all(abs(v.X - REAR) < 1e-6 for v in e.Vertexes) and (abs(e.Vertexes[0].Z - TOP_R) + abs(e.Vertexes[1].Z - TOP_R) < 1e-6 or all(abs(abs(v.Y) - HW_R) < 1e-6 for v in e.Vertexes))]
-    return c.makeChamfer(0.4, edges)                                    # the edges that enter the cage
+        c = c.cut(Part.makeCylinder(1.15, 5, V(SCREW[0], s * SCREW[1], TOP_F - 3)))
+    # the edges that enter the cage: 0.4 off the rear's top and sides
+    c = c.cut(wedge([(REAR - 1, TOP_R - 1.4), (REAR - 1, TOP_R + 1), (REAR + 1.4, TOP_R + 1)], "y", -9, 9))
+    for s in (-1, 1):
+        c = c.cut(wedge([(REAR - 1, s * (HW_R - 1.4)), (REAR - 1, s * (HW_R + 1)), (REAR + 1.4, s * (HW_R + 1))], "z", -2, 10))
+    return c.removeSplitter()
 
 
 def tray():
-    t = bx(OPEN, STOP + 4.0, -5.75, 5.75, 0, FLOOR)
-    t = t.fuse(bx(OPEN, OPEN + 1.3, -5.75, 5.75, 0, 1.2))               # the rear lip, thick enough for its chamfer (L)
-    t = t.fuse(bx(STOP + 1.0, FRONT1, -6.8, 6.8, 0, FLOOR, 1.6)).cut(bx(STOP + 4.0, FRONT0, -5.2, 5.2, -1, 3, 1.0))      # open under the jack's legs
+    t = bx(OPEN, STOP + 4.0, -TW, TW, 0, FLOOR)
+    t = t.fuse(bx(OPEN, OPEN + 1.3, -TW, TW, 0, 1.2))               # the rear lip, thick enough for its chamfer (L)
+    t = t.fuse(bx(STOP + 1.0, FRONT1, -WW, WW, 0, FLOOR, 1.6)).cut(bx(47.4, FRONT0, -5.2, 5.2, -1, 3, 1.0))      # open under the jack's lower legs, which are 1.85 high
     # what the board lies on
     for x0, x1, s in ((12.4, 17.8, -1), (24.2, 28.0, -1), (41.7, 43.9, -1), (7.6, HOOK[1], -1), (7.6, 8.6, 1), (37.4, 40.4, 1)):
-        y = sorted((s * 5.15, s * 5.75))
+        y = sorted((s * 5.15, s * TW))
         t = t.fuse(bx(x0, x1, y[0], y[1], 0, ZB))
-    t = t.fuse(both(STOP + 0.5, FRONT1, 5.2, 5.75, 0, ZB)).fuse(both(STOP + 2.6, FRONT1, 5.2, 6.8, 0, ZB))               # beside the jack: two rails to the front wall
-    t = t.fuse(both(*HOOK, 5.45, 6.55, 0.75, 1.55))                     # the tabs of the hook
+    t = t.fuse(both(STOP + 0.5, FRONT1, 5.2, TW, 0, ZB)).fuse(both(STOP + 2.6, FRONT1, 5.2, WW, 0, ZB))               # beside the jack: two rails to the front wall
+    t = t.fuse(both(*HOOK, 5.45, 6.5, 0.75, 1.55))                     # the tabs of the hook
     t = t.fuse(bx(PL.BARE[0], PL.BARE[2], PL.BARE[1], PL.BARE[3], 0, ZB - PAD))                   # the power amplifier's heat
     t = t.cut(bx(52.3, FRONT0 + 1, -5.9, 5.9, -1, 3, 1.0))                                      # room for the flange's corners beside a cutter's radius
-    w = bx(FRONT0, FRONT1, -6.8, 6.8, -1.0, ROOF).fuse(both(FRONT0 - 0.5, FRONT0 + 0.5, 5.4, 6.8, 0, ROOF))
+    w = bx(FRONT0, FRONT1, -WW, WW, -1.0, ROOF).fuse(both(FRONT0 - 0.5, FRONT0 + 0.5, 5.4, WW, 0, ROOF))
     t = t.fuse(w)
     # 6.60 for the jack by its drawing, open at the top: the board drops in with its jack soldered on, and washer and nut clamp the wall
     t = t.cut(Part.makeCylinder(3.3, 10, V(FRONT0 - 3, 0, AXIS), V(1, 0, 0))).cut(bx(FRONT0 - 3, FRONT1 + 1, -3.3, 3.3, AXIS, ROOF + 1))
@@ -106,8 +124,8 @@ def tray():
         x, y = PL.AT[r][:2]
         t = t.cut(bx(x - 2.4, x + 2.4, y - 2.1, y + 2.1, 0.5, 1.2, 1.0))
     # the latch post: 2.6 wide, 0.45 high, its face to the front, pointed and sloping to the rear (Z, AB, AF)
-    p = prism([(SHOULDER, -1.3), (SHOULDER, 1.3), (SHOULDER - 2.4, 0.2), (SHOULDER - 2.4, -0.2)], -0.45, 0.1)
-    slope = Part.Face(Part.makePolygon([V(SHOULDER - 2.41, -2, 0), V(SHOULDER - 0.8, -2, -0.451), V(SHOULDER - 2.41, -2, -0.6), V(SHOULDER - 2.41, -2, 0)])).extrude(V(0, 4, 0))
+    p = prism([(SHOULDER, -1.3), (SHOULDER, 1.3), (SHOULDER - 2.2, 0.2), (SHOULDER - 2.2, -0.2)], -0.45, 0.1)
+    slope = Part.Face(Part.makePolygon([V(SHOULDER - 2.21, -2, 0), V(SHOULDER - 0.8, -2, -0.451), V(SHOULDER - 2.21, -2, -0.6), V(SHOULDER - 2.21, -2, 0)])).extrude(V(0, 4, 0))
     t = t.fuse(p.cut(slope)).removeSplitter()
     e = [e for e in t.Edges if len(e.Vertexes) == 2 and all(abs(v.X - OPEN) < 1e-6 and abs(v.Z) < 1e-6 for v in e.Vertexes)]
     return t.makeChamfer(1.1, e)
@@ -140,7 +158,7 @@ def main():
     L = PL.LENGTH
     jack = bx(L, L + 1.65, -4.76, 4.76, AXIS - 3.96, AXIS + 3.96).fuse(Part.makeCylinder(3.175, 12.7, V(L, 0, AXIS), V(1, 0, 0)))
     for s in (-1, 1):
-        jack = jack.fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP, ZTOP + 1.02)).fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP - 1.73 - 1.02, ZTOP - 1.73))
+        jack = jack.fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP, ZTOP + 1.02)).fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP - 1.73 - 1.85, ZTOP - 1.73))
     for name, part in (("cover", C), ("tray", Y)):
         check("%s: one valid solid" % name, part.isValid() and len(part.Solids) == 1)
         check("%s keeps clear of the board" % name + where(part.common(B)), part.common(B).Volume < 0.02)
@@ -188,6 +206,30 @@ def main():
     check("the board with its jack drops into the tray%s" % (": stuck at %s" % stuck if stuck else ""), not stuck)
     left = L + 12.7 - (FRONT1 + 0.5 + 1.6)
     check("thread left for the antenna behind washer and nut: %.1f" % left, left >= 5.5)
+    for name, part in (("cover", C), ("tray", Y)):
+        q = part.cut(bx(FRONT0 - 0.05, FRONT1 + 1, -9, 9, -3, 12)) if name == "tray" else part        # the flange is meant to touch the wall
+        d = q.distToShape(jack)[0]
+        check("%s: %.2f to the jack (its drawing allows +-0.2)" % (name, d), d >= 0.2)
+    # the cover's way: set on from above, SLIDE to the rear, and pushed home. No part under a rail or a wall
+    boxes = {r_: bx(x0 + 0.1, x1 - 0.1, y0 + 0.1, y1 - 0.1, ZTOP, ZTOP + h.get(r_, 1.0)) for r_, (x0, y0, x1, y1) in fp.items() if r_ not in ("J1", "J2") and PL.AT[r_][3] != "B"}
+    swept = set()
+    for dx, dz in [(-SLIDE, 0.75 * k) for k in range(5)] + [(-SLIDE + 0.2 * k, 0) for k in range(12)]:
+        q = C.copy()
+        q.translate(V(dx, 0, dz))
+        swept |= {r_ for r_, b_ in boxes.items() if q.distToShape(b_)[0] < 0.1}
+    check("no part nearer than 0.1 to the cover on its way: %s" % (sorted(swept) or "none"), not swept)
+    # tolerances, worst on worst: class m, half of a width's on each side; +-0.05 where MARKED
+    for what, nominal, worst in (("board (+-0.2) in the cover", IN - 5.7, 0.2), ("tray in the cover", IN - TW, 0.2), ("front wall in the cover", IN_N - WW, 0.2),
+                                 ("screw in its hole, the holes' distance +-0.2 in both", (2.3 - 2.0) / 2, 0.2 * 0.5), ("flange under the roof", 8.0 - (AXIS + 3.96), 0.2)):
+        check("tolerances: %s: %.2f, less %.2f at worst" % (what, nominal, worst), nominal - worst >= -1e-9)
+    check("tolerances: the thermal pad is pressed by %.0f to %.0f %%" % tuple(100 * (0.5 - PAD + q) / 0.5 for q in (-0.1, 0.1)), PAD + 0.1 <= 0.45 + 1e-9 and PAD - 0.1 >= 0.25 - 1e-9)
+    check("tolerances: hold-down rails %.2f over the board, %.2f to %.2f (a pressed board is held by the roof's give)" % (HOLD, HOLD - 0.2, HOLD + 0.2), HOLD >= 0.1)
+    for name, hw, top, k in (("front", HW_F + 0.1, TOP_F + 0.2, CH_F), ("rear", HW_R + 0.1, TOP_R + 0.2, CH_R)):              # the widest shell against the cage's lower or upper corner
+        gx = 13.9 / 2 - hw
+        far = max(((0.65 - gx - u) ** 2 + (0.65 - v) ** 2) ** 0.5 if u < 0.65 - gx and v < 0.65 else 0 for u, v in ((k, 0.0), (0.0, k)))
+        check("tolerances: %s edge in a cage corner of R0.65: %.3f from its middle" % (name, far), far <= 0.655)
+    solid = min(min(SCREW[1] - 1.0 - 3.3, WW - SCREW[1] - 1.0), FRONT1 - SCREW[0] - 1.0, SCREW[0] - FRONT0 - 1.0)
+    check("metal round the M2 threads: %.2f at least" % solid, solid >= 0.5 - 1e-9)
     g = {n: p.Volume * 2.70e-3 for n, p in (("cover", C), ("tray", Y))}
     print("mass: cover %.1f g, tray %.1f g, together %.1f g of 6061 (2.70 g/cm3)" % (g["cover"], g["tray"], sum(g.values())))
     print("overall %.1f long with the jack's thread" % (L + 12.7 - REAR))

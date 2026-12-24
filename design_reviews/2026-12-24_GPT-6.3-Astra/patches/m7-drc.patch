@@ -1,0 +1,10 @@
+diff --git a/tools/drc.py b/tools/drc.py
+index 29bce41..0aba8a5 100644
+--- a/tools/drc.py
++++ b/tools/drc.py
+@@ -21,4 +21,4 @@ for k, v in n.items():
+     if k != "unconnected_items" or "-v" in sys.argv:
+         for x in v[:40]:
+             print("   %s: %s: %s" % (x["type"], x["description"], " | ".join("%s (%.2f, %.2f)" % (i["description"], i["pos"]["x"], i["pos"]["y"]) for i in x["items"])))
+-sys.exit(1 if n["violations"] or n["schematic_parity"] else 0)
++sys.exit(1 if any(n.values()) else 0)

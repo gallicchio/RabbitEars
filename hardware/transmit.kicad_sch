@@ -10,7 +10,7 @@
 		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
 	)
 	(lib_symbols
-		(symbol "RabbitEars:BGS12WN6"
+		(symbol "RabbitEars:BGS12SN6"
 			(pin_names
 				(offset 0.762)
 			)
@@ -25,7 +25,7 @@
 					)
 				)
 			)
-			(property "Value" "BGS12WN6"
+			(property "Value" "BGS12SN6"
 				(at 0 -13.97 0)
 				(effects
 					(font
@@ -60,7 +60,7 @@
 					(hide yes)
 				)
 			)
-			(symbol "BGS12WN6_0_1"
+			(symbol "BGS12SN6_0_1"
 				(rectangle
 					(start -7.62 7.62)
 					(end 7.62 -7.62)
@@ -73,7 +73,7 @@
 					)
 				)
 			)
-			(symbol "BGS12WN6_1_1"
+			(symbol "BGS12SN6_1_1"
 				(pin passive line
 					(at -12.70 5.08 0)
 					(length 5.08)
@@ -2559,14 +2559,14 @@
 		(instances (project "RabbitEars" (path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/7d753772-56f6-b7e9-e2cc-cbcbd6ad5301" (reference "C210") (unit 1)))))
 	(global_label "TX_ON" (shape input) (at 129.5400 109.2200 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d83342d9-2bf3-60e1-203a-81dbb8f2d1e7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}" (at 129.5400 109.2200 180) (effects (font (size 1.27 1.27)) (hide yes))))
-	(symbol (lib_id "RabbitEars:BGS12WN6") (at 271.7800 96.5200 0) (mirror y) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+	(symbol (lib_id "RabbitEars:BGS12SN6") (at 271.7800 96.5200 0) (mirror y) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
 		(uuid "8d0da6e1-80dc-f66e-bd27-1c91506c41fb")
 		(property "Reference" "U203" (at 268.7800 87.6300 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
-		(property "Value" "BGS12WN6" (at 262.8900 105.4100 0) (effects (font (size 1.27 1.27)) (justify left top)))
+		(property "Value" "BGS12SN6" (at 262.8900 105.4100 0) (effects (font (size 1.27 1.27)) (justify left top)))
 		(property "Footprint" "RabbitEars:Infineon_TSNP-6" (at 271.7800 96.5200 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 271.7800 96.5200 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(property "Description" "" (at 271.7800 96.5200 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
-		(property "LCSC" "C27749420" (at 271.7800 96.5200 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
+		(property "LCSC" "C114953" (at 271.7800 96.5200 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))
 		(pin "5" (uuid "8d518765-103b-c221-14cd-6bb71fafb37e"))
 		(pin "6" (uuid "7f5e1f08-3385-62f3-ce4c-c3b112b67ae8"))
 		(pin "1" (uuid "3a391c05-9bae-4e69-04bd-e0386977ddfe"))
@@ -2613,7 +2613,7 @@
 		(uuid "cb6e09ff-8193-9382-bb62-b5dd32d1234a")
 		(property "Reference" "FL201" (at 299.7200 83.4400 0) (effects (font (size 1.00 1.00)) (justify left bottom)))
 		(property "Value" "DEA165538BT-2263A1-H" (at 299.7200 86.3600 0) (effects (font (size 1.00 1.00)) (justify left top)))
-		(property "Footprint" "RabbitEars:TDK_DEA165538" (at 307.3400 91.4400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
+		(property "Footprint" "RabbitEars:TDK_DEA165538_2263" (at 307.3400 91.4400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Datasheet" "~" (at 307.3400 91.4400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "Description" "" (at 307.3400 91.4400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
 		(property "LCSC" "C2835388" (at 307.3400 91.4400 0) (effects (font (size 1.00 1.00)) (justify left) (hide yes)))
@@ -2689,9 +2689,9 @@
 	(text_box "TQP5525: 30.5 dB and +22 dBm linear at 3.3 V. On\nonly while TX_ON is high, about 420 mA then\n(estimate). The 220 pF and 2 ohm are Qorvo's, one on\neach side of VCC3. DET tells the software what it\nsends." (exclude_from_sim no) (at 137.1600 134.6200 0) (size 60.9600 12.7000)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "70b44c21-7b9b-d3ca-dba3-2a51ef201fc8"))
-	(text_box "BGS12WN6: RX_ON high joins the\nantenna to the receiver." (exclude_from_sim no) (at 264.1600 119.3800 0) (size 38.1000 6.3500)
+	(text_box "BGS12SN6: RX_ON high joins the\nantenna to the receiver." (exclude_from_sim no) (at 264.1600 119.3800 0) (size 38.1000 6.3500)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
-		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "664205cc-5da3-6c8b-0a29-1309e8fbf2fc"))
+		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "68e2cf4b-4ef8-a86a-f7dc-6b8f459ab3db"))
 	(text_box "L201 bleeds static off the antenna.\n10 nH is near its own resonance at\n5.8 GHz, so the line hardly sees it." (exclude_from_sim no) (at 309.8800 137.1600 0) (size 40.6400 8.8900)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "6f974b11-efca-cd72-1494-19d6756ed50d"))

@@ -67,7 +67,10 @@ ZONES = [("GND", "F.Cu", BOARD, 0, 0.2), ("GND", "B.Cu", BOARD, 0, 0.15), ("GND"
          ("3V3", "In2.Cu", IN_3V3, 3, 0.15), ("3V0", "In2.Cu", box(10.6, -5.4, 39.8, 5.4), 2, 0.15), ("3V0", "In2.Cu", box(42.4, -5.4, 46.9, 5.4), 2, 0.15),
          ("VHOST", "F.Cu", box(3.6, -0.5, 7.0, 1.12), 3, 0.15), ("VHOST", "B.Cu", box(4.75, -0.5, 7.75, 1.35), 3, 0.1),
          ("3V3", "B.Cu", box(8.93, -0.3, 11.05, 1.4), 3, 0.1), ("3V3", "F.Cu", box(37.3, -0.52, 39.95, 1.25), 3, 0.1)]
-VIAS = [("IADJ", "R302.1"), ("3V0", 31.1, -2.7), ("3V0", "U103.6"), ("3V3_RX", 20.5, -1.35), ("3V3_RX", "L407.1"), ("3V3_RX", 22.32, -4.95), ("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
+# a pad's via where it was when the router's copper (routes.json) was laid round it
+HELD = {("U201", "6"): (30.385, 4.329), ("C404", "2"): (15.4, -0.07), ("C501", "2"): (31.228, 2.496)}
+VIAS = [("GND", 32.5 + i * 0.9, 2.0 + j * 0.9) for i in (-1, 0, 1) for j in (-1, 0, 1)] + [("GND", 45.9, 2.1225), ("GND", 45.9, 2.5775)] + [       # under U201, whose footprint came with holes of its own; in FL201's middle land
+        ("IADJ", "R302.1"), ("3V0", 31.1, -2.7), ("3V0", "U103.6"), ("3V3_RX", 20.5, -1.35), ("3V3_RX", "L407.1"), ("3V3_RX", 22.32, -4.95), ("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
        [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
 # no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
 VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
@@ -242,6 +245,13 @@ class Copper:
         """A via for one pad of a net with a plane: in the pad, else beside it on a short track. A via already in the pad serves."""
         net, r, (cx, cy) = p["net"], p["r"], p["at"]
         L = p["layers"][0]
+        if (p["ref"], p["num"]) in HELD:
+            q = HELD[p["ref"], p["num"]]
+            if self.via_ok(net, *q) and self.track_ok(net, L, (cx, cy), q, 0.15):
+                self.via(net, *q)
+                self.track(net, L, (cx, cy), q, min(0.3, max(0.15, min(r[2] - r[0], r[3] - r[1]))))
+                return math.dist(q, (cx, cy))
+            self.faults.append("the held via of %s.%s has no room" % (p["ref"], p["num"]))
         if any(n == net and r[0] - 0.05 <= x <= r[2] + 0.05 and r[1] - 0.05 <= y <= r[3] + 0.05 for n, x, y, d, h in self.vias):
             return 0.0
         w, h = r[2] - r[0], r[3] - r[1]

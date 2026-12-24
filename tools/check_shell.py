@@ -22,7 +22,7 @@ for layer, rects in touch.items():
         n += 1
         m = box(r[0] - SIDE, y0 - SIDE, r[2] + SIDE, y1 + SIDE)
         for la, net, (o, holes), what in cu["shapes"]:
-            if la == layer and net != "GND" and "unconnected" not in net:
+            if la == layer and net != "GND":
                 g = Polygon(o, holes)
                 g = g if g.is_valid else g.buffer(0)
                 if g.intersects(m):

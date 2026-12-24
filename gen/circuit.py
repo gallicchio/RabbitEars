@@ -29,8 +29,8 @@ BLOCK = C("3p3")                # series-resonant near 5 GHz in 0201: the DC blo
 
 
 def supplies(c):
-    """H6: 3.20 V or more at the contacts. The load switch starts the module slowly: 10 nF gives 3.9 ms a volt, so its 25 uF
-    draw 6 mA, and the mixer's supply rises slower than the 1 ms its data sheet asks. The timing chain and the RF switches
+    """H6: 3.20 V or more at the contacts. The load switch starts the module slowly: 10 nF gives about 3.9 ms a volt (the data sheet's
+    formula is for 5 V bias, this has 3.3), so its 31 uF draw about 8 mA, and the mixer's supply rises slower than the 1 ms its data sheet asks. The timing chain and the RF switches
     run from a quiet 3.0 V, so that the amplifier's 400 mA steps do not reach them; so do the attenuator and the I2C parts,
     which draw 3 mA together, and the ADC measures against it."""
     c.block = "supplies"
@@ -118,7 +118,7 @@ def transmit(c):
     c.two("C209", C("220p"), "PA_DET", "GND")
     c.two("R209", R("27k"), "PA_DET", "GND")
     c.two("C210", BLOCK, "PA_OUT", "PA_SW")
-    c.add("U203", lib.bgs12wn6(), GND="GND", VDD="3V0", RFIN="ANT_1", RF1="PA_SW", RF2="RX_1", CTRL="RX_ON")
+    c.add("U203", lib.bgs12sn6(), GND="GND", VDD="3V0", RFIN="ANT_1", RF1="PA_SW", RF2="RX_1", CTRL="RX_ON")
     c.two("C211", C("100n"), "3V0", "GND")
     c.add("FL201", lib.bpf(antenna=True), IN="ANT_1", GND="GND", OUT="ANT")
     c.two("L201", L("10n"), "ANT", "GND")
@@ -131,7 +131,7 @@ def receive(c):
     to it; the 4.4 mm of copper as laid does that by itself, and with those parts on top 5.5 dB would be lost (sim/field/chain.py). So
     links, and no capacitor. LO- is grounded for RF, as in the sheet's 6 GHz circuit."""
     c.block = "receive"
-    c.add("U301", lib.bgs12wn6(), GND="GND", VDD="3V0", RFIN="RX_1", RF1="RX_LOAD", RF2="RX_2", CTRL="RX_ON")
+    c.add("U301", lib.bgs12sn6(), GND="GND", VDD="3V0", RFIN="RX_1", RF1="RX_LOAD", RF2="RX_2", CTRL="RX_ON")
     c.two("C301", C("100n"), "3V0", "GND")
     c.two("R301", R("49R9"), "RX_LOAD", "GND")
     c.two("C302", BLOCK, "RX_2", "RX_3")
@@ -151,7 +151,7 @@ def receive(c):
     c.two("C308", BLOCK, "LO_N", "GND")
     c.add("U304", lib.ltc5510(), LGND="GND", GND="GND", EN="RX_ON", VCC1="3V3_RX", VCC2="3V3_RX", IADJ="IADJ",
           **{"IN+": "MIX_P", "IN-": "MIX_N", "LO+": "LO_P", "LO-": "LO_N", "OUT+": "IF_P", "OUT-": "IF_N"})
-    c.two("R302", R("1k"), "IADJ", "GND")                               # 3.3 V, 94 mA
+    c.two("R302", R("1k"), "IADJ", "GND")                               # 3.3 V, 90 mA (page 22)
     c.two("C309", C("10n", "0402"), "3V3_RX", "GND")
 
 
@@ -198,17 +198,17 @@ def control(c):
     c.two("R507", R("10k"), "ATT_SI", "GND")
     c.two("R508", R("100k"), "RATE_SEL", "GND")                          # INF-8074i table 1, note 4: more than 30 k
     c.two("R511", R("100k"), "RS1", "GND")
-    c.two("R513", R("10k"), "RATE_SEL", "RATE_SEL_S")                    # the host may drive it before U503 has its supply
     c.add("U501", lib.gate("nor"), A="TX_DISABLE", B="ARM_N", Y="TX_ON", VCC="3V0", GND="GND")
     # RX_ON falls with TX_ON's rise (through D501) but rises 1.5 to 3 us after its fall: the power amplifier takes up to 0.8 us to fall
-    # silent (TQP5525, page 2), and the switches move in 0.2 us (BGS12WN6, table 10)
+    # silent (TQP5525, page 2), and the switches move in 0.5 us (BGS12SN6, table 6)
     c.add("D501", lib.schottky(), K="RX_WAIT", A="TX_ON")
     c.two("R512", R("10k"), "TX_ON", "RX_WAIT")
     c.two("C505", C("220p"), "RX_WAIT", "GND")
     c.add("U502", lib.gate("inv"), A="RX_WAIT", Y="RX_ON", VCC="3V0", GND="GND")
     c.two("C501", C("100n"), "3V0", "GND")
+    # IO6 stays open, an analog input at power-up: rev A read RATE_SEL there, but a host at 3.45 V would lift it above its 3.0 V supply + 0.3
     c.add("U503", lib.ads7128(), AVDD="3V0", DVDD="3V0", GND="GND", DECAP="DECAP", SCL="SCL", SDA="SDA", IO0="PA_DET", IO1="ARM_N",
-          IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6="RATE_SEL_S", IO7="TX_ON_S")
+          IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6=None, IO7="TX_ON_S")
     c.two("R509", R("10k"), "TX_ON", "TX_ON_S")                          # software can read what the interlock decided, not drive it
     c.two("C502", C("1u"), "3V0", "GND")
     c.two("C503", C("1u"), "DECAP", "GND")
@@ -240,6 +240,26 @@ def build():
     return c
 
 
+# a choke's resistance at 20 C (JLCPCB's records, 2026-12-24) and what a chip draws through it: (coil, ohm, A, chip, least volts at its pin [ds])
+FED = [("L401", 0.66, 0.032, "U304", "OUT+", 3.1), ("L403", 0.87, 0.032, "U304", "OUT-", 3.1), ("L407", 0.66, 0.065, "U401", "RFOUT", 3.0)]
+
+
+def collectors(c):
+    """The outputs that are fed through a coil are supply pins too, and the rule check of model.py does not see them: at the lowest supply, each coil
+    at 70 C and 10 mV for the copper on the way (sim/supply_drop.py), do they keep their least voltage?"""
+    out = []
+    for coil, ohm, amp, chip, pin, least in FED:
+        i, l = c.parts[chip], c.parts[coil]
+        net = i.net[i.type.by_name[pin][0].num]
+        rail = next(n for n in l.net.values() if n != net)
+        assert net in l.net.values() and not l.dnp, coil
+        v = c.rail_range(rail, STATES[0])[0] - 0.010 - amp * ohm * 1.2
+        print("%s %s, through %s: %.3f V at least, needs %.2f" % (chip, pin, coil, v, least))
+        if v < least:
+            out.append("%s %s has %.3f V, needs %.2f" % (chip, pin, v, least))
+    return out
+
+
 def interlock(c):
     """The truth table, from the netlist and not from the comments: TX_ON for each pair of inputs, and who listens."""
     nor, inv = c.parts["U501"], c.parts["U502"]
@@ -248,6 +268,30 @@ def interlock(c):
     d, r = c.parts["D501"], c.parts["R512"]
     assert (n(inv, "A"), n(inv, "Y")) == ("RX_WAIT", "RX_ON") and "1G14" in inv.type.value
     assert (n(d, "A"), n(d, "K")) == ("TX_ON", "RX_WAIT") and set(r.net.values()) == {"TX_ON", "RX_WAIT"}
+    for ref, value, a, b in (
+        ("R501", "4k7", "3V0", "TX_DISABLE"), ("R502", "10k", "3V0", "ARM_N"), ("R503", "10k", "3V0", "CHAIN_OFF"),
+        ("R504", "10k", "TX_ON", "GND"), ("R505", "10k", "ATT_LE", "GND"), ("R506", "10k", "ATT_CLK", "GND"),
+        ("R507", "10k", "ATT_SI", "GND"), ("R512", "10k", "TX_ON", "RX_WAIT"), ("C505", "220p", "RX_WAIT", "GND"),
+        ("R321", "47R", "RX_ON", "EN32"), ("R331", "47R", "RX_ON", "EN33"),
+        ("L401", "470n", "3V3_RX", "IF_P"), ("L403", "82n", "3V3_RX", "IF_N"),
+    ):
+        part = c.parts[ref]
+        assert not part.dnp and part.value == value and set(part.net.values()) == {a, b}, ref
+    # Check physical pin numbers independently of the library's function names.
+    for ref, pins in {
+        "D501": {"1": "RX_WAIT", "2": "TX_ON"},
+        "J1": {"3": "TX_DISABLE", "12": "RD_N", "13": "RD_P", "18": "TD_P", "19": "TD_N"},
+        "U101": {"7": "CHAIN_OFF"},
+        "U202": {"5": "TX_ON", "8": "GND", "9": "3V3", "18": "3V3", "19": "3V3", "20": "3V3", "21": "GND"},
+        "U203": {"1": "RX_1", "3": "PA_SW", "5": "ANT_1", "6": "RX_ON"},
+        "U301": {"1": "RX_2", "3": "RX_LOAD", "5": "RX_1", "6": "RX_ON"},
+        "U304": {"5": "RX_ON", "10": "IF_N", "11": "IF_P", "16": "GND", "17": "GND"},
+        "U501": {"1": "TX_DISABLE", "2": "ARM_N", "4": "TX_ON"},
+        "U502": {"2": "RX_WAIT", "4": "RX_ON"},
+        "U503": {"16": "ARM_N", "1": "CHAIN_OFF"},
+    }.items():
+        part = c.parts[ref]
+        assert not part.dnp and pins.items() <= part.net.items(), ref
     want = {"U202": ("PA_EN", "TX_ON"), "U203": ("CTRL", "RX_ON"), "U301": ("CTRL", "RX_ON"), "U401": ("PWDN", "TX_ON"), "U304": ("EN", "RX_ON")}
     for ref, (pin, net) in want.items():
         assert n(c.parts[ref], pin) == net, ref
@@ -280,13 +324,15 @@ def main():
     for k, v in tree.items():
         print("  %-6s %4.0f mA of its own, %4.0f in all" % (k, v["own"], v["total"]))
     print("interlock: " + interlock(c))
+    fed = collectors(c)
+    print("\n".join("FAULT: " + f for f in fed) or "every output fed through a coil keeps its supply")
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
     c.dump(os.path.join(ROOT, "build", "model.json"))
     c.netlist_kicad(os.path.join(ROOT, "build", BI.NAME + ".net"))
     rows = bom(c, os.path.join(ROOT, "mfg", "bom.csv"))
     err = sum(f[0] == "error" for f in c.findings)
     print("%d parts, %d nets, %d order lines, %d errors, %d other findings" % (len(c.parts), len(c.nets), len(rows), err, len(c.findings) - err))
-    return 1 if err else 0
+    return 1 if err or fed else 0
 
 
 if __name__ == "__main__":

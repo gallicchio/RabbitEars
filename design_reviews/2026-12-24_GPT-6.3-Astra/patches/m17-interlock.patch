@@ -1,0 +1,35 @@
+diff --git a/gen/circuit.py b/gen/circuit.py
+index f19661f..c96b21e 100644
+--- a/gen/circuit.py
++++ b/gen/circuit.py
+@@ -248,6 +248,30 @@ def interlock(c):
+     d, r = c.parts["D501"], c.parts["R512"]
+     assert (n(inv, "A"), n(inv, "Y")) == ("RX_WAIT", "RX_ON") and "1G14" in inv.type.value
+     assert (n(d, "A"), n(d, "K")) == ("TX_ON", "RX_WAIT") and set(r.net.values()) == {"TX_ON", "RX_WAIT"}
++    for ref, value, a, b in (
++        ("R501", "4k7", "3V0", "TX_DISABLE"), ("R502", "10k", "3V0", "ARM_N"), ("R503", "10k", "3V0", "CHAIN_OFF"),
++        ("R504", "10k", "TX_ON", "GND"), ("R505", "10k", "ATT_LE", "GND"), ("R506", "10k", "ATT_CLK", "GND"),
++        ("R507", "10k", "ATT_SI", "GND"), ("R512", "10k", "TX_ON", "RX_WAIT"), ("C505", "220p", "RX_WAIT", "GND"),
++        ("R321", "47R", "RX_ON", "EN32"), ("R331", "47R", "RX_ON", "EN33"),
++        ("L401", "470n", "3V3_RX", "IF_P"), ("L403", "82n", "3V3_RX", "IF_N"),
++    ):
++        part = c.parts[ref]
++        assert not part.dnp and part.value == value and set(part.net.values()) == {a, b}, ref
++    # Check physical pin numbers independently of the library's function names.
++    for ref, pins in {
++        "D501": {"1": "RX_WAIT", "2": "TX_ON"},
++        "J1": {"3": "TX_DISABLE", "12": "RD_N", "13": "RD_P", "18": "TD_P", "19": "TD_N"},
++        "U101": {"7": "CHAIN_OFF"},
++        "U202": {"5": "TX_ON", "8": "GND", "9": "3V3", "18": "3V3", "19": "3V3", "20": "3V3", "21": "GND"},
++        "U203": {"1": "RX_1", "3": "PA_SW", "5": "ANT_1", "6": "RX_ON"},
++        "U301": {"1": "RX_2", "3": "RX_LOAD", "5": "RX_1", "6": "RX_ON"},
++        "U304": {"5": "RX_ON", "10": "IF_N", "11": "IF_P", "16": "GND", "17": "GND"},
++        "U501": {"1": "TX_DISABLE", "2": "ARM_N", "4": "TX_ON"},
++        "U502": {"2": "RX_WAIT", "4": "RX_ON"},
++        "U503": {"16": "ARM_N", "1": "CHAIN_OFF"},
++    }.items():
++        part = c.parts[ref]
++        assert not part.dnp and pins.items() <= part.net.items(), ref
+     want = {"U202": ("PA_EN", "TX_ON"), "U203": ("CTRL", "RX_ON"), "U301": ("CTRL", "RX_ON"), "U401": ("PWDN", "TX_ON"), "U304": ("EN", "RX_ON")}
+     for ref, (pin, net) in want.items():
+         assert n(c.parts[ref], pin) == net, ref

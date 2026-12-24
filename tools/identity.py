@@ -8,7 +8,10 @@ To write it: ground TP501 (write protect), send the bytes one at a time with 5 m
 
 - The vendor name is what a host looks for: it must arm nothing in a module without it (docs/HOST_REQUIREMENTS.md).
 - The transceiver codes (3 to 10) are all zero. The agreement wants at least one; none of its codes is a radio, and a switch that finds none refuses the module, as it should.
-- Byte 64's level II bit is SFF-8472's, not in INF-8074i, and was not read there: from memory. Unarmed the module draws about 0.95 W [est], within level I.
+- Byte 64 declares power level III, 2 W (bits 1 and 5, as Linux's include/linux/sfp.h names them): about 550 mA sending [est]. INF-8074i has no such bits.
+- Byte 94 (which SFF-8472 it follows) stays 0, because a host that finds it set goes on to write the module's second address, 0x51, which is not there.
+  Linux (drivers/net/phy/sfp.c, read 2026-12-24) then ignores the power bits and allows 1 W. That is enough for the module unarmed, about 0.95 W [est];
+  only our own gateware arms it, and it must know what its cage can give (docs/HOST_REQUIREMENTS.md, H6).
 """
 import os
 import sys
@@ -29,7 +32,7 @@ def image(serial, date):
     b[0], b[1], b[2] = 0x03, 0x04, 0x00                                 # an SFP; a serial identity; a connector (SMA) that the table does not have
     b[11], b[12] = 0x03, 50                                             # NRZ, 5.0 Gb/s: the pattern's rate
     b[20:36], b[40:56], b[56:60] = text(VENDOR, 16), text(PART, 16), text(REV, 4)
-    b[64], b[65] = 0x02, 0x1A                                           # power level II; TX_DISABLE stops the sender, TX_FAULT and LOS as in the agreement's table 1
+    b[64], b[65] = 0x22, 0x1A                                           # power level III; TX_DISABLE stops the sender, TX_FAULT and LOS as in the agreement's table 1
     b[68:84], b[84:92] = text(serial, 16), text(date, 8)
     b[63], b[95] = sum(b[0:63]) & 255, sum(b[64:95]) & 255
     return bytes(b)

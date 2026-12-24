@@ -534,7 +534,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "BGS12WN6"
+	(symbol "BGS12SN6"
 		(pin_names
 			(offset 0.762)
 		)
@@ -549,7 +549,7 @@
 				)
 			)
 		)
-		(property "Value" "BGS12WN6"
+		(property "Value" "BGS12SN6"
 			(at 0 -13.97 0)
 			(effects
 				(font
@@ -584,7 +584,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "BGS12WN6_0_1"
+		(symbol "BGS12SN6_0_1"
 			(rectangle
 				(start -7.62 7.62)
 				(end 7.62 -7.62)
@@ -597,7 +597,7 @@
 				)
 			)
 		)
-		(symbol "BGS12WN6_1_1"
+		(symbol "BGS12SN6_1_1"
 			(pin passive line
 				(at -12.70 5.08 0)
 				(length 5.08)
