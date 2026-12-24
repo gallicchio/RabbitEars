@@ -45,7 +45,7 @@ def run(name, p, stages, show=True):
 
 
 BPF_IN = ("DEA165538BT-2236B1-H band-pass", -1.4, 1.4, None, "[ds] 1.16 typ + pads")
-BPF_ANT = ("DEA165538BT-2263A1-H band-pass", -0.8, 0.8, None, "[ds] 0.63 typ + pads")
+BPF_ANT = ("DEA165538BT-2263A1-H band-pass", -0.63, 0.63, None, "[ds] 0.63 typ")
 LNA = ("SKY65404-31", 13.0, 1.2, 9.0, "[ds] 13 dB, 1.0 dB, IP1dB -4")
 # The line goes on to the mixer's LO; a series resistor taps the transmit arm off it (75 ohm into the arm's 50).
 R_TAP = 75.0
@@ -56,15 +56,17 @@ THRU = ("past the 75 ohm tap, to the LO", _thru - 0.2, 0.2 - _thru, None, "[arit
 TAP = ("through the 75 ohm tap", _tap - 0.2, 0.2 - _tap, None, "[arithmetic] + pads")
 SW = ("BGS12WN6", -0.5, 0.5, None, "[ds] 0.46 typ at 5150-5925")
 LINE = lambda d: ("line, launch or pads", -d, d, None, "[est]")
+CU = lambda what, d: ("copper: " + what, -d, d, None, "[sim] sim/field/chain.py, with 0.05 dB for the metal's own loss [est]")
+A_SW, SW_FIL, FIL_JACK, SW_SW, SW_LNA = CU("amplifier to switch", 0.29), CU("switch to filter", 0.42), CU("filter to jack", 0.30), CU("switch to switch", 0.34), CU("switch to amplifier, its input", 0.25)
 
 BLK = lambda n: ("another DC block" if n == 1 else "%d more DC blocks" % n, -0.12 * n, 0.12 * n, None, "[est] 3.3 pF 0201 with its pads")
 
 common = [("DC block, line", -0.3, 0.3, None, "[est]"), BPF_IN, BLK(1), LNA, BLK(1), BPF_IN, BLK(1), LNA]
 tx = [TAP, ("PE43711 attenuator, least setting", -2.6, 2.6, None, "[ds] typ near 6 GHz"),
       ("TQP5525 at 3.3 V", 30.5, 7.0, 27.0, "[ds] 30.5 dB at 3.3 V; P1dB scaled from +32 at 5 V [est]"),
-      SW, BPF_ANT, LINE(0.4)]
-rx = [LINE(0.4), BPF_ANT, SW, SW, LNA, BLK(1), BPF_IN, BLK(1), LNA, LINE(0.3),
-      ("HHM1752A2 balun and its match", -1.9, 1.9, None, "[ds] 1.2 at most, and 0.7 [sim] sim/networks.py"),
+      A_SW, SW, SW_FIL, BPF_ANT, FIL_JACK]
+rx = [FIL_JACK, BPF_ANT, SW_FIL, SW, SW_SW, SW, SW_LNA, LNA, BLK(1), BPF_IN, BLK(1), LNA, LINE(0.3),
+      ("HHM1752A2 balun and its match", -1.4, 1.4, None, "[ds] 1.2 at most, and 0.2 [sim] sim/field/chain.py"),
       ("LTC5510 mixer, 3.3 V", 0.5, 13.0, 8.0, "[est] about +0.7 at 5.8 GHz and 5 V in its sheet's page 26; noise by guess, 11.6 at 3 GHz"),
       ("lattice and IF band-pass", -1.8, 1.8, None, "[sim] sim/networks.py"),
       ("TRF37D73 IF amplifier", 20.0, 3.3, 16.0, "[ds] near 200 MHz: 20 dB, read from its curve"),

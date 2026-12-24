@@ -1,0 +1,30 @@
+# The 5.8 GHz copper as laid, solved in three dimensions
+
+Everything here is computed with openEMS. Nothing is measured.
+
+| File | What |
+|---|---|
+| `export.py` | the board's copper, vias and pads, out of KiCad |
+| `model.py` | builds and solves it: a 50 ohm port at every pin that carries 5.8 GHz and at every part whose value may change |
+| `chain.py` | joins the solved copper with the parts: matches, losses, the values that suit, leaks and loops |
+| `results/` | what `chain.py` needs, kept from the run of 2026-12-24 |
+
+```
+~/.local/micromamba/envs/em/bin/python sim/field/chain.py          # the results, 2 s
+```
+
+To solve a changed board: copy `hardware/RabbitEars.kicad_pcb` to `<folder>/board.kicad_pcb`, set `FIELD_BASE=<folder>`, then `model.py export`, `model.py run w1 2` and
+so on (`model.py`'s head), and `chain.py save`.
+
+- **Windows, not the whole board.** `w1` to `w6` hold every match, 0.3 to 0.5 million cells each: 40 s to 3 minutes a port on two threads. On a busy machine two threads in each of six
+  windows did three times the work of ten threads on the whole. The whole top (`top`) is driven only at the seven ports that say what leaks.
+- **The checks:** the matrices are reciprocal to 0.01 and pass no more power than they get to 1 % (`chain.py` prints both). A plain 0.32 mm line on the same mesh comes out at 50.0 ohm; the
+  2D solver says 50.3.
+- **What is not in it:** the chips' own reflections (none has an S-parameter file), the parts' bodies beyond a metal cap at each end, copper's loss, the supplies, everything below In1 except in `jack`.
+
+## What came of it (2026-12-24)
+
+- **The mixer's match was wrong by 5 dB.** 0.8 nH and 0.3 pF are right on paper. The 4.4 mm of copper between balun and mixer does the same work, so with both the mixer would have
+  got -5.5 dB. With links and no capacitor it gets -0.2 dB, and -0.2 to -0.6 with the mixer's impedance 20 % or 22 ohm off.
+- **The amplifiers' input capacitors are 0.3 pF, not the data sheet's 0.5:** our pads and the line to the pin are part of it. 0.1 to 0.3 dB is lost instead of 0.4 to 1.1.
+- **Nothing in the copper or through the shell's air closes a loop:** the worst has 24 dB to spare, with every amplifier at its greatest gain.

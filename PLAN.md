@@ -53,10 +53,10 @@ time. Levels from `sim/chain_budget.py`:
 | Quantity | Value |
 |---|---|
 | Out of the first limiter, near 5.8 GHz | -20 dBm [arithmetic] |
-| At the antenna jack | +17.7 dBm |
+| At the antenna jack | +17.2 dBm |
 | LO at the mixer | -2.2 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
-| Receiver noise figure | 3.9 dB; 6.9 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
-| Signal to noise density at 1 km, two 2 dBi antennas | 81 dB-Hz: 0.10 ps in a 1 kHz loop, with half the time spent receiving |
+| Receiver noise figure | 4.6 dB; 7.6 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
+| Signal to noise density at 1 km, two 2 dBi antennas | 80 dB-Hz: 0.11 ps in a 1 kHz loop, with half the time spent receiving |
 | At 10 km, a dish adding 20 dB | the same |
 | Supply | 545 mA transmitting, 288 receiving, 1.4 W average [est] |
 
@@ -69,12 +69,12 @@ Stock is JLCPCB's on 2026-12-23.
 | Limiters, 2 | ONET8501P | **8** | 11 GHz, 25 ps edges, 600 mV out [ds]. Too few for five boards: buy elsewhere, or find a second source |
 | Filters, 3 | TDK DEA165538BT-2236B1-H | 3051 | 1.2 dB; 27 dB at 4.4 to 4.6 GHz [ds]. TDK marks it not for new designs |
 | Antenna filter | TDK DEA165538BT-2263A1-H | 2638 | 0.63 dB, takes 31 dBm [ds] |
-| Amplifiers, 4 | SKY65404-31 | 1327 | 13 dB, 1.0 dB noise, 3 V [ds]. CostasLink lost 15 dB at 5.8 GHz to where its 0.5 pF input capacitor was laid: section 8 |
+| Amplifiers, 4 | SKY65404-31 | 1327 | 13 dB, 1.0 dB noise, 3 V [ds]. CostasLink lost 15 dB at 5.8 GHz to where its 0.5 pF input capacitor was laid; here it is 0.3 pF, by a model of the real copper (`sim/field/`) |
 | Attenuator | PE43711 | 1038 | 31.75 dB; starts at full attenuation in serial and latched modes [ds] |
 | Power amplifier | TQP5525 | 99 | 30.5 dB and +22 dBm linear at 3.3 V; on in 0.4 µs [ds] |
 | Switches, 2 | BGS12WN6 | **26** | 0.46 dB; 26 to 28 dB of isolation; 160 ns; 26 dBm continuous [ds] |
 | Mixer | LTC5510 | 33 | 3.3 V, 0 dBm LO, on in 0.6 µs [ds]. Its sheet's page 26 shows it working to 6 GHz, with about 0.7 dB of gain near 5.8 GHz at 5 V |
-| Mixer's balun | TDK HHM1752A2 | 3935 | 1.6 x 0.8 mm, 50 to 200 ohm [ds]. 0.8 nH a side and 0.3 pF bring it to the mixer: 0.7 dB lost, 2.5 without them [sim]. TDK marks it not for new designs |
+| Mixer's balun | TDK HHM1752A2 | 3935 | 1.6 x 0.8 mm, 50 to 200 ohm [ds]. The copper as laid brings it to the mixer by itself: 0.2 dB lost, 5.5 with the 0.8 nH and 0.3 pF that fit on paper [sim, `sim/field/`]. TDK marks it not for new designs |
 | IF amplifier | TRF37D73 | 1119 | 20 dB at 3.3 V [ds] |
 | Supplies | TPS22965, TPS7A2030 | 6218, 29377 | A slow-start switch, so that plugging in draws about 6 mA of charging current [arithmetic]; and a quiet 3.0 V for the timing chain, so that the amplifier's 0.4 A steps stay out of it |
 | Control | ADS7128, an identity EEPROM, a temperature sensor | 2414 | the pins start as inputs [ds, ADS7128], so nothing is on until it is told |
@@ -154,9 +154,10 @@ exposed pad, and eight things to act on. What changed in the circuit:
 
 ## 8. Open, in the order they matter
 
-1. **The copper's own effect at 5.8 GHz.** Check the amplifiers' inputs and the mixer's
-   match with a model of the real copper before ordering (CostasLink rev B, row 8). Only the lines and the jack's pad
-   have been solved, each alone.
+1. **The copper at 5.8 GHz is solved as laid** ([`sim/field/`](sim/field/README.md)), and that changed six parts: links and no capacitor before the
+   mixer (5.3 dB won), 0.3 pF at the four amplifiers (0.3 to 0.7 dB each). The antenna jack comes out at -23 dB and 0.25 dB of loss, the other lines at -16 dB or better.
+   No loop closes through copper or air: the worst has 24 dB to spare. **Not in it:** the chips' own reflections, for which no maker gives a file, and coupling through the supplies.
+   Nothing is measured. C304's pads and the two links stay as places to tune.
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.
 3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
@@ -174,13 +175,18 @@ exposed pad, and eight things to act on. What changed in the circuit:
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
 7. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
-8. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 49 order lines
+8. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 48 order lines
    carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
    assembly come on top. So $100 is about where it lands, not safely under.
 9. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector
    (with every part at its best, 0 dB could put more than the switch's 26 dBm on it); set the thermometer's polarity
    bit; keep the 3.0 V rail's drop to a few mV (the first limiter needs 2.95 V and gets 2.955 at worst).
-10. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
+10. **The FCC's rules** (47 CFR 15.247; the rule text read by the drone link's planning session on 2026-12-24, not legal advice). The link can probably run
+    without a filing, on five conditions: (a) out of band 20 dB down, which the pattern meets by 0.9 dB in simulation with ideal edges, and only if compliance
+    is shown by peak power (by average power it is 30 dB, which it does not meet); (b) above 6 dBi of antenna the power comes down dB for dB, so +12 dBm into a
+    24 dBi dish on a link to a drone; (c) at most 8 dBm in any 3 kHz: never a bare carrier or a very short code at full power on the antenna; (d) the second harmonic,
+    11.575 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
+    10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
 11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
