@@ -37,7 +37,7 @@ What the shop's own pages say, read on 2026-12-24: walls of 0.8 mm recommended a
 
 ## Putting it together
 
-1. Solder the jack to the board (the 0.57 mm shims under its lower legs: the jack is made for a thicker board).
+1. Break the board out of its panel and sand both long sides flush: the shell leaves 0.15 mm beside it. Solder the jack to the board (the 0.57 mm shims under its lower legs: the jack is made for a thicker board).
 2. Lay the pad on the tray's raised block. Drop the board in from above, the jack into the open slot of the front wall.
 3. Washer and nut on the jack, finger tight and an eighth of a turn. The nut holds the jack to the wall, so that the antenna pulls on metal and not on solder.
 4. Set the cover on 2.2 mm to the rear of its place, so that the tray's two tabs come up through its notches; push it forward; two screws.

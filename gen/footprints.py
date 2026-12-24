@@ -86,9 +86,10 @@ def sfp_plug():
 
 def sma():
     """Origin: the middle of the board's front edge; the board lies at -x."""
-    L = [pad(1, -2.9, 0, 5.2, 1.5)]
+    bare = '"%s.Cu" "%s.Mask"'                                          # no paste: soldered by hand, and a dome of solder would keep the jack off the board
+    L = [pad(1, -2.9, 0, 5.2, 1.5, bare % ("F", "F"))]
     for y in (-4.25, 4.25):
-        L += [pad(2, -2.75, y, 4.9, 1.6), pad(2, -2.75, y, 4.9, 1.6, '"B.Cu" "B.Mask" "B.Paste"')]
+        L += [pad(2, -2.75, y, 4.9, 1.6, bare % (s, s)) for s in "FB"]
     L += [box(-5.7, -5.2, 0, 5.2, s + ".CrtYd") for s in "FB"] + [box(0, -4.76, 1.65, 4.76, "F.Fab"), box(1.65, -3.2, 12.7, 3.2, "F.Fab")]
     return fp("SMA_Amphenol_132289", "Amphenol 132289 bulkhead end-launch SMA, drawing rev B", L)
 
