@@ -58,7 +58,7 @@ time. Levels from `sim/chain_budget.py`:
 | Out of the first limiter, near 5.8 GHz | -20 dBm at its greatest swing, 900 mV; it wakes at 600, so software sets it [ds, arithmetic] |
 | At the antenna jack | +17.1 dBm |
 | LO at the mixer | -2.2 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
-| Receiver noise figure | 4.9 dB; 7.9 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
+| Receiver noise figure | 5.0 dB; 8.0 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
 | Signal to noise density at 1 km, two 2 dBi antennas | 79 dB-Hz: 0.12 ps in a 1 kHz loop, with half the time spent receiving |
 | At 10 km, a dish adding 20 dB | the same |
 | Supply | 550 mA transmitting, 298 receiving, 1.4 W average [est] |
@@ -144,6 +144,8 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 - **The mixer's supply coil** had 2.24 ohm and took the mixer's outputs below their least voltage. The new one has 0.87.
 - **Nine plated holes hid in the attenuator's footprint,** copied from a library, outside our via rules. They are ordinary filled vias now.
 - **RATE_SEL no longer goes to the ADC.** **The antenna filter has its own land pattern,** not its cousin's. **Parts that are not fitted get no solder paste.**
+- **The corrections were read again** by a fresh reader, who found no fault in the circuit and three in the new shell: the cover met the jack's washer before its stop, the stop itself could not be
+  milled square, and the screw holes did not fit at the ordered tolerance. The shell was changed again, and each point has its check in `mech/shell.py`.
 - **The scripts check more:** unconnected items, voltages behind coils, holes inside footprints, the parts list against the panel itself.
 
 ### The copper
@@ -172,7 +174,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 ## 8. Open, in the order they matter
 
 1. **Drift inside one module counts nearly in full.** The host's serializer, the first limiter, two filters and two amplifiers carry both the transmitted signal
-   and the local oscillator. With the oscillator below the carrier, 6 ps of drift there in *one* module is 5.9 ps of clock error [arithmetic, checked twice]; only what both
+   and the local oscillator: a delay there makes that module's whole clock late. 6 ps of drift there in *one* module is 5.9 ps of clock error [arithmetic, checked twice]; only what both
    modules drift alike cancels. Noise allows the 5 ps target; whether 20 ps over a flight holds depends on temperature, and no data sheet gives the parts' delay
    against temperature. Measure it first ([`docs/BRINGUP.md`](docs/BRINGUP.md)), then correct with the module's thermometer.
    **The copper at 5.8 GHz is solved as laid** ([`sim/field/`](sim/field/README.md)), with the shell on and off. The antenna jack comes out at -24 dB and 0.29 dB of loss, the other lines at -15 dB or better. No loop closes
@@ -181,7 +183,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.
 3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
-   amplifier. Its junction stands about 27 K above the shell through a 0.35 mm pad of 3 W/mK on the tray's block; with air there
+   amplifier. Its junction stands about 32 K above the shell through a 1.0 mm pad pressed to 0.6, of 3 W/mK, on the tray's block; with air there
    instead it would be hundreds, so **the pad is not optional**. The shell stands about 16 K above the air in a cage on a
    board of 100 x 80 mm, 29 K in a switch with fans, and 53 K alone on a bench in still air (34 K with black tape on it): bare
    aluminium hardly radiates, and it is bare because an anodised face would not touch the cage. The host's own heat comes on top.
@@ -190,7 +192,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    `sim/supply_drop.py`]. That leaves 18 mV for the vias, the ground's way back and the short pours, which are not in the sum.
    An SFP host that gives 3.135 V, the usual 5 % limit, is already below it.
 5. **The shell** is designed and checked on the computer, not made: two milled aluminium parts, 6 g, two screws
-   ([`mech/ORDER.md`](mech/ORDER.md)). Eight sizes are held to 0.05 mm, the rest to the shop's ordinary class. Try the first pair in a real cage, above all the latch, before ordering more. The shop's pages do not say that it
+   ([`mech/ORDER.md`](mech/ORDER.md)). Fifteen sizes are held closer than the shop's ordinary class. The cover's place, on which the latch depends, is set by the jack's washer. Try the first pair in a real cage, above all the latch, before ordering more. The shop's pages do not say that it
    cuts M2 threads.
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.

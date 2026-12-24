@@ -49,6 +49,7 @@ SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3
 
 
 def stop(why):
+    shutil.rmtree(OUT, ignore_errors=True)                              # a run that stops leaves nothing that could be uploaded
     raise SystemExit("FAILED: " + why)
 
 
@@ -200,6 +201,9 @@ def main():
     ap.add_argument("--assembled", type=int, default=2)
     ap.add_argument("--refresh", action="store_true")
     a = ap.parse_args()
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "gen/circuit.py")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if r.returncode:
+        stop("gen/circuit.py:\n" + r.stdout[-1500:])
     if jlc_rotation.self_test():
         stop("mfg/jlc_rotation.py no longer fits the readings that it came from")
     runs = [(x, subprocess.Popen([sys.executable, os.path.join(ROOT, x)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)) for x in ("tools/drc.py", "gen/panel.py")]

@@ -33,21 +33,37 @@ REAR = SHOULDER - 45.0                                                  # S
 OPEN = SHOULDER - 34.6                                                  # T: no floor behind this
 WIDE = 25.4                                                             # the front part, A wide and B high, starts here (28.5 from the rear at least, J)
 # The shop's ordinary tolerance is ISO 2768 class m: +-0.1 to 6 mm, +-0.2 to 30, +-0.3 to 120. The two parts, the board and the cage clear one another at
-# that class (check "tolerances" below). The few sizes that the SFP agreement, the thermal pad or the board's seat hold closer are marked +-0.05 on the
-# drawings (MARKED): the shop applies a tighter tolerance only where a drawing shows it.
+# that class (check "tolerances" below). The few sizes that the SFP agreement, the thermal pad or the board's seat hold closer are marked on the
+# drawings (MARKED, below): the shop applies a tighter tolerance only where a drawing shows it.
+# What stops the cover when it is pushed home is the jack's washer, clamped to the front wall: the cover's front edge and the wall's front face are then in one
+# plane. Two flat faces, so V hangs on two sizes that a caliper can measure. (The end of the hook's slot cannot do it: a cutter leaves it round.)
 HW_R, HW_F, HW_N = 13.3 / 2, 13.6 / 2, 15.3 / 2                         # half widths: rear D, front A, outside the cage (A + 2 E = 15.7 at most)
-CH_F, CH_R = 0.6, 0.5                                                   # the long edges, front and rear part: a cage's inner corners may be round to 0.65 (AT)
+CH_F, CH_R = 0.65, 0.4                                                  # the long edges, front and rear part: a cage's inner corners may be round to 0.65 (AT)
 TOP_R, TOP_F = 8.5, 8.6                                                 # C, B
 ROOF = 7.7                                                              # the roof's underside: 4.43 above the board
 IN, IN_R, IN_N = 5.9, 6.05, 6.9                                         # half widths inside: 0.2 beside the board, which is cut to +-0.2 at worst; at the two rear skirts (R: 0.7 at most); round the front wall
 TW, WW = 5.6, 6.65                                                      # half widths of the tray and of its front wall
-FRONT0, FRONT1 = 55.0, 58.0                                             # the front wall: 3 mm, the jack takes 3.5 at most
-SCREW = (56.5, 5.0)
+FRONT0, FRONT1 = 55.0, 58.3                                             # the front wall: 3.3 mm, the jack takes 3.5 at most
+SCREW = (56.65, 5.0)
 SLIDE = 2.2
 HOOK = (7.8, 9.8)                                                       # the tray's tabs, in x
-PAD = 0.35                                                              # room for a 0.5 mm thermal pad under the power amplifier: pressed by 10 to 50 % at +-0.1
-HOLD = 0.15                                                             # the hold-down rails' play over the board
+SLOT = 0.9                                                              # the slot goes on behind them: it must never be the stop
+PAD, PAD0 = 0.60, 1.0                                                   # room for a thermal pad of 1.0 mm under the power amplifier
+HOLD = 0.20                                                             # the hold-down rails' play over the board
 FLOOR = 0.8
+# name, what, size, tolerance, and for a dimension line: view, from x, to x. mech/drawing.py puts them on the drawings in red
+MARKED = {
+    "cover": [("A", "shoulder to the front edge", FRONT1 - STOP, 0.05, ("side", STOP, FRONT1)),
+              ("B", "underside of the 4 inner rails to the underside of the roof", ROOF - ZTOP - HOLD, 0.05, None),
+              ("C", "between the centres of the 2 holes", 2 * SCREW[1], 0.05, None), ("D", "centres of the holes to the front edge", FRONT1 - SCREW[0], 0.05, None),
+              ("E", "x 45 deg, the 4 long edges of the front part", CH_F, 0.1, None), ("F", "x 45 deg, the 4 long edges of the rear part", CH_R, 0.1, None),
+              ("G", "width of the rear part", 2 * HW_R, 0.1, None)],
+    "tray": [("A", "front face of the latch post to the front face of the front wall", FRONT1 - SHOULDER, 0.05, ("side", SHOULDER, FRONT1)),
+             ("B", "front wall's thickness beside its slot (the 2 side ribs are 0.5 thicker)", FRONT1 - FRONT0, 0.05, None),
+             ("C", "latch post, height below the floor", 0.45, 0.05, None), ("D", "latch post, width at its front", 2.6, 0.05, None),
+             ("E", "top of the board supports to the top of the front wall", ROOF - ZB, 0.05, None), ("F", "top of the raised block to the top of the board supports", PAD, 0.05, None),
+             ("G", "between the centres of the 2 threads", 2 * SCREW[1], 0.05, None), ("H", "centres of the threads to the front face", FRONT1 - SCREW[0], 0.05, None)],
+}
 
 
 def bx(x0, x1, y0, y1, z0, z1, r=0.0):
@@ -87,11 +103,11 @@ def cover():
     c = c.cut(bx(52.4, FRONT0 + 1.0, -5.4, 5.4, ROOF - 1, 8.0, 1.0))          # over the jack's flange, 7.92 high +-0.2
     c = c.cut(bx(REAR - 1, REAR + 2.6, -IN_R, IN_R, -1, ZB + 1.0 + 2.0))  # the rear shoulder, on which the cage's kick-out springs push: 2.0 above the board (M)
     # the rail that holds the board down: only where its edge has neither part nor track
-    for x0, x1, s in ((12.4, 17.8, -1), (26.9, 28.0, -1), (12.4, 19.0, 1), (42.0, 43.8, 1)):      # and none sweeps over a part when the cover slides
+    for x0, x1, s in ((12.4, 17.8, -1), (27.2, 28.0, -1), (12.4, 19.0, 1), (42.0, 43.8, 1)):      # and none sweeps over a part when the cover slides
         y = sorted((s * 5.4, s * (IN + 0.1)))
         c = c.fuse(bx(x0, x1, y[0], y[1], ZTOP + HOLD, ROOF + 0.1))
-    # the hook: the tab goes in from below at the notch and then along the slot, to whose end it is pushed: that sets V
-    c = c.cut(both(HOOK[0], HOOK[1] + 0.25, 5.0, 9, 0.65, 1.75)).cut(both(HOOK[1] + 0.05, HOOK[1] + SLIDE + 0.25, 5.0, 9, -1, 1.75))
+    # the hook: the tab goes in from below at the notch and then along the slot
+    c = c.cut(both(HOOK[0] - SLOT, HOOK[1] + 0.25, 5.0, 9, 0.65, 1.75)).cut(both(HOOK[1] + 0.05, HOOK[1] + SLIDE + 0.25, 5.0, 9, -1, 1.75))
     for s in (-1, 1):
         c = c.cut(Part.makeCylinder(1.15, 5, V(SCREW[0], s * SCREW[1], TOP_F - 3)))
     # the edges that enter the cage: 0.4 off the rear's top and sides
@@ -159,6 +175,7 @@ def main():
     jack = bx(L, L + 1.65, -4.76, 4.76, AXIS - 3.96, AXIS + 3.96).fuse(Part.makeCylinder(3.175, 12.7, V(L, 0, AXIS), V(1, 0, 0)))
     for s in (-1, 1):
         jack = jack.fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP, ZTOP + 1.02)).fuse(bx(L - 4.75, L, s * 4.25 - 0.51, s * 4.25 + 0.51, ZTOP - 1.73 - 1.85, ZTOP - 1.73))
+    nut = Part.makeCylinder(5.1, 0.5, V(FRONT1, 0, AXIS), V(1, 0, 0)).fuse(Part.makeCylinder(4.62, 1.6, V(FRONT1 + 0.5, 0, AXIS), V(1, 0, 0)))      # washer and nut, by its drawing
     for name, part in (("cover", C), ("tray", Y)):
         check("%s: one valid solid" % name, part.isValid() and len(part.Solids) == 1)
         check("%s keeps clear of the board" % name + where(part.common(B)), part.common(B).Volume < 0.02)
@@ -177,8 +194,14 @@ def main():
     check("no part nearer than 0.2 to the metal: %s" % (near or "none"), not near)
     check("the cover and the tray do not run into each other" + where(C.common(Y)), C.common(Y).Volume < 1e-3)
     m = C.copy()
+    m.translate(V(0.05, 0, 0))
+    hit = m.common(nut)
+    check("pushed home, the cover's front edge meets the washer: over %.1f mm of its width" % hit.BoundBox.YLength, C.common(nut).Volume < 1e-6 and hit.BoundBox.YLength > 4)
+    m.translate(V(0.75, 0, 0))
+    check("and the hook's slot has 0.8 to spare there", m.common(Y.common(bx(0, 20, -9, 9, -1, 3))).Volume < 1e-3)
+    m = C.copy()
     m.translate(V(-SLIDE, 0, 0))
-    check("nor when the cover is set on, %.1f to the rear" % SLIDE + where(m.common(Y)) + where(m.common(B)) + where(m.common(jack)), m.common(Y).Volume < 1e-3 and m.common(B).Volume < 1e-3 and m.common(jack).Volume < 1e-3)
+    check("nor when the cover is set on, %.1f to the rear" % SLIDE + where(m.common(Y)) + where(m.common(B)) + where(m.common(jack)), m.common(Y).Volume < 1e-3 and m.common(B).Volume < 1e-3 and m.common(jack.fuse(nut)).Volume < 1e-3)
     up = [m.copy() for _ in range(6)]
     for k, u in enumerate(up):
         u.translate(V(0, 0, 1.5 * (k + 1) / 2))
@@ -210,27 +233,33 @@ def main():
         q = part.cut(bx(FRONT0 - 0.05, FRONT1 + 1, -9, 9, -3, 12)) if name == "tray" else part        # the flange is meant to touch the wall
         d = q.distToShape(jack)[0]
         check("%s: %.2f to the jack (its drawing allows +-0.2)" % (name, d), d >= 0.2)
-    # the cover's way: set on from above, SLIDE to the rear, and pushed home. No part under a rail or a wall
+    # the cover's way: set on from above, SLIDE to the rear (the notches let it be 2.05 to 2.45), and pushed home. No part under a rail or a wall
     boxes = {r_: bx(x0 + 0.1, x1 - 0.1, y0 + 0.1, y1 - 0.1, ZTOP, ZTOP + h.get(r_, 1.0)) for r_, (x0, y0, x1, y1) in fp.items() if r_ not in ("J1", "J2") and PL.AT[r_][3] != "B"}
     swept = set()
-    for dx, dz in [(-SLIDE, 0.75 * k) for k in range(5)] + [(-SLIDE + 0.2 * k, 0) for k in range(12)]:
+    for dx, dz in [(-SLIDE + e, 0.75 * k) for k in range(5) for e in (-0.3, 0)] + [(-SLIDE - 0.3 + 0.2 * k, 0) for k in range(13)]:
         q = C.copy()
         q.translate(V(dx, 0, dz))
-        swept |= {r_ for r_, b_ in boxes.items() if q.distToShape(b_)[0] < 0.1}
+        swept |= {r_ for r_, b_ in boxes.items() if q.distToShape(b_)[0] < 0.1 - 1e-6}
     check("no part nearer than 0.1 to the cover on its way: %s" % (sorted(swept) or "none"), not swept)
     # tolerances, worst on worst: class m, half of a width's on each side; +-0.05 where MARKED
     for what, nominal, worst in (("board (+-0.2) in the cover", IN - 5.7, 0.2), ("tray in the cover", IN - TW, 0.2), ("front wall in the cover", IN_N - WW, 0.2),
-                                 ("screw in its hole, the holes' distance +-0.2 in both", (2.3 - 2.0) / 2, 0.2 * 0.5), ("flange under the roof", 8.0 - (AXIS + 3.96), 0.2)):
+                                 ("screw in its hole, C, D, G and H at +-0.05", (2.3 - 2.0) / 2, (0.05 ** 2 + 0.10 ** 2) ** 0.5),
+                                 ("the hook's slot behind its tab, +-0.3 in both and a cutter's radius of 0.55", SLOT, 0.6 + 0.23), ("flange under the roof", 8.0 - (AXIS + 3.96), 0.2)):
         check("tolerances: %s: %.2f, less %.2f at worst" % (what, nominal, worst), nominal - worst >= -1e-9)
-    check("tolerances: the thermal pad is pressed by %.0f to %.0f %%" % tuple(100 * (0.5 - PAD + q) / 0.5 for q in (-0.1, 0.1)), PAD + 0.1 <= 0.45 + 1e-9 and PAD - 0.1 >= 0.25 - 1e-9)
-    check("tolerances: hold-down rails %.2f over the board, %.2f to %.2f (a pressed board is held by the roof's give)" % (HOLD, HOLD - 0.2, HOLD + 0.2), HOLD >= 0.1)
-    for name, hw, top, k in (("front", HW_F + 0.1, TOP_F + 0.2, CH_F), ("rear", HW_R + 0.1, TOP_R + 0.2, CH_R)):              # the widest shell against the cage's lower or upper corner
+    check("tolerances: V, latch post to shoulder: %.2f to %.2f. The cage's hole starts at 2.45 at most" % (STOP - SHOULDER - 0.1, STOP - SHOULDER + 0.1), STOP - SHOULDER - 0.1 >= 2.45 - 1e-9)
+    # the pad pushes the board up. The jack clamps the board 14 mm away: 11.4 x 1 mm of FR4 gives 0.05 mm a newton there; two newtons [est] are 0.1, and the rails stop it at HOLD
+    press = [100 * (1 - (PAD + q) / PAD0) for q in (0.1 + HOLD, 0.1, -0.1)]
+    check("tolerances: the thermal pad is pressed by %.0f to %.0f %%, and by %.0f if it lifts the board to the rails" % (press[1], press[2], press[0]), press[0] >= 10 - 1e-6 and press[2] <= 55)
+    check("tolerances: hold-down rails %.2f over the board, %.2f to %.2f (the board's thickness +-0.1, B and E)" % (HOLD, HOLD - 0.2, HOLD + 0.2), HOLD - 0.2 >= -1e-9)
+    for name, hw, top, k in (("front", HW_F + 0.1, TOP_F + 0.2, CH_F), ("rear", HW_R + 0.05, TOP_R + 0.2, CH_R)):              # the widest shell against the cage's lower or upper corner
         gx = 13.9 / 2 - hw
-        far = max(((0.65 - gx - u) ** 2 + (0.65 - v) ** 2) ** 0.5 if u < 0.65 - gx and v < 0.65 else 0 for u, v in ((k, 0.0), (0.0, k)))
-        check("tolerances: %s edge in a cage corner of R0.65: %.3f from its middle" % (name, far), far <= 0.655)
+        far = max(((0.65 - gx - u) ** 2 + (0.65 - v) ** 2) ** 0.5 if u < 0.65 - gx and v < 0.65 else 0 for u, v in ((k - 0.1, 0.0), (0.0, k - 0.1)))
+        check("tolerances: %s edge in a cage corner of R0.65: %.3f from its middle" % (name, far), far <= 0.66)                      # 0.01 is what 0.25 mm of sheet gives
     solid = min(min(SCREW[1] - 1.0 - 3.3, WW - SCREW[1] - 1.0), FRONT1 - SCREW[0] - 1.0, SCREW[0] - FRONT0 - 1.0)
     check("metal round the M2 threads: %.2f at least" % solid, solid >= 0.5 - 1e-9)
     g = {n: p.Volume * 2.70e-3 for n, p in (("cover", C), ("tray", Y))}
+    land = {n: hw - i - k for n, hw, i, k in (("front", HW_F, IN, CH_F), ("rear", HW_R, IN_R, CH_R))}
+    check("the lower edges keep a flat of %.2f in front and %.2f at the rear" % (land["front"], land["rear"]), min(land.values()) >= 0.2 - 1e-9)
     print("mass: cover %.1f g, tray %.1f g, together %.1f g of 6061 (2.70 g/cm3)" % (g["cover"], g["tray"], sum(g.values())))
     print("overall %.1f long with the jack's thread" % (L + 12.7 - REAR))
     for n, p in (("cover", C), ("tray", Y)):
@@ -249,6 +278,7 @@ def main():
             q = q.transformGeometry(m)
             g = TechDraw.projectEx(q, V(0, 0, 1))
             out["%s %s" % (n, v)] = [[(round(w.x, 3), round(w.y, 3)) for w in e.discretize(2 if e.Curve.TypeId == "Part::GeomLine" else 24)] for s in g[:5] if s for e in s.Edges]
+    out["marked"] = MARKED
     json.dump(out, open(os.path.join(ROOT, "build", "mech_views.json"), "w"))
     # where metal comes within 0.45 of the board's faces: tools/check_shell.py holds these places against the copper
     touch = {"B.Cu": [], "F.Cu": []}

@@ -57,7 +57,7 @@ TAP = ("through the 75 ohm tap", _tap - 0.2, 0.2 - _tap, None, "[arithmetic] + p
 SW = ("BGS12SN6", -0.63, 0.63, None, "[ds] 0.53 typ at 5000, 0.65 at 6000")
 LINE = lambda d: ("line, launch or pads", -d, d, None, "[est]")
 CU = lambda what, d: ("copper: " + what, -d, d, None, "[sim] sim/field/chain.py, with 0.05 dB for the metal's own loss [est]")
-A_SW, SW_FIL, FIL_JACK, SW_SW, SW_LNA = CU("amplifier to switch", 0.29), CU("switch to filter", 0.42), CU("filter to jack", 0.30), CU("switch to switch", 0.34), CU("switch to amplifier, its input", 0.25)
+A_SW, SW_FIL, FIL_JACK, SW_SW, SW_LNA = CU("amplifier to switch", 0.29), CU("switch to filter", 0.43), CU("filter to jack", 0.34), CU("switch to switch", 0.34), CU("switch to amplifier, its input", 0.25)
 
 BLK = lambda n: ("another DC block" if n == 1 else "%d more DC blocks" % n, -0.12 * n, 0.12 * n, None, "[est] 3.3 pF 0201 with its pads")
 

@@ -240,16 +240,22 @@ def build():
     return c
 
 
-# a choke's resistance at 20 C (JLCPCB's records, 2026-12-24) and what a chip draws through it: (coil, ohm, A, chip, least volts at its pin [ds])
-FED = [("L401", 0.66, 0.032, "U304", "OUT+", 3.1), ("L403", 0.87, 0.032, "U304", "OUT-", 3.1), ("L407", 0.66, 0.065, "U401", "RFOUT", 3.0)]
+# each coil's resistance at 20 C by its LCSC number (JLCPCB's records, 2026-12-24): another coil stops the run until its own is written here
+DCR = {"C913544": 0.66, "C1012787": 0.87}
+# what a chip draws through a coil: (coil, A, chip, pin, least volts there [ds])
+FED = [("L401", 0.032, "U304", "OUT+", 3.1), ("L403", 0.032, "U304", "OUT-", 3.1), ("L407", 0.065, "U401", "RFOUT", 3.0)]
 
 
 def collectors(c):
     """The outputs that are fed through a coil are supply pins too, and the rule check of model.py does not see them: at the lowest supply, each coil
     at 70 C and 10 mV for the copper on the way (sim/supply_drop.py), do they keep their least voltage?"""
     out = []
-    for coil, ohm, amp, chip, pin, least in FED:
+    for coil, amp, chip, pin, least in FED:
         i, l = c.parts[chip], c.parts[coil]
+        ohm = DCR.get(l.type.lcsc)
+        if ohm is None:
+            out.append("%s is %s, whose resistance is not in DCR" % (coil, l.type.lcsc))
+            continue
         net = i.net[i.type.by_name[pin][0].num]
         rail = next(n for n in l.net.values() if n != net)
         assert net in l.net.values() and not l.dnp, coil

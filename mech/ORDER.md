@@ -19,8 +19,8 @@ upload the 3D file and the drawing of the same name.
 |---|---|---|
 | Process, material | CNC milling, aluminium 6061 | 6 g for both together (computed) |
 | Surface | **as machined**; no anodising, no bead blasting | an anodised face insulates: the shell must touch the cage, for heat and as a shield |
-| Tolerance | **"tightest tolerance" +-0.05 mm**, with the drawing attached | it applies only to the sizes that the drawing marks in red, 2 on the cover and 6 on the tray; everything else is made to the ordinary ISO 2768 class m, at which the parts fit (`shell.py` checks it) |
-| Remark, cover | "Thin walls are wanted: 0.75 mm, 0.6 at the two rear skirts and over the front pocket" | below the shop's recommended 0.8, above its least, 0.5 |
+| Tolerance | **"tightest tolerance" +-0.05 mm**, with the drawing attached | it applies only to the sizes that the drawing marks in red, 7 on the cover and 8 on the tray (three of them need only +-0.1); everything else is made to the ordinary ISO 2768 class m, at which the parts fit (`shell.py` checks it) |
+| Remark, cover | "Thin walls are wanted: 0.75 mm, 0.6 at the two rear skirts and over the front pocket, their lower edges 0.2 between chamfer and inside" | below the shop's recommended 0.8, above its least, 0.5 |
 | Remark, tray | "Do not break the edge of the small latch post under the floor" | the shop breaks every outer edge by about 0.2 mm unless told, and the post is 0.45 high |
 
 What the shop's own pages say, read on 2026-12-24: walls of 0.8 mm recommended and 0.5 the least; inner corners of depth / 10 + 0.5 mm
@@ -36,18 +36,21 @@ tolerance only where the drawing shows it.
 | Screw M2 x 5, pan head, steel | 2 | cover to tray; M2 x 4 also holds |
 | Shim, brass or copper strip, 0.5 to 0.6 x 1.0 x 4.7 mm | 2 | under the jack's two lower legs: the jack is made for a 1.57 mm board, ours is 1.0 |
 | Washer and nut of the jack | 1 each | come with the Amphenol 132289 |
-| Thermal pad 0.5 mm, 2.7 x 3 mm, 3 W/mK or better, soft | 1 | on the tray's raised block, under the power amplifier |
+| Thermal pad **1.0 mm** thick, 2.7 x 3 mm, 3 W/mK or better, soft (Shore 00 50 or less) | 1 | on the tray's raised block, under the power amplifier |
 
 ## Putting it together
 
-1. Break the board out of its panel and sand both long sides flush: the shell leaves 0.2 mm beside it. Solder the jack to the board by hand, a shim between each lower leg and the board, its flange square against the board's end.
-2. Lay the pad on the tray's raised block. Drop the board in from above, the jack into the open slot of the front wall.
-3. Washer and nut on the jack, finger tight and an eighth of a turn. The nut holds the jack to the wall, so that the antenna pulls on metal and not on solder.
-4. Set the cover on 2.2 mm to the rear of its place, so that the tray's two tabs come up through its notches; push it forward; two screws.
-5. **To take the module out of its cage:** push a strip 0.5 to 0.6 mm thick and at most 6 mm wide (a feeler gauge's leaf) 2 mm in under the module's front, and
+1. **Try the first shell empty, before a board goes near it.** Cover on tray, front edges flush, two screws. Into a spare cage and out ten times: it must click, hold a firm pull
+   by the nose, and come free as in step 7. The latch is a post cut from the tray, 0.45 mm high, and it is the least certain part of the shell. Only then order more.
+2. Break the board out of its panel and sand both long sides flush: the shell leaves 0.2 mm beside it. Solder the jack to the board by hand, a shim between each lower leg and the
+   board, its flange square against the board's end.
+3. Lay the pad on the tray's raised block. Drop the board in from above, the jack into the open slot of the front wall.
+4. Washer and nut on the jack, finger tight and an eighth of a turn. The nut holds the jack to the wall, so that the antenna pulls on metal and not on solder.
+5. Set the cover on about 2.2 mm to the rear of its place, so that the tray's two tabs come up through its notches, and push it forward **until its front edge meets the washer**.
+   That is its place: the latch depends on it. Hold it there.
+6. Two screws.
+7. **To take the module out of its cage:** push a strip 0.5 to 0.6 mm thick and at most 6 mm wide (a feeler gauge's leaf) 2 mm in under the module's front, and
    pull. That frees the latch by the SFP agreement's dimensions; it has not been tried.
-6. **Try the first shell empty before a board goes in:** into a spare cage and out ten times; it must click, hold a firm pull by the nose, and come free with the strip.
-   Only then order more. The latch is a post cut from the tray, 0.45 mm high, and it is the least certain part of the shell.
 
 The shell joins the module's signal ground to the host's cage, and so to its chassis. That is usual in an SFP with a metal shell, and it means that an antenna mast wired to the
 jack is wired to the host's chassis too.

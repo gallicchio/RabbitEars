@@ -190,3 +190,51 @@ Sources:
 ## Prompt 3 (2026-12-24, about 03:30)
 
 > Do the simulation on bell. You will need to share cores. Do the design reviews with Astra through copilot and Kimi through open router. Design the cage to be light and so that I can just order it without fuss. Your picks for everything else.
+
+## Response 3 2026-12-24 03:30 - 06:31 Claude Opus 5.6
+
+RabbitEars rev A is ready to order. That rests on computed checks only: nothing has been ordered, built or measured.
+
+### Drift may limit the 20 ps target
+
+GPT-6.3 Astra found this, and I agree. Two-way transfer does not cancel drift inside one module or its host's transmitter: 6 ps there becomes 5.9 ps of clock error. Only what both ends drift alike cancels. Noise allows your 5 ps target, but 20 ps over a flight depends on temperature, and no data sheet gives those delays. Measuring it is the main job of the first pair, and `docs/BRINGUP.md` says how.
+
+### Simulation on bell
+
+- **Losses:** the 5.8 GHz copper is solved as laid. The antenna jack reflects -24 dB and loses 0.29 dB; the other lines reflect -15 dB or less.
+- **Stability:** no feedback loop closes through copper or air. The worst has 21 dB to spare, with or without the shell, so a bare board can be tested on the bench. The chips' own reflections are not in the model, because no maker publishes them.
+
+### Design reviews
+
+Both reviewers said not to order the board as it was. Neither found a wrong pin.
+
+| Reviewer | Findings | Result |
+|---|---|---|
+| GPT-6.3 Astra | 52 | nearly all true |
+| Kimi K3.1 Pro | 11 | one wrong, nothing important that Astra missed |
+
+- **Fixed on the board:** a coil that starved the mixer of voltage, nine unwanted plated holes under the attenuator, and the antenna filter's pads.
+- **Read again:** a fresh Claude agent then checked my corrections. It found no fault in the circuit, but three in the new shell. I fixed those and added a check for each; nobody else has read that last version.
+- Every finding is graded in `design_reviews/GRADES_2026-12-24.md`.
+
+### The shell
+
+It is two milled aluminium parts, 5.7 g together, with two M2 screws. `mech/ORDER.md` lists what to upload and choose at JLCCNC. The latch is the least certain part, so order one shell first and try it empty in a cage. JLCCNC's pages do not say that it cuts M2 threads; if it refuses, tap them by hand.
+
+### Ordering
+
+- **Quantity:** the files are for five panels of two boards, with two panels assembled. That makes four modules.
+- **Limiter chip (ONET8501P):** you need 8 and JLCPCB has exactly 8. If one sells, the order has to wait.
+- **Antenna switch:** the first choice fell from 26 in stock to 1 overnight. I swapped in a pin-compatible part with 31,000 in stock. It costs about 0.1 dB of transmit power and 0.3 dB of receiver noise.
+- **Cost:** parts are about $51 a module at catalogue prices, plus about $27 a module in setup fees (estimate). Boards, assembly, jacks and shells come on top, so these four will cost more than $100 each.
+
+### 10 MHz and 125 MHz
+
+You asked through another session whether both can work. The module does not care which one the host uses, so nothing changes here. The ECP5 board should make its 125 MHz the way it makes its 10 MHz. I sent its session the updated host requirements (version 6), which now ask for 650 mA at the radio's cage instead of 600.
+
+### Your decisions
+
+1. **Order the boards now?** I would, as two assembled panels: the limiter stock is the risk, and only real modules can show the drift.
+2. **Order one shell now, and three more after it passes the cage test?** I would.
+
+Sources: [JLCCNC design guideline](https://jlccnc.com/help/article/CNC-Machining-Design-Guideline), [JLCCNC tolerances](https://jlccnc.com/help/article/ISO-2768-Tolerance-Standards-for-CNC-Machining), [JLCCNC ordering](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines), [JLCCNC threads](https://jlccnc.com/help/article/Threaded-Hole-Guideline), [JLCPCB gold fingers](https://jlcpcb.com/help/article/jlcpcb-gold-fingers), [JLCPCB panels](https://jlcpcb.com/help/article/pcb-panelization), [Linux SFP driver](https://raw.githubusercontent.com/torvalds/linux/master/drivers/net/phy/sfp.c)
