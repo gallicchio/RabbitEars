@@ -139,3 +139,50 @@ Sources:
 ## Prompt 2 (2026-12-23, about 22:35)
 
 > I too pick B for rev A (radio head only), to really test the radio part of this. Once the radio part works, maybe we'll do option A on a later board, and then it should work with everyone's unmodified White Rabbit switches. Since we are picking B, do not cover the cages beside. I have many regular SMA FPV antennas, a mix of right and left circular. Your power numbers seem fine. I could apply for an experimental license later. Your targets seem reasonable. Your data and modes sound fine. Ethernet frames would be nice, to ssh into the drone and pull down live data for example, but that's not all that fast. Yes, pass your ECP5 requirements to the other agent as a hard requirement from me. I won't have time to take that spectrum in the next few weeks, but would like you to work. Design with the limiting amplifier. Your cost estimate seems fine. RabbitEars is cuter. Go with that. Start on the design and push it as far as you can tonight.
+
+## Response 2 2026-12-23 22:35 - 00:36 (2026-12-24) Claude Opus 5.6
+
+**RabbitEars rev A has a finished schematic and a fully routed board, but it is not ready to order.** KiCad's check of the board finds no rule violation, no open connection and no difference from the schematic. Nothing is built or measured, and some of the 5.8 GHz copper is not simulated yet.
+
+### What exists
+- **Circuit:** 136 parts on six schematic sheets. A second agent checked it against the data sheets and found eight things to act on. The circuit faults are fixed; the bench software items are in the plan.
+- **Board:** six layers, 1.0 mm, inside the SFP outline, so it does not cover the cages beside it. Every 5.8 GHz line is on top over unbroken ground.
+- **Transmitter off by default:** it radiates only when TX_DISABLE is low and software has armed it over I2C.
+
+### What to expect from it (computed or estimated)
+
+| | |
+|---|---|
+| Power at the antenna jack | +17.7 dBm |
+| Timing noise at 1 km | 0.1 ps in a 1 kHz bandwidth, from radio noise alone |
+| Ethernet at 1 km | a few Mb/s each way: enough for ssh and live data, not video. It needs only gateware |
+| Power drawn | about 1.4 W |
+| Cost | $57 of parts a module for five, about $100 with board and assembly |
+
+### What stands between this and an order
+1. **5.8 GHz simulation:** I solved the lines and the antenna jack's pad. The amplifier inputs and the mixer's match still need a model of the real copper.
+2. **Mixer:** its data sheet has no curves for 5.8 GHz at 3.3 V, so its noise there is my guess.
+3. **Heat:** the power amplifier needs a thermal pad to a metal shell that presses on the cage. The shell is not designed.
+4. **Power amplifier supply:** in the worst case it gets about 18 mV more than its 3.15 V minimum, and that needs 3.20 V from the host. A host at the usual 3.135 V limit falls short.
+
+### The ECP5 board
+Your requirements went to the other agent as hard ones, and they are in its plan. **I added one tonight that you have not seen, H9.** Arming survives a reset of the host, so the host must disarm the module before it resets or reloads its FPGA. H9 also sets quiet times around each switch between transmit and receive. It changes only gateware, provided that board puts no pull-down on TX_DISABLE.
+
+### Questions
+"Your picks" is a complete answer.
+1. **Shell:** may I design a two-piece machined aluminium shell with a simple pull tab? *My pick:* yes.
+2. **Limiting amplifier (ONET8501P):** five modules need ten, and JLCPCB had eight. Build four first? *My pick:* yes, two pairs, and look for more elsewhere when you say to order.
+3. **Arming:** if the host's software dies while the module is armed, it can keep transmitting. Is the host rule (H9) enough for rev A, or do you want a timer in the module that disarms it? *My pick:* the rule now, a timer on the next board.
+4. **SMA jack:** it is made for a 1.57 mm board and ours is 1.0 mm. Shim it by 0.57 mm, or change the jack? *My pick:* shims, soldered by hand.
+
+Unless you say otherwise, I'll do the 5.8 GHz model next, then the shell. `PLAN.md` section 8 has the full list of open items. This repository's work is committed. I also added eight lessons to `ai-pcb-design/INBOX.md`, not committed, because the other agent has uncommitted entries in the same file.
+
+Sources:
+- [LTC5510 mixer data sheet](https://cdn.components.ru/media/PDF/476034.pdf)
+- [The SFP agreement, INF-8074i](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/791/SFP-MSA.pdf)
+- [BGS12WN6 switch data sheet](https://www.infineon.com/dgdl/Infineon-BGS12WN6-DataSheet-v01_00-EN.pdf)
+- [KCT8535C](https://www.lcsc.com/product-detail/RF-Front-End-Circuits_KCT-KCT8535C_C7426708.html)
+- [ONET8501P used with a 10 GHz oscillator, TI forum](https://e2e.ti.com/support/amplifiers-group/amplifiers/f/amplifiers-forum/628139/onet8501p-using-with-a-10ghz-oscillator)
+- [ONET8501P at another distributor](https://www.part-elec.com/product/texas-instruments-ti_ONET8501PBRGTR.html)
+- [JLCPCB's impedance calculator](https://jlcpcb.com/impedance)
+- [JLCPCB stack-ups collected for Altium](https://github.com/kornilovvp/jlcpcb-altium-stackup)

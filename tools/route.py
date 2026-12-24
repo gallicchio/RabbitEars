@@ -2,7 +2,7 @@
 """Route the slow lines with KiCadRoutingTools and keep the result in gen/routes.json, so that a build needs no router.
 
     python3 tools/route.py                every stage in order
-    python3 tools/route.py rest           this stage; the ones before it are kept
+    python3 tools/route.py last           this stage; the ones before it are kept
     python3 tools/route.py mend NET ...   after the last stage: lift these nets and lay them again; every other signal may move for them
 
 After BenchPower's tools/route.py (its tools/ROUTER.md says how the router was set up and why each option). Each stage starts from a board
@@ -22,7 +22,9 @@ import kienv                                                            # noqa: 
 import project                                                          # noqa: E402
 from sexp import parse, kids, kid, val                                  # noqa: E402
 
-# ROUTE_DIR=build/route_b ROUTE_ORDER=near,signals,rest: a trial of its own beside the others, its routes.json there and not in gen/
+# ROUTE_DIR=$PWD/build/route_b ROUTE_ORDER=near,rails,rest: a trial of its own beside the others, its routes.json there and not in gen/.
+# The filtered supplies come last: laid first, they left several signals open. The router does not give the same answer twice, and no single run
+# closed everything: gen/routes.json is a run of the default order followed by several "mend"s, and KiCad's check decided which to keep.
 TRIAL = os.environ.get("ROUTE_DIR")
 KCT, W = os.path.join(ROOT, "build", "kct"), os.path.abspath(TRIAL) if TRIAL else os.path.join(ROOT, "build", "route")
 KEPT = os.path.join(W if TRIAL else os.path.join(ROOT, "gen"), "routes.json")
@@ -40,7 +42,7 @@ STAGES["hard"] = (["ATT_*", "PA_DET", "CHAIN_OFF"], ONE)                  # what
 STAGES["signals"] = (STAGES["rest"][0], ONE + ["--rip-existing-nets", "*"])
 STAGES["last"] = (RAILS, STAGES["rails"][1])
 MOVES = {"rails": ["near"], "rest": ["near", "rails"], "signals": ["near"], "last": ["near", "signals"]}   # the stages whose copper this one may move; it holds theirs too
-ORDER = os.environ.get("ROUTE_ORDER", "near,rails,rest").split(",")
+ORDER = os.environ.get("ROUTE_ORDER", "near,signals,last").split(",")
 STAGES = {s: STAGES[s] for s in ORDER}
 MOVES = {s: [t for t in ORDER[:ORDER.index(s)]] for s in ORDER if s in MOVES}
 

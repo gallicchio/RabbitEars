@@ -8,8 +8,9 @@ with a drone FPV antenna screwed on, keep the two hosts' clocks together to a fe
 two-way time transfer while one of them moves at drone speeds. The hosts then give out 10 MHz,
 1 pps and IRIG-B, time-stamp inputs and make outputs at agreed times.
 
-**Status (2026-12-23): the circuit is a checked netlist (`gen/circuit.py`) and every part is placed
-(`gen/place.py`, `gen/board.py`); nothing routed, nothing measured.** Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
+**Status (2026-12-24): schematic drawn (`gen/circuit.py`, `gen/draw.py`), board placed and routed (`gen/place.py`,
+`gen/copper.py`, `gen/routes.json`, `gen/board.py`) with KiCad's check clean (`tools/drc.py`); the 5.8 GHz copper only partly
+simulated, no shell, nothing built or measured.** After any change of placement or copper, rebuild and run `tools/drc.py`. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
 modem. Start with [`PLAN.md`](PLAN.md), whose section 8 lists what is open, then
 [`docs/HOST_REQUIREMENTS.md`](docs/HOST_REQUIREMENTS.md), which the ECP5 node's agent works from:
 if it changes, raise its version and tell that session.

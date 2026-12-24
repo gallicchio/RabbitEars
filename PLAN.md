@@ -4,8 +4,9 @@ An open 5.8 GHz radio in an SFP module. Two of them, each in a host that runs ou
 the hosts' clocks together to a few picoseconds by two-way time transfer, with one drone FPV
 antenna each.
 
-**Status (2026-12-23): the circuit exists as a checked netlist (129 parts), and every part has a
-place on the SFP outline with no overlap. No track is routed. Nothing is measured.** Marks: [ds] a data
+**Status (2026-12-24): the schematic is drawn (136 parts, 96 nets) and the board is placed and routed: KiCad's rule check
+finds no violation, no open connection and no difference from the schematic. The 5.8 GHz copper is only partly simulated,
+the shell is not designed, and nothing is built or measured.** Marks: [ds] a data
 sheet, [INF] the SFP agreement INF-8074i, [sim] a script in `sim/`, [est] an estimate.
 
 ## 1. Decisions
@@ -137,7 +138,7 @@ exposed pad, and eight things to act on. What changed in the circuit:
 |---|---|
 | Top | parts, every 5.8 GHz line, the 5 Gb/s pairs |
 | In1 | ground, unbroken: what every line on the top is measured against |
-| In2 | both supplies and no signal: 3.3 V along the upper edge to the power amplifier, 3.0 V in the middle |
+| In2 | both supplies and no signal: 3.3 V at the host's end and along the upper edge to the power amplifier, 3.0 V in the middle and at the jack's end |
 | In3 | slow signals, ground between them |
 | In4 | ground, unbroken |
 | Bottom | parts, slow signals |
@@ -148,6 +149,8 @@ exposed pad, and eight things to act on. What changed in the circuit:
   [sim, `sim/launch_study.py`]. The jack's pin and the step at the end are not in that figure.
 - **Every amplifier's small ground land has three ground vias in it,** the power amplifier's 25. The order must ask for vias
   filled and capped, since many stand in pads.
+- **The router needed several runs.** It does not give the same answer twice, and no single run closed everything. `gen/routes.json`
+  is one run of `tools/route.py` followed by several of its `mend`s, each judged by KiCad's check. Keep that file; a new run will differ.
 
 ## 8. Open, in the order they matter
 
@@ -161,17 +164,21 @@ exposed pad, and eight things to act on. What changed in the circuit:
    shell; with air there instead it would be 350 K, so **the pad is not optional**. The shell stands 32 K above
    the air in a switch with fans and 39 K alone on a bench. In a cage in still air it is 81 K if the cage takes
    nothing by touch, which would be too hot (the amplifier is specified to 85 C), so the shell must press on the cage.
-4. **The shell and its latch:** not designed. The shell must carry heat and the antenna's pull.
-5. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
+4. **The power amplifier's supply has almost no room.** It is specified from 3.15 V [ds]. From the 3.20 V that H6 asks of the host,
+   the load switch takes up to 15 mV (0.545 A [est] in 28 mohm at worst [ds]) and the copper on In2 17 mV at 70 C [sim,
+   `sim/supply_drop.py`]. That leaves 18 mV for the vias, the ground's way back and the short pours, which are not in the sum.
+   An SFP host that gives 3.135 V, the usual 5 % limit, is already below it.
+5. **The shell and its latch:** not designed. The shell must carry heat and the antenna's pull.
+6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
-6. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
-7. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 49 order lines
+7. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
+8. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 49 order lines
    carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
    assembly come on top. So $100 is about where it lands, not safely under.
-8. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector
+9. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector
    (with every part at its best, 0 dB could put more than the switch's 26 dBm on it); set the thermometer's polarity
    bit; keep the 3.0 V rail's drop to a few mV (the first limiter needs 2.95 V and gets 2.955 at worst).
-9. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
-10. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
-11. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
+10. **The FCC's -20 dB,** met by 0.9 dB in simulation with ideal edges.
+11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
