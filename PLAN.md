@@ -161,7 +161,7 @@ exposed pad, and eight things to act on. What changed in the circuit:
 
 1. **The copper at 5.8 GHz is solved as laid** ([`sim/field/`](sim/field/README.md)), and that changed six parts: links and no capacitor before the
    mixer (5.3 dB won), 0.3 pF at the four amplifiers (0.3 to 0.7 dB each). The antenna jack comes out at -23 dB and 0.25 dB of loss, the other lines at -16 dB or better.
-   No loop closes through copper or air: the worst has 24 dB to spare. **Not in it:** the chips' own reflections, for which no maker gives a file, and coupling through the supplies.
+   No loop closes through copper or air: the worst, round U103 alone, has 21 dB to spare with every amplifier at its greatest gain, and the long loops 38 or more. **Not in it:** the chips' own reflections, for which no maker gives a file, and coupling through the supplies.
    Nothing is measured. C304's pads and the two links stay as places to tune.
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
    with 26 dB of gain before it, 3 dB more would cost the receiver little.

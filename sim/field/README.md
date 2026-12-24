@@ -27,4 +27,4 @@ so on (`model.py`'s head), and `chain.py save`.
 - **The mixer's match was wrong by 5 dB.** 0.8 nH and 0.3 pF are right on paper. The 4.4 mm of copper between balun and mixer does the same work, so with both the mixer would have
   got -5.5 dB. With links and no capacitor it gets -0.2 dB, and -0.2 to -0.6 with the mixer's impedance 20 % or 22 ohm off.
 - **The amplifiers' input capacitors are 0.3 pF, not the data sheet's 0.5:** our pads and the line to the pin are part of it. 0.1 to 0.3 dB is lost instead of 0.4 to 1.1.
-- **Nothing in the copper or through the shell's air closes a loop:** the worst has 24 dB to spare, with every amplifier at its greatest gain.
+- **Nothing in the copper or through the shell's air closes a loop:** the worst, round U103 alone, has 21 dB to spare with every amplifier at its greatest gain; the long loops have 38 or more.
