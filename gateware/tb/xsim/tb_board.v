@@ -3,6 +3,9 @@
 // are the bits in the order that our patterns assume; does the sampling point stand still?
 `timescale 1ps/1ps
 `default_nettype none
+`ifndef TRIES
+`define TRIES 400
+`endif
 `ifndef DELAY
 `define DELAY 3170
 `endif
@@ -57,6 +60,8 @@ module tb_board;
             dut.u_gtp.inst.gtp_core_init_i.gtp_core_i.gt0_gtp_core_i.rxuserrdy_in);
         $display("            its pins: in %b%b (%0d edges), user clock %0d, clock out %0d, resets GT %b PMA %b LPM %b PCS %b buffer %b eye %b, ready %b, lock %b, idle %b, buffer %b, data %h", `CH.GTPRXP, `CH.GTPRXN, e_in, e_us, e_out,
             `CH.GTRXRESET, `CH.RXPMARESET, `CH.RXLPMRESET, `CH.RXPCSRESET, `CH.RXBUFRESET, `CH.EYESCANRESET, `CH.RXUSERRDY, `CH.RXCDRLOCK, `CH.RXELECIDLE, `CH.RXBUFSTATUS, `CH.RXDATA);
+        $display("            what lane 1 sends: %h, player on %b, its control %h, output %b, swing %b, idle %b, inhibit %b, power %b, buffer %b", dut.txdata[2*W-1:W], dut.u_core.g_lane[1].g_on.u_lane.play, dut.u_core.g_lane[1].g_on.u_lane.r_ctrl,
+            txp, `CH.TXDIFFCTRL, `CH.TXELECIDLE, `CH.TXINHIBIT, `CH.TXPD, `CH.TXBUFSTATUS);
 `endif
     endtask
 
@@ -65,7 +70,7 @@ module tb_board;
         #1100000;
         dut.u_ps.rd(16'h0, d); $display("ID %h", d);
 `ifdef EARLY
-        for (lane = 0; lane < 2; lane = lane + 1) begin dut.u_ps.wr(16'h100 * (lane + 1), 32'h01); $display("      lane %0d told to play, %0d ns", lane, $time / 1000); end
+        for (lane = 0; lane < 2; lane = lane + 1) begin dut.u_ps.wr(16'h100 * (lane + 1), 32'h11); $display("      lane %0d plays 0101, %0d ns", lane, $time / 1000); end
 `endif
 `ifdef NOLPM
         force dut.gc[17] = 1'b0; force dut.gc[40] = 1'b0;
@@ -73,7 +78,7 @@ module tb_board;
 `ifdef NOHOLD
         force dut.gc[16] = 1'b0; force dut.gc[39] = 1'b0;
 `endif
-        for (tries = 0; tries < 400 && d[7:0] !== 8'hFF; tries = tries + 1) begin #1000000; d = {30'd0, dut.ok}; if (&d[1:0]) d = 32'hFF; if (tries % 5 == 4) flags; end
+        for (tries = 0; tries < `TRIES && d[7:0] !== 8'hFF; tries = tries + 1) begin #1000000; d = {30'd0, dut.ok}; if (&d[1:0]) d = 32'hFF; if (tries % 5 == 4) flags; end
         dut.u_ps.rd(16'hC, d);
         $display("%s  transceivers ready after %0d us, status %h", &dut.ok ? "ok  " : "FAIL", $time / 1000000, d);
         if (!(&dut.ok)) begin errors = errors + 1; $finish; end
@@ -101,6 +106,6 @@ module tb_board;
         $finish;
     end
     always #2000000 $display("      . %0d us", $time / 1000000);
-    initial begin #(64'd3000000000); $display("FAIL  gave up at 3 ms"); $finish; end
+    initial begin #(64'd6000000000); $display("FAIL  gave up at 6 ms"); $finish; end
 endmodule
 `default_nettype wire

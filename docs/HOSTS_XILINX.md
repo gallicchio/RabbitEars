@@ -37,6 +37,8 @@ two rates speak the same signal on the air.
   it loads anything, and a module is armed only by the program that watches it.
 - **The supply** (`sim/host_edges.py`): 4.7 uH and 22 uF ring with the module's own capacitors at about 17 kHz. In slots of 128 us the contacts move by -50 to +37 mV. The amplifier keeps its
   3.15 V if UTIL_3V3 is 3.23 V or more. **Never run steady slots of 25 to 40 us on this host:** they drive the resonance, and at 30 us the swing is 0.5 V.
+- **The XCZU9EG needs an Enterprise licence for Vivado on the computer that builds** (seen when Vivado 2024.1 refused it). Without one, `build.tcl ... standin` builds the same design for an XCZU7EV:
+  it meets its timing there, and makes no bitstream for this board.
 - **I2C:** the processor's bus 1, multiplexer 0x75, channels 7, 6, 5, 4 for SFP0 to SFP3.
 
 ## Brain-1
@@ -51,6 +53,8 @@ two rates speak the same signal on the air.
 What comes back on RD is a noisy square wave at 187.5 MHz, not data. Both transceivers can hold their clock recovery on the reference: `RXCDRHOLD` = 1 and `RXCDROVRDEN` = 0 [UG482 and UG576,
 "lock to reference"]. The receiver then samples RD at the line rate, one bit a sample, and the correlator in the gateware does the rest. The equalizer is held too, since it would hunt.
 The second LVDS path that H4 asks of the ECP5 is not needed here.
+Vivado's model of each transceiver comes out of reset with both held, gives the bits in the order that our patterns assume, and keeps its delay (`gateware/tb/xsim/`). The GTP's model stays in
+its offset calibration for longer than was simulated, in Xilinx's own example too; there the wait is cut short, so **watch the GTP's "transceiver ready" at the first power-up.**
 
 The receiver's delay is new at every reset and constant until the next. One bit period of it, 200 ps, is worth about 7 ps of the carrier's time (IF / carrier), so a pair is calibrated
 after each reset, or the resets are avoided.

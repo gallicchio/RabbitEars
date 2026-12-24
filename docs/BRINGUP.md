@@ -36,6 +36,7 @@ Try all four combinations of TX_DISABLE and ARM_N, and watch TX_ON and the suppl
 [`HOST_REQUIREMENTS.md`](HOST_REQUIREMENTS.md), H10, and **once on purpose in the wrong order** (output before value) with a load on the jack, to see that the danger is real and the order cures it.
 Pull the I2C cable while it is armed: it stays armed. That is known; the host rule H9 covers it.
 
+**First on a Brain-1: does `look` say "transceiver ready yes"?** The simulation had to cut that wait short ([`gateware/README.md`](../gateware/README.md)).
 **With a Xilinx host** ([`gateware/`](../gateware/README.md)) `rabbitears.py look` and then `rabbitears.py power`, into a load, do this section by themselves. They test every line at rest and
 driven, each half of the interlock alone, and whether the power follows the attenuator, and they disarm at the first thing that is wrong. In the simulator every pin of the control circuit was
 opened and every line held low or high, one at a time (`gateware/tb/test_faults.py`). What came of it:

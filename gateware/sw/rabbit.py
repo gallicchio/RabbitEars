@@ -148,6 +148,24 @@ class Host:
             self.link.wait(timeout / 1000 if self.link.simulated else timeout / 100)
         raise Fault("word clock is %.3f MHz, not %.3f: wrong reference clock or the transceiver is not up" % (f / 1e6, self.fw / 1e6))
 
+    def transceivers(self):
+        """The lanes whose transceiver is not ready, after a second try with the clock recovery and the equalizer free while the receiver comes out of reset; both are held again
+        afterwards. Vivado's model of the GTP starts with both held (tb/xsim); a real one, or a cage that gives it no edges, may not. A reset moves both lanes' delays: not while anything is measured."""
+        bad = lambda: [ln for ln in self.lane if not ln.guard()["transceiver ready"]]
+        if not bad():
+            return []
+        held = [ln.rd(0x04) for ln in self.lane]
+        for ln, v in zip(self.lane, held):
+            ln.wr(0x04, v & ~0x30000)
+        self.wr(0x08, 2)                                               # the receivers' reset
+        self.link.wait(0.0001 if self.link.simulated else 0.01)
+        self.wr(0x08, 0)
+        self.link.wait(0.001 if self.link.simulated else 0.3)
+        for ln, v in zip(self.lane, held):
+            ln.wr(0x04, v)
+        self.link.wait(0.0001 if self.link.simulated else 0.05)
+        return bad()
+
     def load(self):
         """The patterns and the receiver's code table into both lanes."""
         for ln in self.lane:

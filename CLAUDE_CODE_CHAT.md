@@ -246,3 +246,43 @@ Can the RabbitEars work in a ZCU102 and Opal Kelly Brain-1 with the Syzygy SFP c
 (Added while the work was under way:) The goal is not just to have the gateware and firmware ready, but to debug possible issues with the schematic and PCB.
 
 (Added at about 10:38:) OpenRouter has more credits now, and Kimi can be run.
+
+## Response 4 2026-12-24 10:08 - 13:05 Claude Opus 5.6
+
+Yes, RabbitEars can work in both boards. The gateware and programs for both are written and pass in simulation; no hardware has been touched. The Brain-1's bitstream is built. The ZCU102's needs a Vivado licence that this computer doesn't have.
+
+### Compatibility
+
+| | ZCU102 | Brain-1 with the SFP pod |
+|---|---|---|
+| Line rate | 5.0 Gb/s | 2.5 Gb/s (its transceivers stop at 3.75) |
+| Clock | can be steered | runs free, so its error is measured and corrected in the numbers |
+| TX_DISABLE | inverted, with a slow edge: **I changed a gate on our board for this** | direct |
+| 3.3 V at the cage | needs 3.23 V or more; never run steady slots of 25 to 40 µs | not known: measure it first |
+
+On the ZCU102, jumpers J16, J17, J42 and J54 must be off. The two boards can also talk to each other. Details are in `docs/HOSTS_XILINX.md`.
+
+### What this found on our board
+
+- **Changed:** the ZCU102's slow TX_DISABLE edge could have switched our transmit gate several times. That gate (U501) is now one with a Schmitt input, and the order files include it.
+- **Safe at power-up:** I simulated 109 faults, one at a time: each control pin open, each control line stuck. None makes the module transmit before a program arms it.
+- **One blind spot:** no program can see a fault in the receiver's switch line. Each board needs one check with two scope probes, which is in `docs/BRINGUP.md`.
+- **Kimi's second review:** no wiring fault and four small findings, none of which changes the board. It also showed that my checks would have missed 50 Ω lines of the wrong width, so there is now a check for that.
+
+### Gateware
+
+- **Shared:** one core serves the ZCU102, the Brain-1 and the ECP5. Only the top level, the pins and the build script differ.
+- **Links:** all 11 simulated cases work, including motion and a link between the two kinds of board. Scatter is 0.004 to 0.03 ps rms, but that is receiver noise only. Transceiver jitter, temperature and reflections aren't in it, and they will decide the real figure.
+- **Transceivers:** both designs receive every bit correctly with Vivado's own transceiver models.
+  - **Shortcut on the Brain-1:** I had to cut short its receiver's calibration wait, because Xilinx's own example also sat there for as long as I ran it. At first power-up, check that `rabbitears.py look` says the transceiver is ready.
+- **Bug fixed:** the register bus answered writes one cycle too early, which a real processor bus might not have tolerated.
+- **Vivado 2024.1** for both. Timing is met on the Brain-1. For the ZCU102 I could only check it on a similar chip that the free edition supports, and it is met there too.
+
+`gateware/README.md` has the build and bench commands. Every bench command also runs against the simulator, so you can rehearse.
+
+### Questions for you
+
+1. **Can you issue a Vivado Enterprise licence for `bell`?** None of the licence files I found here matches a network card in this computer. Otherwise, run `gateware/zcu102/build.tcl` on the computer that has one.
+2. **Should we order the boards?** I would order two assembled panels, which make four modules. Four modules need 8 of the limiter chip, and JLCPCB had exactly 8 when I last looked.
+3. **Should we order one shell first,** to try in a cage before buying three more? I would.
+4. **When you're next at the bench, could you measure the 3.3 V at an empty cage on each board?** No module is needed.

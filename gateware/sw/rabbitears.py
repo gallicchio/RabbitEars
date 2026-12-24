@@ -64,6 +64,8 @@ class Boards:
             h = Host(link)
         f = h.wait_clock()
         print("%s: %g Gb/s, word clock %.4f MHz by the board's register clock" % (b, h.rate / 1e9, f / 1e6))
+        for ln in h.transceivers():
+            print("%s/%d: the transceiver is not ready, so this lane cannot send. Is its cage empty?" % (b, ln.n))
         h.feed(500)
         h.load()
         return h

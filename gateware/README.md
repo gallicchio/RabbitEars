@@ -24,7 +24,9 @@ gateware/sw/board/build.sh                                               # rabbi
 vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
 vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence
 vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_standin standin      # the same on a part that needs none: timing only
-gateware/tb/xsim/run.sh brain1 3170 3270 3370                            # the top with Vivado's transceiver model, for some cable delays
+DEFS=EARLY gateware/tb/xsim/run.sh brain1 3170 3270 3370                 # the top with Vivado's transceiver model, for some cable delays: three minutes
+gateware/tb/xsim/run.sh zcu102 3170 3270                                 # the same; needs the core made by either of the two lines above
+iverilog -g2012 -s tb -o /tmp/a gateware/tb/tb_axil.v gateware/rtl/axil_regs.v && vvp -n /tmp/a      # the register bus against a strict master
 ```
 
 Vivado 2024.1 because Jason's earlier transceiver projects for both boards were built and measured with it, and because it is the newest one installed.
@@ -58,5 +60,20 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once.
 - **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
+
+- **The transceivers** (`tb/xsim/`), with Vivado's own models: each board's whole top, one lane's transmitter wired to the other's receiver. Out of reset with the clock recovery and the equalizer
+  held; 1100 of 1100 bits right at every delay tried (Brain-1: 3.17, 3.27, 3.37, 3.47 ns; ZCU102: 3.17, 3.22, 3.27, 3.32 ns); the same delay every time; TX_DISABLE never low.
+  **One thing is cut short there:** the GTP's receiver first calibrates its offset, for which the wizard sets no time limit, and the model had not ended that after 250 us in Xilinx's own example design either.
+  A real GTP does end it: Jason's earlier Brain-1 design, made by the same wizard, reported its receivers ready and ran without errors (with nothing held). `rabbitears.py` says so if a transceiver is not ready.
+- **The register bus** (`tb/tb_axil.v`): 800 writes and reads with a master that is ready always, late and at random.
+
+## What the builds say (Vivado 2024.1, 2026-12-24)
+
+| | Brain-1, XC7Z012S-1 | the ZCU102's design on an XCZU7EV-2 (stand-in) |
+|---|---|---|
+| Word clock | 125 MHz | 250 MHz |
+| Worst slack, setup and hold | 0.269 ns, 0.013 ns | 0.641 ns, 0.013 ns |
+| LUTs, flip-flops, RAM blocks of 36 kbit | 6499, 7967, 22.5 | 6465, 7579, 30.5 |
+| File | `rabbit_brain1.bit` | none: the XCZU9EG waits for a licence |
 
 Not simulated: the serial lines' analog side, the processors' real buses, Linux.

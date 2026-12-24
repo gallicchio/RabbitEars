@@ -10,8 +10,9 @@ two-way time transfer while one of them moves at drone speeds. The hosts then gi
 
 **Status (2026-12-24): schematic drawn (`gen/circuit.py`, `gen/draw.py`), board placed and routed (`gen/place.py`,
 `gen/copper.py`, `gen/routes.json`, `gen/board.py`) with KiCad's check clean (`tools/drc.py`); the 5.8 GHz copper solved as laid
-(`sim/field/`); a milled shell designed (`mech/`); the order made by `mfg/make_release.py`; two outside reviews done and acted on (`design_reviews/`). Nothing ordered, built or measured.
+(`sim/field/`); a milled shell designed (`mech/`); the order made by `mfg/make_release.py`; three outside reviews done and acted on (`design_reviews/`); gateware and programs for the hosts written and simulated (`gateware/`), the Brain-1's and ZCU102's builds in it. Nothing ordered, built or measured.
 When boards exist: [`docs/BRINGUP.md`](docs/BRINGUP.md).**
+After any change in `gateware/`: `gateware/sim/build.sh`, `gateware/tb/test_link.py`, `gateware/tb/test_faults.py` (its netlist is the board's, so also after a change of the circuit).
 After any change of placement or copper: `gen/board.py`, `tools/drc.py`, `mech/shell.py` (FreeCAD, `~/.local/bin/freecadcmd`),
 `tools/check_shell.py`, `mfg/make_release.py`; and solve again the windows of `sim/field/` that the change touches. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
 modem. Start with [`PLAN.md`](PLAN.md), whose section 8 lists what is open, then

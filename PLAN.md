@@ -209,7 +209,8 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     24 dBi dish on a link to a drone; (c) at most 8 dBm in any 3 kHz: never a bare carrier or a very short code at full power on the antenna; (d) the second harmonic,
     11.625 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
     10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
-11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+11. **The gateware** ([`gateware/`](gateware/README.md)) for the Brain-1 and the ZCU102 is written and simulated, against a model of this board made from its netlist. The Brain-1's bitstream exists; the
+    ZCU102's waits for a licence. No simulation has the transceivers' jitter, the reflections or the temperature in it. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
 13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
