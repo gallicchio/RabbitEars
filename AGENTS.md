@@ -9,8 +9,10 @@ two-way time transfer while one of them moves at drone speeds. The hosts then gi
 1 pps and IRIG-B, time-stamp inputs and make outputs at agreed times.
 
 **Status (2026-12-24): schematic drawn (`gen/circuit.py`, `gen/draw.py`), board placed and routed (`gen/place.py`,
-`gen/copper.py`, `gen/routes.json`, `gen/board.py`) with KiCad's check clean (`tools/drc.py`); the 5.8 GHz copper only partly
-simulated, no shell, nothing built or measured.** After any change of placement or copper, rebuild and run `tools/drc.py`. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
+`gen/copper.py`, `gen/routes.json`, `gen/board.py`) with KiCad's check clean (`tools/drc.py`); the 5.8 GHz copper solved as laid
+(`sim/field/`); a milled shell designed (`mech/`); the order made by `mfg/make_release.py`. Nothing ordered, built or measured.**
+After any change of placement or copper: `gen/board.py`, `tools/drc.py`, `mech/shell.py` (FreeCAD, `~/.local/bin/freecadcmd`),
+`tools/check_shell.py`, `mfg/make_release.py`; and solve again the windows of `sim/field/` that the change touches. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
 modem. Start with [`PLAN.md`](PLAN.md), whose section 8 lists what is open, then
 [`docs/HOST_REQUIREMENTS.md`](docs/HOST_REQUIREMENTS.md), which the ECP5 node's agent works from:
 if it changes, raise its version and tell that session.

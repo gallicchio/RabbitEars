@@ -93,7 +93,7 @@ Stock is JLCPCB's on 2026-12-23.
 
 ## 6. Ethernet over the link
 
-At 1 km the link has 81 dB-Hz. With 10 dB of energy a bit that is about 10 Mb/s of capacity in
+At 1 km the link has 80 dB-Hz. With 10 dB of energy a bit that is about 10 Mb/s of capacity in
 theory [arithmetic]. At 31.25 Mchip/s, dropping the spreading in the data part of a slot, a few
 Mb/s each way at 1 km is reasonable [est]: enough for ssh and live telemetry, not video. It is all
 gateware, so the module does not change. The frame gets a timing part and a data part from the
@@ -107,6 +107,9 @@ start.
 
 - **The board is 53.3 mm long and 11.4 wide:** 44.3 in the cage and 9.0 outside, then the SMA jack. The shell is 15.3 mm wide
   outside the cage, where an SFP module may have 15.7 [INF table 1], so the cages beside stay free.
+- **It is ordered as a panel of two** (`gen/panel.py`), 70.4 x 70 mm: JLCPCB's assembly on both sides takes nothing smaller than 70 x 70, and bevels gold
+  contacts only on a piece of 50 mm or more. Both boards' contacts stand on the panel's open edge. Two assembled panels are the four modules of the first
+  order. `python3 mfg/make_release.py` makes the whole order and stops if JLCPCB's drawing of a chip, laid down by the upload file, misses our pads.
 - **Parts fill 43 % of the top and 36 % of the underside.**
 - **The 5.8 GHz connections are about 1 mm each,** but for three: the LO's 6.7 mm, the antenna's
   5.2 and switch to switch 5.0 [straight lines].
@@ -174,10 +177,10 @@ exposed pad, and eight things to act on. What changed in the circuit:
    cuts M2 threads.
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
-7. **The limiter's supply:** five modules need 10 ONET8501P; JLCPCB has 8.
-8. **Cost:** the parts are $57 a module for five, at JLCPCB's catalogue prices. 36 of the 48 order lines
-   carry a setup fee of about $3 each, so another $22 a module; the board (gold contacts) and the
-   assembly come on top. So $100 is about where it lands, not safely under.
+7. **The limiter's supply:** four modules need 8 ONET8501P and JLCPCB has 8. If one goes before the order, the order waits. A second source is wanted before a second order.
+8. **Cost:** the parts are $51 a module for four, without the jack, at JLCPCB's catalogue prices. 36 of the 48 order lines
+   carry a setup fee of about $3 each, so another $27 a module; the board (gold contacts), the
+   assembly, the jack and the shell come on top. **So the first four will cost more than $100 each** [est]; the $100 is for a larger number.
 9. **The review's software items:** step the attenuator down from 31.75 dB while reading the power detector
    (with every part at its best, 0 dB could put more than the switch's 26 dBm on it); set the thermometer's polarity
    bit; keep the 3.0 V rail's drop to a few mV (the first limiter needs 2.95 V and gets 2.955 at worst).

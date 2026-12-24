@@ -58,6 +58,8 @@ bell has 32 cores and 122 GB, shared with other long jobs, and tonight it is bus
 | `python3 gen/draw.py` | `hardware/*.kicad_sch`, netlist, ERC, the drawing against the model | 20 s |
 | `python3 gen/board.py` | `hardware/RabbitEars.kicad_pcb` from `gen/place.py`, `gen/copper.py`, `gen/routes.json`; `build/floorplan.json` | 10 s |
 | `python3 tools/drc.py -v` | KiCad's design rules, unconnected items, parity | 10 s |
+| `python3 gen/panel.py` | the panel of two that is ordered, in `build/panel/`, with KiCad's check | 10 s |
+| `python3 mfg/make_release.py` | the whole order in `mfg/release/`. It reads JLCPCB's records from two files that git ignores: copy `tools/jlc_cache.json` and `mfg/jlc_footprint_cache.json` from the original folder first. The original's `mfg/release/` may be read as it is | 20 s |
 | `freecadcmd mech/shell.py` | the shell's two STEP files and every check of fit (after `gen/board.py`) | 15 s |
 | `$EM sim/field/chain.py` | the solved 5.8 GHz copper joined with the parts: matches, losses, leaks | 2 s |
 | `python3 sim/chain_budget.py`, `sim/pattern_mask.py`, `sim/heat.py`, `sim/supply_drop.py` | levels, gain, noise, current; the spectrum of a one-bit pattern; heat; the drop on the 3.3 V copper | 1 to 30 s |
@@ -169,7 +171,7 @@ In the order of what a mistake would cost.
 
 **F. The order**
 - **F1.** Footprint, value, rating and part number of every line of `mfg/bom.csv`; values under bias and at 5.8 GHz.
-- **F2.** Assembly on both sides, 0201 parts, parts near the edge, panel, fiducials, stencil, the jack by hand.
+- **F2.** Assembly on both sides, 0201 parts, parts near the edge, the panel of two (`gen/panel.py`: rails, tabs, mouse bites, the bevelled edge), fiducials, stencil, the jack by hand; what `mfg/make_release.py` tells the shop, and the turn of every part.
 
 **G. The whole**
 - **G1. Is it the right board?** What would you leave out, or add (test points, loops, options), to learn the most from the first four?
