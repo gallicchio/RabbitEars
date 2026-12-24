@@ -311,7 +311,7 @@ def main():
          "", "CHECKED: these notes against JLCPCB's form of %s, line by line; KiCad's check clean on the board and the panel; every code's part number and value; %d chips laid down from JLCPCB's drawings; no part wants a hole that is not there." % (check_order_notes.FORM_DATE, len(proven) // 2),
          "Files: " + ", ".join(files)]
     write("FABRICATION_NOTES.txt", F)
-    faults, notes = check_order_notes.check("\n".join(F))
+    faults, notes = check_order_notes.check("\n".join(F), files)
     if check_order_notes.self_test() or faults or notes:                # this board's form shows every field: a note is a fault too
         stop("FABRICATION_NOTES.txt against JLCPCB's order form:\n  " + "\n  ".join(faults + notes))
     print("\n".join(L[5:]))
