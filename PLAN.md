@@ -195,3 +195,4 @@ exposed pad, and eight things to act on. What changed in the circuit:
 11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
+13. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.
