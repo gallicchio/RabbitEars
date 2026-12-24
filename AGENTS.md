@@ -1,17 +1,18 @@
 # AGENTS.md: notes for coding agents working on wireless-white-rabbit
 
-`wireless-white-rabbit` is a working name (question 10 in `CLAUDE_CODE_CHAT.md`, Response 1).
+The board is **RabbitEars** (Jason, Prompt 2); the folder keeps its first name. Not yet checked
+against trademarks.
 
 The aim: an open 5.8 GHz radio in an SFP module. Two of them, each in a White Rabbit capable host
 with a drone FPV antenna screwed on, keep the two hosts' clocks together to a few picoseconds by
 two-way time transfer while one of them moves at drone speeds. The hosts then give out 10 MHz,
 1 pps and IRIG-B, time-stamp inputs and make outputs at agreed times.
 
-**Status (2026-12-23): nothing is designed.** The first session read the background and asked
-Jason ten questions. The first of them chooses between two architectures and decides everything
-else. Start with the end of [`CLAUDE_CODE_CHAT.md`](CLAUDE_CODE_CHAT.md), then
-[`docs/RESEARCH_2026-12-23.md`](docs/RESEARCH_2026-12-23.md). No data sheet has been read and no
-part is chosen.
+**Status (2026-12-23): architecture, frequencies and main parts chosen; no schematic, no board,
+nothing measured.** Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
+modem. Start with [`PLAN.md`](PLAN.md), whose section 7 lists what is open, then
+[`docs/HOST_REQUIREMENTS.md`](docs/HOST_REQUIREMENTS.md), which the ECP5 node's agent works from:
+if it changes, raise its version and tell that session.
 
 This file was written on the computer `bell`. No lab instrument was tried from it.
 

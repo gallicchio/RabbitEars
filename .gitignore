@@ -25,3 +25,13 @@ __pycache__/
 
 # Unison (the file sync between the owner's computers) leaves these while it works.
 .unison*
+
+# JLCPCB parts data, cached by the tools: theirs, and fetched again when stale.
+/tools/jlc_cache.json
+/mfg/jlc_footprint_cache.json
+mfg/release/
+
+# Simulation scratch.
+sim/**/out/
+sim/**/*.h5
+/tools/jlc_cache.json.*

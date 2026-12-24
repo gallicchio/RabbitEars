@@ -135,3 +135,7 @@ Sources:
 - [47 CFR 15.247, eCFR](https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15/subpart-C/subject-group-ECFR2f2e5828339709e/section-15.247)
 - [SFF-8432, the SFP+ module and cage (found, not opened)](https://www.prolabs.com/assets/uploads/docs/SFF-8432-SFP+-Module-and-Cage.pdf)
 - [The SFP agreement, INF-8074i (found, not opened)](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/791/SFP-MSA.pdf)
+
+## Prompt 2 (2026-12-23, about 22:35)
+
+> I too pick B for rev A (radio head only), to really test the radio part of this. Once the radio part works, maybe we'll do option A on a later board, and then it should work with everyone's unmodified White Rabbit switches. Since we are picking B, do not cover the cages beside. I have many regular SMA FPV antennas, a mix of right and left circular. Your power numbers seem fine. I could apply for an experimental license later. Your targets seem reasonable. Your data and modes sound fine. Ethernet frames would be nice, to ssh into the drone and pull down live data for example, but that's not all that fast. Yes, pass your ECP5 requirements to the other agent as a hard requirement from me. I won't have time to take that spectrum in the next few weeks, but would like you to work. Design with the limiting amplifier. Your cost estimate seems fine. RabbitEars is cuter. Go with that. Start on the design and push it as far as you can tonight.
