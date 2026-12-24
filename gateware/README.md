@@ -76,8 +76,8 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 | | Brain-1, XC7Z012S-1 | the ZCU102's design on an XCZU7EV-2 (stand-in) |
 |---|---|---|
 | Word clock | 125 MHz | 250 MHz |
-| Worst slack, setup and hold | 0.269 ns, 0.013 ns | 0.641 ns, 0.013 ns |
-| LUTs, flip-flops, RAM blocks of 36 kbit | 6499, 7967, 22.5 | 6465, 7579, 30.5 |
+| Worst slack, setup and hold | 0.313 ns, 0.022 ns | 0.909 ns, 0.010 ns |
+| LUTs, flip-flops, RAM blocks of 36 kbit | 6396, 8039, 22.5 | 6374, 7647, 30.5 |
 | File | `rabbit_brain1.bit` | none: the XCZU9EG waits for a licence |
 
 Not simulated: the serial lines' analog side, the processors' real buses, Linux.

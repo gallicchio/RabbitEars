@@ -2,7 +2,7 @@
 //
 // On an ECP5 the factors' registers must be the multiplier's own. Yosys leaves those unused and takes flip-flops from the fabric, wherever the placer has
 // room: in the full White Rabbit node one placement had them 57 columns away and 3 ns of wire on each side of the multiplier (114 MHz of the 125 wanted).
-// So Yosys, which only the ECP5 host uses, gets the primitive by name; Vivado finds the registers of its multiplier itself. gateware/tb/tb_mul.v tries both.
+// So Yosys, which only the ECP5 host uses, gets the primitive by name; Vivado makes these small products of look-up tables and meets both hosts' clocks. gateware/tb/tb_mul.v tries both.
 `default_nettype none
 module re_mul #(parameter AW = 10, parameter BW = 9) (     // neither above 18
     input  wire                      clk,
