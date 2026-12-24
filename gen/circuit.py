@@ -71,12 +71,13 @@ def limiter(c, ref, n, vcc, inp, inn, outp, outn, dis, rate1, rate0, bus):
 
 
 def lna(c, ref, n, i, o, en):
-    """Skyworks' figure 10: 0.5 pF at the input's own pad, 100 ohm in the enable, 0.1 uF at VCC. The 0.6 nH is left out: a
-    millimetre of line."""
+    """Skyworks' figure 10: 0.5 pF at the input's own pad, 0.1 uF at VCC. The 0.6 nH is left out: a millimetre of line. In the
+    enable 47 ohm, not its 100: two of them at 3 mA hang on one gate, and the pin asks 2.5 V. The sheet never says whether the RF pins
+    carry DC, nor TDK's whether the filters pass it, so a block stands at every one of them."""
     c.add(ref, lib.sky65404(), V_ENABLE="EN%s" % n, GND="GND", RF_IN=i, RF_OUT=o, VCC="3V0")
     c.two("C%s1" % n, C("0p5"), i, "GND")
     c.two("C%s2" % n, C("100n"), "3V0", "GND")
-    c.two("R%s1" % n, R("100R"), en, "EN%s" % n)
+    c.two("R%s1" % n, R("47R"), en, "EN%s" % n)
 
 
 def common_chain(c):
@@ -90,9 +91,12 @@ def common_chain(c):
     c.two("C104", BLOCK, "PAT_N", "PAT_NT")
     c.two("R104", R("49R9"), "PAT_NT", "GND")
     c.add("FL101", lib.bpf(), IN="PAT_1", GND="GND", OUT="CH_1")
-    lna(c, "U102", "12", "CH_1", "CH_2", "3V0")
-    c.add("FL102", lib.bpf(), IN="CH_2", GND="GND", OUT="CH_3")
-    lna(c, "U103", "13", "CH_3", "CH_4", "3V0")
+    c.two("C106", BLOCK, "CH_1", "CH_1A")
+    lna(c, "U102", "12", "CH_1A", "CH_2", "3V0")
+    c.two("C107", BLOCK, "CH_2", "CH_2A")
+    c.add("FL102", lib.bpf(), IN="CH_2A", GND="GND", OUT="CH_3")
+    c.two("C108", BLOCK, "CH_3", "CH_3A")
+    lna(c, "U103", "13", "CH_3A", "CH_4", "3V0")
     c.two("C105", BLOCK, "CH_4", "CARRIER")
     c.two("R105", R("75R", "0201"), "CARRIER", "TX_1")
 
@@ -133,8 +137,10 @@ def receive(c):
     c.two("R301", R("49R9"), "RX_LOAD", "GND")
     c.two("C302", BLOCK, "RX_2", "RX_3")
     lna(c, "U302", "32", "RX_3", "RX_4", "RX_ON")
-    c.add("FL301", lib.bpf(), IN="RX_4", GND="GND", OUT="RX_5")
-    lna(c, "U303", "33", "RX_5", "RX_6", "RX_ON")
+    c.two("C310", BLOCK, "RX_4", "RX_4A")
+    c.add("FL301", lib.bpf(), IN="RX_4A", GND="GND", OUT="RX_5")
+    c.two("C311", BLOCK, "RX_5", "RX_5A")
+    lna(c, "U303", "33", "RX_5A", "RX_6", "RX_ON")
     c.two("C303", BLOCK, "RX_6", "RX_7")
     c.add("T301", lib.balun(), UNBAL="RX_7", GND="GND", BAL1="MB_N", BAL2="MB_P")          # turned over so that the pair does not cross
     c.two("C304", C("0p3"), "MB_P", "MB_N")
@@ -146,7 +152,7 @@ def receive(c):
     c.two("C308", BLOCK, "LO_N", "GND")
     c.add("U304", lib.ltc5510(), LGND="GND", GND="GND", EN="RX_ON", VCC1="3V3_RX", VCC2="3V3_RX", IADJ="IADJ",
           **{"IN+": "MIX_P", "IN-": "MIX_N", "LO+": "LO_P", "LO-": "LO_N", "OUT+": "IF_P", "OUT-": "IF_N"})
-    c.two("R302", R("1k8"), "IADJ", "GND")                               # 3.3 V, 94 mA
+    c.two("R302", R("1k"), "IADJ", "GND")                               # 3.3 V, 94 mA
     c.two("C309", C("10n", "0402"), "3V3_RX", "GND")
 
 
@@ -184,20 +190,26 @@ def intermediate(c):
 
 def control(c):
     c.block = "control"
-    c.two("R501", R("10k"), "3V3_D", "TX_DISABLE")
+    c.two("R501", R("4k7"), "3V3_D", "TX_DISABLE")                       # wins against the 150 uA pull-down of an ECP5 not yet configured
     c.two("R502", R("10k"), "3V3_D", "ARM_N")
     c.two("R503", R("10k"), "3V0", "CHAIN_OFF")
     c.two("R504", R("10k"), "TX_ON", "GND")
     c.two("R505", R("10k"), "ATT_LE", "GND")
     c.two("R506", R("10k"), "ATT_CLK", "GND")
     c.two("R507", R("10k"), "ATT_SI", "GND")
-    c.two("R508", R("10k"), "RATE_SEL", "GND")
-    c.two("R511", R("10k"), "RS1", "GND")
+    c.two("R508", R("100k"), "RATE_SEL", "GND")                          # INF-8074i table 1, note 4: more than 30 k
+    c.two("R511", R("100k"), "RS1", "GND")
+    c.two("R513", R("10k"), "RATE_SEL", "RATE_SEL_S")                    # the host may drive it before U503 has its supply
     c.add("U501", lib.gate("nor"), A="TX_DISABLE", B="ARM_N", Y="TX_ON", VCC="3V0", GND="GND")
-    c.add("U502", lib.gate("inv"), A="TX_ON", Y="RX_ON", VCC="3V0", GND="GND")
+    # RX_ON falls with TX_ON's rise (through D501) but rises 1.5 to 3 us after its fall: the power amplifier takes up to 0.8 us to fall
+    # silent (TQP5525, page 2), and the switches move in 0.2 us (BGS12WN6, table 10)
+    c.add("D501", lib.schottky(), K="RX_WAIT", A="TX_ON")
+    c.two("R512", R("10k"), "TX_ON", "RX_WAIT")
+    c.two("C505", C("220p"), "RX_WAIT", "GND")
+    c.add("U502", lib.gate("inv"), A="RX_WAIT", Y="RX_ON", VCC="3V0", GND="GND")
     c.two("C501", C("100n"), "3V0", "GND")
     c.add("U503", lib.ads7128(), AVDD="3V3_D", DVDD="3V3_D", GND="GND", DECAP="DECAP", SCL="SCL", SDA="SDA", IO0="PA_DET", IO1="ARM_N",
-          IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6="RATE_SEL", IO7="TX_ON_S")
+          IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6="RATE_SEL_S", IO7="TX_ON_S")
     c.two("R509", R("10k"), "TX_ON", "TX_ON_S")                          # software can read what the interlock decided, not drive it
     c.two("C502", C("1u"), "3V3_D", "GND")
     c.two("C503", C("1u"), "DECAP", "GND")
@@ -212,7 +224,8 @@ def control(c):
 
 
 STATES = [dict(name="running"), dict(name="just plugged in", configured=False),
-          dict(name="host unpowered", off=("VHOST",)), dict(name="regulator off", off=("3V0",), configured=False)]
+          dict(name="host unpowered", off=("VHOST",)), dict(name="regulator off", off=("3V0",), configured=False),
+          dict(name="plugged in, U901 still rising", off=("3V3",), configured=False)]
 # what the part types do not carry: the PA in a transmit slot, from sim/chain_budget.py [est]
 EXTRA = {"3V3": [("U202, transmitting [est]", 420)]}
 
@@ -233,7 +246,9 @@ def interlock(c):
     nor, inv = c.parts["U501"], c.parts["U502"]
     n = lambda i, pin: i.net[i.type.by_name[pin][0].num]
     assert (n(nor, "A"), n(nor, "B"), n(nor, "Y")) == ("TX_DISABLE", "ARM_N", "TX_ON") and "1G02" in nor.type.value
-    assert (n(inv, "A"), n(inv, "Y")) == ("TX_ON", "RX_ON") and "1G04" in inv.type.value
+    d, r = c.parts["D501"], c.parts["R512"]
+    assert (n(inv, "A"), n(inv, "Y")) == ("RX_WAIT", "RX_ON") and "1G14" in inv.type.value
+    assert (n(d, "A"), n(d, "K")) == ("TX_ON", "RX_WAIT") and set(r.net.values()) == {"TX_ON", "RX_WAIT"}
     want = {"U202": ("PA_EN", "TX_ON"), "U203": ("CTRL", "RX_ON"), "U301": ("CTRL", "RX_ON"), "U401": ("PWDN", "TX_ON"), "U304": ("EN", "RX_ON")}
     for ref, (pin, net) in want.items():
         assert n(c.parts[ref], pin) == net, ref

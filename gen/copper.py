@@ -1,0 +1,311 @@
+"""The planned copper, inside KiCad's Python (gen/board.py calls it): the 5.8 GHz lines, the two 5 Gb/s pairs, the supply and ground
+pours, a via for every pad of a net that owns a plane, the launch under the jack. What is left, the slow lines, is KiCadRoutingTools'
+(tools/route.py), and is kept in gen/routes.json. After it, ground vias stitch the pours (stitch()).
+
+Vias may stand in pads: the order asks for them filled and capped, which JLCPCB does on six layers. Board millimetres throughout."""
+import json
+import math
+import os
+
+import pcbnew
+
+import place as PL
+import stack
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROUTES = os.path.join(HERE, "routes.json")
+LAYER = {"F.Cu": pcbnew.F_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "In3.Cu": pcbnew.In3_Cu, "In4.Cu": pcbnew.In4_Cu, "B.Cu": pcbnew.B_Cu}
+W50 = 0.32                                              # 50.3 ohm beside ground at 0.25 mm (sim/line_study.json)
+VIA = (0.4, 0.2)                                        # pad, drill
+GAP = 0.1                                               # the rule (gen/project.py)
+APART = 0.45                                            # centre to centre: 0.25 mm between holes
+PLANE = {"GND": "In1.Cu", "3V3": "In2.Cu", "3V0": "In3.Cu"}   # a pad of one of these gets a via of its own
+
+# ---- the lines laid by hand: net, width, points; "ref.pin" is a pad's centre
+LINES = [
+    ("PAT_P", 0.25, ["U101.11", "C103.1"]), ("PAT_1", W50, ["C103.2", "FL101.1"]), ("CH_1", 0.28, ["FL101.3", "C106.1"]),
+    ("CH_1A", 0.28, ["C106.2", "U102.3"]), ("CH_1A", 0.3, ["C121.1", (17.8, 2.75)]), ("CH_2", 0.28, ["U102.4", "C107.1"]), ("CH_2A", 0.28, ["C107.2", "FL102.1"]),
+    ("CH_3", 0.28, ["FL102.3", "C108.1"]), ("CH_3A", 0.28, ["C108.2", "U103.3"]), ("CH_3A", 0.3, ["C131.1", (24.7, 2.75)]), ("CH_4", 0.28, ["U103.4", "C105.1"]),
+    ("CARRIER", W50, ["C105.2", "R105.1"]), ("CARRIER", W50, [(28.3, 2.75), (28.3, 1.07), (28.0, 0.77), "C307.1"]),
+    ("TX_1", 0.3, ["R105.2", "U201.5"]), ("TX_2", 0.3, ["U201.14", "C202.1"]), ("PA_IN", 0.25, ["C202.2", "U202.3"]),
+    ("PA_OUT", 0.25, ["U202.13", "C210.1"]), ("PA_SW", W50, ["C210.2", (43.7, 2.75)]), ("PA_SW", 0.22, [(43.7, 2.75), "U203.3"]),
+    ("ANT_1", 0.22, ["U203.5", (44.85, 2.35)]), ("ANT_1", W50, [(44.85, 2.35), "FL201.1"]),
+    ("ANT", W50, ["FL201.3", (47.1, 1.73), (47.1, 0.6), (47.7, 0.0), "J2.1"]),
+    ("RX_1", 0.22, ["U203.1", (44.1, 1.6)]), ("RX_1", W50, [(44.1, 1.6), (44.2, 1.5), (44.2, -2.75), (43.95, -3.0)]), ("RX_1", 0.22, [(43.95, -3.0), "U301.5"]),
+    ("RX_2", 0.22, ["U301.1", "C302.1"]), ("RX_3", 0.28, ["C302.2", "U302.3"]), ("RX_3", 0.3, ["C321.1", (40.35, -3.4)]), ("RX_4", 0.28, ["U302.4", "C310.1"]), ("RX_4A", 0.28, ["C310.2", "FL301.1"]),
+    ("RX_5", 0.28, ["FL301.3", "C311.1"]), ("RX_5A", 0.28, ["C311.2", "U303.3"]), ("RX_5A", 0.3, ["C331.1", (33.45, -3.4)]), ("RX_6", 0.28, ["U303.4", "C303.1"]), ("RX_7", 0.3, ["C303.2", "T301.1"]),
+    ("MB_P", 0.3, [(28.6, -2.5), "L301.1"]), ("MB_N", 0.3, [(28.6, -3.3), "L302.1"]), ("MM_P", 0.3, ["L301.2", "C305.1"]), ("MM_N", 0.3, ["L302.2", "C306.1"]),
+    ("MIX_P", 0.25, [(25.03, -2.55), (23.84, -2.55)]), ("MIX_N", 0.25, [(25.03, -3.26), (23.84, -3.26)]),
+    ("LO_P", 0.28, [(22.325, 0.13), (22.325, -1.06)]), ("LO_N", 0.25, [(21.65, 0.13), (21.65, -1.06)]),
+    # 5 Gb/s, two 50 ohm lines side by side, the legs alike
+    ("TD_P", 0.3, [(3.8, 2.25), "C101.1"]), ("TD_N", 0.3, [(3.8, 3.05), "C102.1"]),
+    ("TD_PA", 0.2, ["C101.2", (8.0, 2.30), (8.45, 2.75), "U101.2"]), ("TD_NA", 0.2, ["C102.2", (8.25, 3.05), (8.45, 3.25), "U101.3"]),
+    ("RD_P", 0.3, [(3.8, -1.85), "C412.2"]), ("RD_N", 0.3, [(3.8, -2.65), "C413.2"]),
+    ("RDL_P", 0.2, ["U402.11", (8.2, -1.95), "C412.1"]), ("RDL_N", 0.2, ["U402.10", (8.45, -2.45), (8.25, -2.65), "C413.1"]),
+]
+E = 0.3                                                 # copper to the board's edge
+(TL, TW), H, N_ = PL.TONGUE, PL.BODY_W / 2 - E, PL.NOSE_W / 2 - E
+Q = TW / 2 - E
+BOARD = [(E, -Q), (TL + E, -Q), (TL + E, -H), (PL.BEZEL + E, -H), (PL.BEZEL + E, -N_), (PL.LENGTH - E, -N_)]
+BOARD = BOARD + [(x, -y) for x, y in reversed(BOARD)]
+box = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]       # noqa: E731
+# net, layer, polygon, priority, clearance
+ZONES = [("GND", "F.Cu", BOARD, 0, 0.2), ("GND", "B.Cu", BOARD, 0, 0.15), ("GND", "In1.Cu", BOARD, 0, 0.15), ("GND", "In4.Cu", BOARD, 0, 0.15),
+         ("GND", "In2.Cu", BOARD, 0, 0.15), ("GND", "In3.Cu", BOARD, 0, 0.15),
+         ("3V3", "In2.Cu", box(5.7, -4.9, 43.9, 5.2), 2, 0.15), ("3V0", "In3.Cu", box(9.0, -4.9, 45.4, 5.2), 2, 0.15),
+         ("VHOST", "F.Cu", box(3.6, -0.5, 7.0, 1.12), 3, 0.15), ("VHOST", "B.Cu", box(4.75, -0.5, 7.75, 1.35), 3, 0.1),
+         ("3V3", "B.Cu", box(8.93, -0.3, 11.05, 1.4), 3, 0.1), ("3V3", "F.Cu", box(37.3, -0.52, 39.95, 1.25), 3, 0.1)]
+VIAS = [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3), (6.72, -0.1), (6.72, 0.9))] + \
+       [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
+# no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
+VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
+         (("F.Cu",), box(47.3, -1.5, 53.3, 1.5))]
+# no routed track on the top beside the long 5.8 GHz lines, and nothing of the router's in the jack's void
+BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 0.3, 28.6, 2.3), False), (("F.Cu",), box(22.0, 0.3, 28.3, 1.2), False),
+        (("F.Cu",), box(46.7, -0.5, 47.9, 2.8), False), (("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"), box(47.3, -1.6, 53.3, 1.6), True),
+        (("In1.Cu", "In4.Cu"), BOARD, False)]
+
+
+def seg_dist(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    d = dx * dx + dy * dy
+    t = 0.0 if d == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / d))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def rect_dist(p, r):
+    return math.hypot(max(r[0] - p[0], 0, p[0] - r[2]), max(r[1] - p[1], 0, p[1] - r[3]))
+
+
+def seg_rect(a, b, r, n=24):
+    return min(rect_dist((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), r) for k in range(n + 1))
+
+
+class Copper:
+    def __init__(self, board, nets, ox, oy, faults):
+        self.b, self.nets, self.faults = board, nets, faults
+        self.o = (ox, oy)
+        self.P = lambda x, y: pcbnew.VECTOR2I(pcbnew.FromMM(round(ox + x, 5)), pcbnew.FromMM(round(oy + y, 5)))
+        self.pads, self.at, self.vias, self.tracks = [], {}, [], []
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                q, m = p.GetBoundingBox(), pcbnew.ToMM
+                r = (m(q.GetLeft()) - ox, m(q.GetTop()) - oy, m(q.GetRight()) - ox, m(q.GetBottom()) - oy)
+                L = [n for n in ("F.Cu", "B.Cu") if p.IsOnLayer(LAYER[n])]
+                drill = m(p.GetDrillSize().x)
+                if not L and not drill:
+                    continue                            # an opening for paste, no copper
+                c = p.GetCenter()
+                self.pads.append(dict(net=p.GetNetname(), r=r, layers=L, ref=f.GetReference(), num=p.GetNumber(), at=(m(c.x) - ox, m(c.y) - oy), drill=drill))
+                self.at.setdefault("%s.%s" % (f.GetReference(), p.GetNumber()), self.pads[-1]["at"])
+                if drill:
+                    self.vias.append((p.GetNetname(), m(c.x) - ox, m(c.y) - oy, 2 * (min(r[2] - r[0], r[3] - r[1]) / 2), drill))
+
+    # ---- laying
+    def track(self, net, layer, a, b, w, lock=True):
+        t = pcbnew.PCB_TRACK(self.b)
+        t.SetStart(self.P(*a))
+        t.SetEnd(self.P(*b))
+        t.SetWidth(pcbnew.FromMM(w))
+        t.SetLayer(LAYER[layer])
+        t.SetNet(self.nets[net])
+        t.SetLocked(lock)
+        self.b.Add(t)
+        self.tracks.append((net, layer, a, b, w))
+
+    def via(self, net, x, y, size=VIA, lock=True):
+        v = pcbnew.PCB_VIA(self.b)
+        v.SetPosition(self.P(x, y))
+        v.SetWidth(pcbnew.FromMM(size[0]))
+        v.SetDrill(pcbnew.FromMM(size[1]))
+        v.SetNet(self.nets[net])
+        v.SetLocked(lock)
+        self.b.Add(v)
+        self.vias.append((net, x, y, size[0], size[1]))
+
+    def zone(self, net, layer, pts, priority, clearance):
+        z = pcbnew.ZONE(self.b)
+        z.SetLayer(LAYER[layer])
+        z.SetNet(self.nets[net])
+        o = z.Outline()
+        o.NewOutline()
+        for p in pts:
+            o.Append(self.P(*p))
+        z.SetAssignedPriority(priority)
+        z.SetLocalClearance(pcbnew.FromMM(clearance))
+        z.SetMinThickness(pcbnew.FromMM(0.13))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        self.b.Add(z)
+
+    def area(self, layers, pts, fill=True, tracks=True, vias=True):
+        """A rule area: True allows."""
+        z = pcbnew.ZONE(self.b)
+        z.SetIsRuleArea(True)
+        s = pcbnew.LSET()
+        for n in layers:
+            s.AddLayer(LAYER[n])
+        z.SetLayerSet(s)
+        o = z.Outline()
+        o.NewOutline()
+        for p in pts:
+            o.Append(self.P(*p))
+        z.SetDoNotAllowZoneFills(not fill)
+        z.SetDoNotAllowTracks(not tracks)
+        z.SetDoNotAllowVias(not vias)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        self.b.Add(z)
+
+    # ---- the exact tests
+    def via_ok(self, net, x, y, size=VIA, extra=0.0, own_pads=False):
+        """Is there room for a through via here? The copper's clearance, 0.2 mm from hole to copper, 0.25 mm from hole to hole. own_pads: not
+        over a pad of its own net either."""
+        r, h = size[0] / 2, size[1] / 2
+        if not self.inside(x, y, r + 0.3 - 0.02):
+            return False
+        for p in self.pads:
+            if p["net"] != net or own_pads:
+                if rect_dist((x, y), p["r"]) < max(r + GAP + extra, h + 0.2) - 1e-6:
+                    return False
+        for n, vx, vy, vd, vh in self.vias:
+            d = math.hypot(vx - x, vy - y)
+            if d < h + vh / 2 + 0.25 - 1e-6 or (n != net and d < max(r + vd / 2 + GAP + extra, h + vd / 2 + 0.2, vh / 2 + r + 0.2) - 1e-6):
+                return False
+        for n, layer, a, b, w in self.tracks:
+            if n != net and seg_dist((x, y), a, b) < max(r + GAP + extra + (0.1 if n in self.rf else 0), h + 0.2) + w / 2 - 1e-6:
+                return False
+        return not any(vias and min(p[0] for p in pts) - r < x < max(p[0] for p in pts) + r and min(p[1] for p in pts) - r < y < max(p[1] for p in pts) + r
+                       for _, pts, vias in BARS)
+
+    def inside(self, x, y, m):
+        w = (PL.TONGUE[1] if x - m < PL.TONGUE[0] else PL.BODY_W if x - m < PL.BEZEL else PL.NOSE_W) / 2
+        return m <= x <= PL.LENGTH - m and abs(y) <= w - m
+
+    def track_ok(self, net, layer, a, b, w):
+        for p in self.pads:
+            if p["net"] != net and layer in p["layers"] and seg_rect(a, b, p["r"]) < w / 2 + GAP - 1e-6:
+                return False
+        for n, vx, vy, vd, vh in self.vias:
+            if n != net and seg_dist((vx, vy), a, b) < max(vd / 2 + GAP, vh / 2 + 0.2) + w / 2 - 1e-6:
+                return False
+        for n, l2, c, d, w2 in self.tracks:
+            if n != net and l2 == layer:
+                k = 12
+                if min(seg_dist((a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k), c, d) for i in range(k + 1)) < w / 2 + w2 / 2 + GAP - 1e-6:
+                    return False
+        return True
+
+    # ---- the plan
+    def pad_via(self, p):
+        """A via for one pad of a net with a plane: in the pad, else beside it on a short track. A via already in the pad serves."""
+        net, r, (cx, cy) = p["net"], p["r"], p["at"]
+        L = p["layers"][0]
+        if any(n == net and r[0] - 0.05 <= x <= r[2] + 0.05 and r[1] - 0.05 <= y <= r[3] + 0.05 for n, x, y, d, h in self.vias):
+            return 0.0
+        w, h = r[2] - r[0], r[3] - r[1]
+        inpad = [(cx + dx, cy + dy) for dx in ([0] + [s * k * 0.05 for k in range(1, int(max(0, w / 2 - 0.12) / 0.05) + 1) for s in (1, -1)])
+                 for dy in ([0] + [s * k * 0.05 for k in range(1, int(max(0, h / 2 - 0.12) / 0.05) + 1) for s in (1, -1)])]
+        inpad.sort(key=lambda q: math.dist(q, (cx, cy)))
+        for q in inpad:
+            if self.via_ok(net, *q):
+                self.via(net, *q)
+                return 0.0
+        for k in range(4, 37):                          # rings, 0.05 mm at a time, to 1.8 mm
+            d = k * 0.05
+            for j in range(32):
+                a = 2 * math.pi * j / 32
+                q = (round(cx + d * math.cos(a), 3), round(cy + d * math.sin(a), 3))
+                near = [v for v in self.vias if v[0] == net and math.dist(v[1:3], q) < 0.05]
+                w_ = min(0.3, max(0.15, min(w, h)))
+                if (near or self.via_ok(net, *q)) and self.track_ok(net, L, (cx, cy), q, w_):
+                    if not near:
+                        self.via(net, *q)
+                    self.track(net, L, (cx, cy), q if not near else near[0][1:3], w_)
+                    return d
+        return None
+
+    def plan(self, rf):
+        self.rf = set(rf)
+        n0 = len(self.vias)
+        for net, w, pts in LINES:
+            pts = [self.at[p] if isinstance(p, str) else p for p in pts]
+            for a, b in zip(pts, pts[1:]):
+                if not self.track_ok(net, "F.Cu", a, b, w):
+                    self.faults.append("the planned line %s from (%.2f, %.2f) to (%.2f, %.2f) has no room" % (net, *a, *b))
+                self.track(net, "F.Cu", a, b, w)
+        for net, x, y in VIAS:
+            if not self.via_ok(net, x, y):
+                self.faults.append("the planned via of %s at (%.2f, %.2f) has no room" % (net, x, y))
+            self.via(net, x, y)
+        for p in list(self.pads):                       # under each chip's own ground land, a grid
+            w, h = p["r"][2] - p["r"][0], p["r"][3] - p["r"][1]
+            if p["net"] == "GND" and min(w, h) >= 0.85 and w * h > 1.4 and p["ref"] not in ("J1",) and p["layers"]:
+                nx, ny = max(2, int((w - 0.3) / 0.5) + 1), max(2, int((h - 0.3) / 0.5) + 1)
+                k = 0
+                for i in range(nx):
+                    for j in range(ny):
+                        x, y = p["at"][0] + (i - (nx - 1) / 2) * 0.5, p["at"][1] + (j - (ny - 1) / 2) * 0.5
+                        if self.via_ok("GND", x, y):
+                            self.via("GND", x, y)
+                            k += 1
+                p["grid"] = k
+        for p in self.pads:                             # and the amplifiers' small ones: how many stand in each
+            if p["net"] == "GND" and p["ref"] in ("U102", "U103", "U302", "U303") and p["num"] == "7":
+                r = p["r"]
+                for q in [(p["at"][0] + dx * 0.5, p["at"][1] + dy * 0.5) for dx, dy in ((0, 0), (0, 1), (0, -1), (1, 0), (-1, 0), (0.5, 0.5), (-0.5, -0.5), (0.5, -0.5), (-0.5, 0.5))]:
+                    if r[0] + 0.05 < q[0] < r[2] - 0.05 and r[1] + 0.05 < q[1] < r[3] - 0.05 and self.via_ok("GND", *q):
+                        self.via("GND", *q)
+                p["grid"] = sum(n == "GND" and r[0] < x < r[2] and r[1] < y < r[3] for n, x, y, d, h in self.vias)
+        self.grids = {"%s.%s" % (p["ref"], p["num"]): p["grid"] for p in self.pads if "grid" in p}
+        far = {}
+        order = sorted((p for p in self.pads if p["net"] in PLANE and p["layers"] and not p["drill"]), key=lambda p: (p["r"][2] - p["r"][0]) * (p["r"][3] - p["r"][1]))
+        for p in order:                                 # the smallest pads first: they have the least choice
+            d = self.pad_via(p)
+            if d is None:
+                far["%s.%s" % (p["ref"], p["num"])] = p["net"]
+        self.stuck = far
+        print("planned: %d vias; ground vias in lands: %s" % (len(self.vias) - n0, ", ".join("%s %d" % kv for kv in sorted(self.grids.items()))))
+        if far:
+            print("  no via of their own (the pour must reach them): " + ", ".join("%s (%s)" % kv for kv in sorted(far.items())))
+
+    def pours(self):
+        for net, layer, pts, pr, cl in ZONES:
+            self.zone(net, layer, pts, pr, cl)
+        for layers, pts in VOIDS:
+            self.area(layers, pts, fill=False)
+
+    def bars(self):
+        for layers, pts, vias in BARS:
+            self.area(layers, pts, tracks=False, vias=not vias)
+
+    def routed(self, stages=None):
+        """The router's copper, from gen/routes.json."""
+        if not os.path.exists(ROUTES):
+            return 0
+        kept, n = json.load(open(ROUTES)), 0
+        gone = {r for d in kept.values() for r in d.get("replaces", [])}
+        for s in [s for s in kept if s not in gone] if stages is None else [s for s in kept if s in stages or "+" + s in stages]:
+            lock = stages is None or "+" + s not in stages       # "+near": the router may move it
+            for net, layer, x0, y0, x1, y1, w in kept[s]["tracks"]:
+                self.track(net, layer, (x0, y0), (x1, y1), w, lock)
+                n += 1
+            for net, x, y, d, h in kept[s]["vias"]:
+                self.via(net, x, y, (d, h), lock)
+        return n
+
+    def stitch(self, step=1.0):
+        """Ground vias wherever there is room, so that no spot of a pour is far from one."""
+        n, y = 0, -6.2
+        ground = [v[1:3] for v in self.vias if v[0] == "GND"]
+        while y <= 6.21:
+            x = 0.6
+            while x < PL.LENGTH - 0.4:
+                if x > 4.4 and all(abs(x - v[0]) > 0.75 or abs(y - v[1]) > 0.75 or math.hypot(x - v[0], y - v[1]) > 0.75 for v in ground) and \
+                        self.via_ok("GND", round(x, 3), round(y, 3), extra=0.05, own_pads=True):
+                    self.via("GND", round(x, 3), round(y, 3))
+                    ground.append((x, y))
+                    n += 1
+                x += step / 4
+            y += step / 4
+        return n

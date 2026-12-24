@@ -16,7 +16,8 @@ R_CODES = {
     ("0R", "0402"): ("C17168", "0402WGF0000TCE"), ("2R", "0402"): ("C270630", "0402WGF200KTCE"),
     ("18R", "0402"): ("C25084", "0402WGF180JTCE"), ("49R9", "0402"): ("C25120", "0402WGF499JTCE"),
     ("75R", "0201"): ("C144811", "AC0201JR-0775RL"), ("100R", "0402"): ("C25076", "0402WGF1000TCE"),
-    ("300R", "0402"): ("C25102", "0402WGF3000TCE"), ("1k8", "0402"): ("C25871", "0402WGF1801TCE"),
+    ("300R", "0402"): ("C25102", "0402WGF3000TCE"), ("1k", "0402"): ("C11702", "0402WGF1001TCE"), ("4k7", "0402"): ("C25900", "0402WGF4701TCE"),
+    ("47R", "0402"): ("C25118", "0402WGF470JTCE"), ("100k", "0402"): ("C25741", "0402WGF1003TCE"),
     ("10k", "0402"): ("C25744", "0402WGF1002TCE"), ("27k", "0402"): ("C25771", "0402WGF2702TCE"),
 }
 C_CODES = {
@@ -70,8 +71,9 @@ def sfp_plug():
     and RS1, driven, in an SFP+ host: so it is an input here and never tied to ground."""
     n = {2: "TX_FAULT", 3: "TX_DISABLE", 4: "SDA", 5: "SCL", 6: "MOD_ABS", 7: "RATE_SEL", 8: "LOS", 9: "RS1",
          12: "RD-", 13: "RD+", 18: "TD+", 19: "TD-"}
-    pins = [Pin(k, v, ANA) for k, v in n.items()] + [Pin(k, "GND", GND) for k in (1, 10, 11, 14, 17, 20)]
-    pins += [Pin(15, "VCCR", PAS), Pin(16, "VCCT", PAS)]
+    drives = dict(voh=Level(below=0.0), vol=Level(v=0.4))   # what the host drives, from its own 3.3 V, before the module's supplies are up
+    pins = [Pin(k, v, OUT, "VCCT", **drives) if v in ("TX_DISABLE", "RATE_SEL", "RS1", "SCL") else Pin(k, v, ANA) for k, v in n.items()]
+    pins += [Pin(k, "GND", GND) for k in (1, 10, 11, 14, 17, 20)] + [Pin(15, "VCCR", PAS), Pin(16, "VCCT", PAS)]
     return _part("SFP plug", pins, "", "dl_inf8074/inf8074i.pdf, table 1", "gold fingers on the board's edge", "J")
 
 
@@ -170,30 +172,35 @@ def gate(kind):
         v, code = "SN74LVC1G02DCKR", "C113520"
     else:
         pins = [Pin(1, "NC", NC), Pin(2, "A", IN, "VCC", **i), Pin(3, "GND", GND), Pin(4, "Y", OUT, "VCC", **o), Pin(5, "VCC", PWR)]
-        v, code = "SN74LVC1G04DCKR", "C8207"
-    return _part(v, pins, code, v, {"nor": "NOR gate", "inv": "inverter"}[kind],
+        v, code = "SN74LVC1G14DCKR", "C35740"
+    return _part(v, pins, code, v, {"nor": "NOR gate", "inv": "Schmitt inverter"}[kind],
                  supplies={"VCC": dict(vmin=1.65, vmax=5.5, absmax=6.5)}, current={"VCC": 0.01})
+
+
+def schottky():
+    """KiCad's D_SOD-323: pad 1 is the cathode."""
+    return _part("BAT54WS", [Pin(1, "K", PAS), Pin(2, "A", PAS)], "C22629", "JLCPCB's listing: 30 V, 200 mA", "Schottky diode", "D")
 
 
 def ads7128():
     g = dict(vih=Level(frac=0.7), vil=Level(frac=0.3), above_rail=0.3, voh=Level(frac=0.8), vol=Level(v=0.4), hiz=True)
     pins = [Pin(n, "IO%d" % k, IO, "DVDD", **g) for k, n in enumerate((15, 16, 1, 2, 3, 4, 5, 6))]
     pins += [Pin(7, "AVDD", PWR), Pin(8, "DECAP", ANA), Pin(9, "GND", GND), Pin(10, "DVDD", PWR), Pin(11, "ADDR", NC), Pin(12, "ALERT", NC),
-             Pin(13, "SCL", IN, "DVDD", **CMOS_IN), Pin(14, "SDA", OD, "DVDD"), Pin(17, "GND", GND)]
+             Pin(13, "SCL", IN, "DVDD", **dict(CMOS_IN, abs_v=5.5, above_rail=1e9)), Pin(14, "SDA", OD, "DVDD", abs_v=5.5, above_rail=1e9), Pin(17, "GND", GND)]
     s = dict(vmin=2.35, vmax=5.5, absmax=5.5)
     return _part("ADS7128", pins, "C2867992", "ads7128.pdf: pin table, table 2", "8 pins, each an ADC input or a GPIO; address 0x10",
                  mpn="ADS7128IRTER", supplies={"AVDD": s, "DVDD": s}, current={"AVDD": 0.1})
 
 
 def eeprom():
-    pins = [Pin(1, "SCL", IN, "VCC", **CMOS_IN), Pin(2, "GND", GND), Pin(3, "SDA", OD, "VCC"), Pin(4, "VCC", PWR), Pin(5, "WP", IN, "VCC", **CMOS_IN)]
+    pins = [Pin(1, "SCL", IN, "VCC", **dict(CMOS_IN, abs_v=6.5, above_rail=1e9)), Pin(2, "GND", GND), Pin(3, "SDA", OD, "VCC", abs_v=6.5, above_rail=1e9), Pin(4, "VCC", PWR), Pin(5, "WP", IN, "VCC", **CMOS_IN)]
     return _part("AT24C02", pins, "C565361", "AT24C02M5: figure 1-1", "the module's identity, address 0x50", mpn="AT24C02M5/TR",
                  supplies={"VCC": dict(vmin=1.8, vmax=5.5, absmax=6.0)}, current={"VCC": 0.1})
 
 
 def tmp117():
-    pins = [Pin(1, "SCL", IN, "V+", **CMOS_IN), Pin(2, "GND", GND), Pin(3, "ALERT", OD, "V+"), Pin(4, "ADD0", IN, "V+", **CMOS_IN),
-            Pin(5, "V+", PWR), Pin(6, "SDA", OD, "V+"), Pin(7, "GND", GND)]
+    pins = [Pin(1, "SCL", IN, "V+", **dict(CMOS_IN, abs_v=6.0, above_rail=1e9)), Pin(2, "GND", GND), Pin(3, "ALERT", OD, "V+", abs_v=6.0, above_rail=1e9), Pin(4, "ADD0", IN, "V+", **CMOS_IN),
+            Pin(5, "V+", PWR), Pin(6, "SDA", OD, "V+", abs_v=6.0, above_rail=1e9), Pin(7, "GND", GND)]
     return _part("TMP117", pins, "C699536", "TMP117: table 5-1", "thermometer, address 0x48", mpn="TMP117MAIDRVR",
                  supplies={"V+": dict(vmin=1.8, vmax=5.5, absmax=6.0)}, current={"V+": 0.2})
 

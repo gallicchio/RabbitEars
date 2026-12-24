@@ -1224,7 +1224,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "6c837776-f5c3-5576-591a-b7c432b7d4bf")
+			(tstamps "3474e142-9fd3-8eca-1dde-e41b40605d0b")
 			(units
 				(unit
 					(name "A")
@@ -1284,7 +1284,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "e54f2718-0c94-8342-1b3e-faefc84edd03")
+			(tstamps "9d648a92-7bec-3a8b-9cfa-737a8a2c9bec")
 			(units
 				(unit
 					(name "A")
@@ -1344,7 +1344,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "b78e5db6-4006-16f4-6908-3cee376740eb")
+			(tstamps "65d453e0-786d-fb01-a0bb-e6bbbd99e520")
 			(units
 				(unit
 					(name "A")
@@ -1404,7 +1404,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "ba733f35-f539-8ca2-0b46-9c9c2b54e2f9")
+			(tstamps "adcf0b61-7e89-9cc8-841b-d6e9daf7f92d")
 			(units
 				(unit
 					(name "A")
@@ -1464,7 +1464,187 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "c3ae6eab-5c05-8e1e-f6ca-0cbeb26fbd27")
+			(tstamps "8e1b2c06-4171-19c0-6a3f-9adfac669381")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C106")
+			(value "3p3")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C85872")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C85872")
+			)
+			(property
+				(name "Sheetname")
+				(value "chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "chain.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/chain/")
+				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
+			)
+			(tstamps "57d62310-84bf-404f-d2fd-5b0064204da6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C107")
+			(value "3p3")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C85872")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C85872")
+			)
+			(property
+				(name "Sheetname")
+				(value "chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "chain.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/chain/")
+				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
+			)
+			(tstamps "9722df63-63dc-9c37-482d-985df4c17d98")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C108")
+			(value "3p3")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C85872")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C85872")
+			)
+			(property
+				(name "Sheetname")
+				(value "chain")
+			)
+			(property
+				(name "Sheetfile")
+				(value "chain.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/chain/")
+				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
+			)
+			(tstamps "68b657bc-0864-4a1b-99c5-9c173f8de7f8")
 			(units
 				(unit
 					(name "A")
@@ -1524,7 +1704,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "573878e9-36ed-9e4b-40ca-2cd7ecfe6523")
+			(tstamps "1400ef21-b59e-7ab3-f877-db91af4c2cf0")
 			(units
 				(unit
 					(name "A")
@@ -1584,7 +1764,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "f44fd80f-f0d2-b3b7-fe3c-6992d367c1f7")
+			(tstamps "4bf55062-6869-8237-0bbb-b876c4c2a157")
 			(units
 				(unit
 					(name "A")
@@ -1644,7 +1824,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "fb947b51-189a-0de5-91e3-6151f847331f")
+			(tstamps "333fb8fc-efed-a218-af6f-a835d4d7a3fe")
 			(units
 				(unit
 					(name "A")
@@ -1704,7 +1884,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "6b7078d7-ce0f-18bc-bdfd-cd3cbd8a1d16")
+			(tstamps "9d7c693c-903a-af10-25fd-6023225abae8")
 			(units
 				(unit
 					(name "A")
@@ -1764,7 +1944,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "00d5402d-35cd-3795-6998-e1a432a6a75f")
+			(tstamps "44bef4c5-417f-dedd-0222-b805635fb78d")
 			(units
 				(unit
 					(name "A")
@@ -1824,7 +2004,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "06e26e02-0930-2a18-e3a0-767e0601ad3f")
+			(tstamps "4a46d3aa-2d15-f2e1-dbe6-27d3b77b890c")
 			(units
 				(unit
 					(name "A")
@@ -1884,7 +2064,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "885d7ac9-c07a-1e01-6cdb-062643b2884f")
+			(tstamps "1b019ece-980c-57a9-1d18-f9348d9ce3d9")
 			(units
 				(unit
 					(name "A")
@@ -1936,7 +2116,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "2f89ad1e-fdfa-5d1a-3c8a-93413ff5510a")
+			(tstamps "3502625d-0980-3cab-a2f5-bdb2172a663e")
 			(units
 				(unit
 					(name "A")
@@ -1991,7 +2171,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "133dc7bb-efda-4c09-5e1f-f8a1ade8b95a")
+			(tstamps "9786bf4f-c4c5-459d-c380-3a21b7299ecd")
 			(units
 				(unit
 					(name "A")
@@ -2054,7 +2234,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "e8c0daf6-0811-9df0-6617-c32c99413590")
+			(tstamps "b3b6416c-153a-196b-3b96-7570bb667867")
 			(units
 				(unit
 					(name "A")
@@ -2114,7 +2294,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "5255b8e1-104e-4399-3d3d-7ca8fd6d2b83")
+			(tstamps "79d62aa4-f20f-8a1e-57bc-978ec48d2dab")
 			(units
 				(unit
 					(name "A")
@@ -2131,11 +2311,11 @@
 		)
 		(comp
 			(ref "R121")
-			(value "100R")
+			(value "47R")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -2152,7 +2332,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "Sheetname")
@@ -2174,7 +2354,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "c7e709b8-7c41-fdf5-d08c-024b39197d99")
+			(tstamps "ad0f31fd-812a-6fae-2707-1f69a2633acb")
 			(units
 				(unit
 					(name "A")
@@ -2191,11 +2371,11 @@
 		)
 		(comp
 			(ref "R131")
-			(value "100R")
+			(value "47R")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -2212,7 +2392,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "Sheetname")
@@ -2234,7 +2414,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "efc4b954-b58f-388c-5fe9-87d42c07db5c")
+			(tstamps "22dfc667-0d22-1df9-56b6-f018e83c449f")
 			(units
 				(unit
 					(name "A")
@@ -2286,7 +2466,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "f3158e41-aff9-9abc-34de-72927c809ed9")
+			(tstamps "f9e5f994-dd12-a1d5-a4e3-66b4346971b7")
 			(units
 				(unit
 					(name "A")
@@ -2383,7 +2563,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "19b0f52c-08a9-2ee1-daed-014b3640d1dc")
+			(tstamps "b15e2515-fdd2-0177-bab3-fb33839cb4af")
 			(units
 				(unit
 					(name "A")
@@ -2450,7 +2630,7 @@
 				(names "/chain/")
 				(tstamps "/6a688a2f-32cb-0640-d658-3a63ca7bcb71/")
 			)
-			(tstamps "5825e916-3741-b315-a43e-b6993a1d378e")
+			(tstamps "6afc2726-4fd6-0a32-4d20-4da8966a2ca6")
 			(units
 				(unit
 					(name "A")
@@ -3834,7 +4014,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "4791eb5c-e237-5883-6619-f89e4d72d6ff")
+			(tstamps "ca6c73e1-fab3-473a-512b-b3ff5c427dda")
 			(units
 				(unit
 					(name "A")
@@ -3894,7 +4074,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "286d2a07-6c9f-6082-cf53-ecaf640eba11")
+			(tstamps "0c731147-f806-a9e7-bf8e-e95af25d3594")
 			(units
 				(unit
 					(name "A")
@@ -3954,7 +4134,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "c8e421e0-5513-beee-25f9-c57c224876ab")
+			(tstamps "d32dec3e-2b46-1410-4bdc-74fe64d374f7")
 			(units
 				(unit
 					(name "A")
@@ -4014,7 +4194,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "993f2da8-47dc-2f83-3f63-21f2b49861ea")
+			(tstamps "cf6a0fcd-83e2-afda-6a70-0d6896a7dbde")
 			(units
 				(unit
 					(name "A")
@@ -4074,7 +4254,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "dd928815-5f25-cd0f-5ce0-dcb8532f718e")
+			(tstamps "5e340a03-edb3-f701-b5ae-9d5b16ed7c93")
 			(units
 				(unit
 					(name "A")
@@ -4134,7 +4314,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "d5cff66a-77b3-82a5-c7c6-e481edb629dc")
+			(tstamps "ee340d69-7694-0417-cf40-1d0a58f8680a")
 			(units
 				(unit
 					(name "A")
@@ -4194,7 +4374,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "c8a5f6bb-a5f2-df8c-5c58-201f84829f7c")
+			(tstamps "ce6cca21-69ea-c0d9-f503-f652d4a3dc8d")
 			(units
 				(unit
 					(name "A")
@@ -4254,7 +4434,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "d3ce3a97-3765-6b41-64d3-a0f61ee9e6b2")
+			(tstamps "cee42e15-88ec-00d9-67c1-b27b47e4bb0c")
 			(units
 				(unit
 					(name "A")
@@ -4314,7 +4494,127 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "951b1fdf-6d80-acd0-e847-3f99787836ad")
+			(tstamps "213b26a7-8f87-95f9-c002-2af97f013799")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C310")
+			(value "3p3")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C85872")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C85872")
+			)
+			(property
+				(name "Sheetname")
+				(value "receive")
+			)
+			(property
+				(name "Sheetfile")
+				(value "receive.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/receive/")
+				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
+			)
+			(tstamps "5401a621-c708-2ab5-2b23-1b82f7749a3c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C311")
+			(value "3p3")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C85872")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C85872")
+			)
+			(property
+				(name "Sheetname")
+				(value "receive")
+			)
+			(property
+				(name "Sheetfile")
+				(value "receive.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/receive/")
+				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
+			)
+			(tstamps "ddf690ba-8855-156d-26f1-0c3ccc64621d")
 			(units
 				(unit
 					(name "A")
@@ -4374,7 +4674,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "87c01b77-4178-5ed3-0a2c-1f90f1c4d005")
+			(tstamps "ff4fb80c-f24e-0459-e5a6-f99649e68954")
 			(units
 				(unit
 					(name "A")
@@ -4434,7 +4734,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "d8ae8690-4e1b-3651-e3ff-a56aa2093866")
+			(tstamps "647983f7-5041-02ce-511c-0d2374998206")
 			(units
 				(unit
 					(name "A")
@@ -4494,7 +4794,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "a50c57db-a109-1efb-7f25-2262361db956")
+			(tstamps "264aab33-3965-477b-2e81-dadf59c353ad")
 			(units
 				(unit
 					(name "A")
@@ -4554,7 +4854,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "d4b7d532-23fd-9483-6783-d85b710517bf")
+			(tstamps "ab031db4-ba89-d19a-754f-e30ee0b581f5")
 			(units
 				(unit
 					(name "A")
@@ -4606,7 +4906,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "9d37cd76-b42b-d86e-81e3-e93ecc9f162f")
+			(tstamps "4421d329-cc53-a84c-2a77-bb676efac01c")
 			(units
 				(unit
 					(name "A")
@@ -4669,7 +4969,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "e87b00e7-ec6d-1868-7bf4-0a660779b0ff")
+			(tstamps "fa1552bd-86cd-e7eb-f404-d346edf19cff")
 			(units
 				(unit
 					(name "A")
@@ -4729,7 +5029,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "0b0215e2-98d7-ff74-7fdc-93b2fb1b257d")
+			(tstamps "46422d34-cd89-46ef-4cc0-4bef93a73e84")
 			(units
 				(unit
 					(name "A")
@@ -4789,7 +5089,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "d48e63a1-a6d6-b352-9500-22e0fa2143a2")
+			(tstamps "140bf669-038a-31d1-3b29-147683a0fbcd")
 			(units
 				(unit
 					(name "A")
@@ -4806,11 +5106,11 @@
 		)
 		(comp
 			(ref "R302")
-			(value "1k8")
+			(value "1k")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25871")
+					(name "LCSC") "C11702")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -4827,7 +5127,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25871")
+				(value "C11702")
 			)
 			(property
 				(name "Sheetname")
@@ -4849,7 +5149,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "1fb1e9d4-4586-fb6a-e1c0-1af72090e614")
+			(tstamps "c7fd22de-2158-02f8-0476-48d8d1f969f8")
 			(units
 				(unit
 					(name "A")
@@ -4866,11 +5166,11 @@
 		)
 		(comp
 			(ref "R321")
-			(value "100R")
+			(value "47R")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -4887,7 +5187,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "Sheetname")
@@ -4909,7 +5209,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "98f927fd-9f09-2873-6e83-5859c6bc2bc0")
+			(tstamps "d78e0e06-a194-3573-2cdc-72204476311f")
 			(units
 				(unit
 					(name "A")
@@ -4926,11 +5226,11 @@
 		)
 		(comp
 			(ref "R331")
-			(value "100R")
+			(value "47R")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25076")
+					(name "LCSC") "C25118")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -4947,7 +5247,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25076")
+				(value "C25118")
 			)
 			(property
 				(name "Sheetname")
@@ -4969,7 +5269,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "cb2a0cb8-72b0-c819-4231-5bc94f17adbf")
+			(tstamps "397ba7c8-287f-fdbe-1a48-e02b89d7e05c")
 			(units
 				(unit
 					(name "A")
@@ -5021,7 +5321,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "627c8045-e029-4d22-5cab-c2c909cc92a6")
+			(tstamps "f38b1abb-9691-c9c6-07d1-9cbb23f8843f")
 			(units
 				(unit
 					(name "A")
@@ -5085,7 +5385,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "e71b813c-6ebf-062e-c41c-a86d2f21fb21")
+			(tstamps "ca9fcbd2-b4f1-8b5f-ebd7-9af59f758edd")
 			(units
 				(unit
 					(name "A")
@@ -5149,7 +5449,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "3a63cd6c-4604-9e71-9220-ce31d7bf08f6")
+			(tstamps "f27bef8e-84bc-35a8-63cd-4222dd88649a")
 			(units
 				(unit
 					(name "A")
@@ -5216,7 +5516,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "654126bd-f9bf-a541-14ed-be5172b0a37a")
+			(tstamps "d8a6368c-a96c-5080-90fc-0ca9d987ed70")
 			(units
 				(unit
 					(name "A")
@@ -5283,7 +5583,7 @@
 				(names "/receive/")
 				(tstamps "/690af150-3bae-9dda-1c09-d18bdb8e2ec8/")
 			)
-			(tstamps "8492f82d-534d-51d2-8e8a-86621dba5f00")
+			(tstamps "19a06db1-612d-4c4b-175a-e2bad84377f9")
 			(units
 				(unit
 					(name "A")
@@ -7238,7 +7538,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "60a1de47-8968-2c50-f95f-e3ee7569b080")
+			(tstamps "80b699c0-8ea5-a0e6-dd9b-968912ef9611")
 			(units
 				(unit
 					(name "A")
@@ -7298,7 +7598,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "0c648348-4d26-b710-19dc-2eafbc3e25e6")
+			(tstamps "cbc48ac6-cac8-ba87-4087-6ed061e4d714")
 			(units
 				(unit
 					(name "A")
@@ -7358,7 +7658,127 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "44c65d68-8017-aa28-a0fb-54d809f17fe9")
+			(tstamps "239c07b1-7e7e-08dd-3452-e7974b9cd5e8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C505")
+			(value "220p")
+			(footprint "RabbitEars:C_0201_0603Metric")
+			(fields
+				(field
+					(name "LCSC") "C161418")
+				(field
+					(name "Footprint") "RabbitEars:C_0201_0603Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "LCSC")
+				(value "C161418")
+			)
+			(property
+				(name "Sheetname")
+				(value "control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/control/")
+				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
+			)
+			(tstamps "4fa797f3-8df2-5332-ad8f-9b6ca9893a68")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D501")
+			(value "BAT54WS")
+			(footprint "RabbitEars:D_SOD-323")
+			(fields
+				(field
+					(name "LCSC") "C22629")
+				(field
+					(name "Footprint") "RabbitEars:D_SOD-323")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "LCSC")
+				(value "C22629")
+			)
+			(property
+				(name "Sheetname")
+				(value "control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/control/")
+				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
+			)
+			(tstamps "b8f2205a-f851-a210-2093-5813b62a7b39")
 			(units
 				(unit
 					(name "A")
@@ -7375,11 +7795,11 @@
 		)
 		(comp
 			(ref "R501")
-			(value "10k")
+			(value "4k7")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25744")
+					(name "LCSC") "C25900")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -7396,7 +7816,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25744")
+				(value "C25900")
 			)
 			(property
 				(name "Sheetname")
@@ -7538,7 +7958,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "d2226df0-a185-4434-16a7-e39ca3b1fcea")
+			(tstamps "1be7341f-763b-69f2-c9a7-caab8909513e")
 			(units
 				(unit
 					(name "A")
@@ -7598,7 +8018,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "2e6d83b0-f892-acc3-1fa0-b88b20e72800")
+			(tstamps "2c2fd694-d3b3-1bfb-77a4-991f27e83fef")
 			(units
 				(unit
 					(name "A")
@@ -7658,7 +8078,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "cfcaa725-374c-e810-aef0-a940432ded05")
+			(tstamps "d12ed758-53e9-d4c8-5676-aff8b7c5fe31")
 			(units
 				(unit
 					(name "A")
@@ -7718,7 +8138,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "61a8a310-a4f9-834f-a44e-2f854c074763")
+			(tstamps "b27017ed-88cf-838b-99e5-55f0c6c16851")
 			(units
 				(unit
 					(name "A")
@@ -7778,7 +8198,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "01762e35-4632-9110-4a43-21e38b91296a")
+			(tstamps "0577ae3c-a737-2ffa-0fdc-5c41cc74bbba")
 			(units
 				(unit
 					(name "A")
@@ -7795,11 +8215,11 @@
 		)
 		(comp
 			(ref "R508")
-			(value "10k")
+			(value "100k")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
 				(field
-					(name "LCSC") "C25744")
+					(name "LCSC") "C25741")
 				(field
 					(name "Footprint") "RabbitEars:R_0402_1005Metric")
 				(field
@@ -7816,7 +8236,7 @@
 			)
 			(property
 				(name "LCSC")
-				(value "C25744")
+				(value "C25741")
 			)
 			(property
 				(name "Sheetname")
@@ -7838,7 +8258,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "67e4be0d-c980-2059-2062-27ca83eefe17")
+			(tstamps "04955bd4-5abb-26e7-06c0-67c39e7a18b5")
 			(units
 				(unit
 					(name "A")
@@ -7898,7 +8318,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "b8748800-1d4b-79f0-eef4-33b1821af864")
+			(tstamps "9593ff3d-c5ad-5eff-605d-e84c3a777329")
 			(units
 				(unit
 					(name "A")
@@ -7958,7 +8378,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "f72537e0-be12-ea11-bf8b-db1de887e991")
+			(tstamps "c9711221-9418-1ad4-5ac5-98c4385a218d")
 			(units
 				(unit
 					(name "A")
@@ -7975,6 +8395,66 @@
 		)
 		(comp
 			(ref "R511")
+			(value "100k")
+			(footprint "RabbitEars:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25741")
+				(field
+					(name "Footprint") "RabbitEars:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25741")
+			)
+			(property
+				(name "Sheetname")
+				(value "control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/control/")
+				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
+			)
+			(tstamps "7e0947fe-ac05-c1f3-30a1-bd76e2e86661")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R512")
 			(value "10k")
 			(footprint "RabbitEars:R_0402_1005Metric")
 			(fields
@@ -8018,7 +8498,67 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "62c27d10-e1f5-9d51-0b1f-066ffc70b128")
+			(tstamps "e3f9edae-4ed4-c38b-c93e-37f2a714d693")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R513")
+			(value "10k")
+			(footprint "RabbitEars:R_0402_1005Metric")
+			(fields
+				(field
+					(name "LCSC") "C25744")
+				(field
+					(name "Footprint") "RabbitEars:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "RabbitEars")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "LCSC")
+				(value "C25744")
+			)
+			(property
+				(name "Sheetname")
+				(value "control")
+			)
+			(property
+				(name "Sheetfile")
+				(value "control.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/control/")
+				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
+			)
+			(tstamps "9f598f13-9aa1-2d17-bffa-476c73e1945c")
 			(units
 				(unit
 					(name "A")
@@ -8075,7 +8615,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "14d7423e-4740-00a7-969f-e115f5f10a04")
+			(tstamps "d95f059b-e06f-d045-62b6-dbd11874a5fe")
 			(units
 				(unit
 					(name "A")
@@ -8150,11 +8690,11 @@
 		)
 		(comp
 			(ref "U502")
-			(value "SN74LVC1G04DCKR")
+			(value "SN74LVC1G14DCKR")
 			(footprint "RabbitEars:SOT-353_SC-70-5")
 			(fields
 				(field
-					(name "LCSC") "C8207")
+					(name "LCSC") "C35740")
 				(field
 					(name "Footprint") "RabbitEars:SOT-353_SC-70-5")
 				(field
@@ -8166,12 +8706,12 @@
 			)
 			(libsource
 				(lib "RabbitEars")
-				(part "SN74LVC1G04DCKR")
-				(description "inverter")
+				(part "SN74LVC1G14DCKR")
+				(description "Schmitt inverter")
 			)
 			(property
 				(name "LCSC")
-				(value "C8207")
+				(value "C35740")
 			)
 			(property
 				(name "Sheetname")
@@ -8185,7 +8725,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "0d071623-603e-d93f-283c-0a29e7ef73ca")
+			(tstamps "2cfb1a67-f146-5d9c-20dd-b7d8d04aed85")
 			(units
 				(unit
 					(name "A")
@@ -8246,7 +8786,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "546c2d6b-c91d-27ad-e227-178959ae3205")
+			(tstamps "3cae0acc-62d0-1c14-0862-56a7ddbae7f6")
 			(units
 				(unit
 					(name "A")
@@ -8343,7 +8883,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "c933bce4-766a-0514-630d-6b2e7b21c0c9")
+			(tstamps "4b93bc6c-ae5e-ee03-f4c2-734e355c17bb")
 			(units
 				(unit
 					(name "A")
@@ -8404,7 +8944,7 @@
 				(names "/control/")
 				(tstamps "/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9/")
 			)
-			(tstamps "151e78e2-6873-3a68-9845-9cd48f9470b2")
+			(tstamps "8c545921-0e07-846a-9121-a1abb206b229")
 			(units
 				(unit
 					(name "A")
@@ -8713,6 +9253,47 @@
 				(pin
 					(num "2")
 					(name "Ext")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "RabbitEars")
+			(part "D")
+			(description "Diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Diode")
+				(field
+					(name "Sim.Device") "D")
+				(field
+					(name "Sim.Pins") "1=K 2=A")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
 					(type "passive")
 				)
 			)
@@ -9337,7 +9918,7 @@
 				(pin
 					(num "3")
 					(name "TX_DISABLE")
-					(type "passive")
+					(type "output")
 				)
 				(pin
 					(num "4")
@@ -9347,7 +9928,7 @@
 				(pin
 					(num "5")
 					(name "SCL")
-					(type "passive")
+					(type "output")
 				)
 				(pin
 					(num "6")
@@ -9357,7 +9938,7 @@
 				(pin
 					(num "7")
 					(name "RATE_SEL")
-					(type "passive")
+					(type "output")
 				)
 				(pin
 					(num "8")
@@ -9367,7 +9948,7 @@
 				(pin
 					(num "9")
 					(name "RS1")
-					(type "passive")
+					(type "output")
 				)
 				(pin
 					(num "10")
@@ -9530,13 +10111,13 @@
 		)
 		(libpart
 			(lib "RabbitEars")
-			(part "SN74LVC1G04DCKR")
-			(description "inverter")
+			(part "SN74LVC1G14DCKR")
+			(description "Schmitt inverter")
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "SN74LVC1G04DCKR")
+					(name "Value") "SN74LVC1G14DCKR")
 				(field
 					(name "Footprint")
 				)
@@ -9544,7 +10125,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "inverter")
+					(name "Description") "Schmitt inverter")
 			)
 			(pins
 				(pin
@@ -10577,7 +11158,7 @@
 			(name "CH_1")
 			(class "Default")
 			(node
-				(ref "C121")
+				(ref "C106")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -10585,6 +11166,21 @@
 				(ref "FL101")
 				(pin "3")
 				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "CH_1A")
+			(class "Default")
+			(node
+				(ref "C106")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C121")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -10595,13 +11191,12 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "CH_2")
 			(class "Default")
 			(node
-				(ref "FL102")
+				(ref "C107")
 				(pin "1")
-				(pinfunction "IN_1")
 				(pintype "passive")
 			)
 			(node
@@ -10612,11 +11207,27 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
+			(name "CH_2A")
+			(class "Default")
+			(node
+				(ref "C107")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "FL102")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
 			(name "CH_3")
 			(class "Default")
 			(node
-				(ref "C131")
+				(ref "C108")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -10624,6 +11235,21 @@
 				(ref "FL102")
 				(pin "3")
 				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "CH_3A")
+			(class "Default")
+			(node
+				(ref "C108")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C131")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -10634,7 +11260,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "20")
 			(name "CH_4")
 			(class "Default")
 			(node
@@ -10650,7 +11276,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "21")
 			(name "COC111")
 			(class "Default")
 			(node
@@ -10666,7 +11292,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "22")
 			(name "COC112")
 			(class "Default")
 			(node
@@ -10682,7 +11308,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "23")
 			(name "COC421")
 			(class "Default")
 			(node
@@ -10698,7 +11324,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "24")
 			(name "COC422")
 			(class "Default")
 			(node
@@ -10714,7 +11340,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "25")
 			(name "DECAP")
 			(class "Default")
 			(node
@@ -10730,7 +11356,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "26")
 			(name "DQ9")
 			(class "Default")
 			(node
@@ -10745,7 +11371,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "27")
 			(name "DQ18")
 			(class "Default")
 			(node
@@ -10760,7 +11386,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "28")
 			(name "EE_WP")
 			(class "Default")
 			(node
@@ -10782,7 +11408,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "29")
 			(name "EN12")
 			(class "Default")
 			(node
@@ -10798,7 +11424,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "30")
 			(name "EN13")
 			(class "Default")
 			(node
@@ -10814,7 +11440,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "31")
 			(name "EN32")
 			(class "Default")
 			(node
@@ -10830,7 +11456,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "32")
 			(name "EN33")
 			(class "Default")
 			(node
@@ -10846,7 +11472,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "33")
 			(name "GND")
 			(class "Default")
 			(node
@@ -10996,6 +11622,11 @@
 			)
 			(node
 				(ref "C504")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C505")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -11669,7 +12300,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "34")
 			(name "IADJ")
 			(class "Default")
 			(node
@@ -11685,7 +12316,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "35")
 			(name "IF_1")
 			(class "Default")
 			(node
@@ -11711,7 +12342,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "36")
 			(name "IF_2")
 			(class "Default")
 			(node
@@ -11738,7 +12369,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "37")
 			(name "IF_3")
 			(class "Default")
 			(node
@@ -11754,7 +12385,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "38")
 			(name "IF_4")
 			(class "Default")
 			(node
@@ -11780,7 +12411,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "39")
 			(name "IF_5")
 			(class "Default")
 			(node
@@ -11796,7 +12427,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "40")
 			(name "IF_6")
 			(class "Default")
 			(node
@@ -11818,7 +12449,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "41")
 			(name "IF_7")
 			(class "Default")
 			(node
@@ -11838,7 +12469,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "42")
 			(name "IF_8")
 			(class "Default")
 			(node
@@ -11858,7 +12489,7 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "43")
 			(name "IF_N")
 			(class "Default")
 			(node
@@ -11880,7 +12511,7 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "44")
 			(name "IF_P")
 			(class "Default")
 			(node
@@ -11903,7 +12534,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "45")
 			(name "LIM_N")
 			(class "Default")
 			(node
@@ -11919,7 +12550,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "46")
 			(name "LIM_P")
 			(class "Default")
 			(node
@@ -11935,7 +12566,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "47")
 			(name "LIM_T")
 			(class "Default")
 			(node
@@ -11950,7 +12581,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "48")
 			(name "LOS")
 			(class "Default")
 			(node
@@ -11967,7 +12598,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "49")
 			(name "LO_N")
 			(class "Default")
 			(node
@@ -11983,7 +12614,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "50")
 			(name "LO_P")
 			(class "Default")
 			(node
@@ -11999,7 +12630,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "51")
 			(name "MB_N")
 			(class "Default")
 			(node
@@ -12021,7 +12652,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "52")
 			(name "MB_P")
 			(class "Default")
 			(node
@@ -12043,7 +12674,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "53")
 			(name "MIX_N")
 			(class "Default")
 			(node
@@ -12059,7 +12690,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "54")
 			(name "MIX_P")
 			(class "Default")
 			(node
@@ -12075,7 +12706,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "55")
 			(name "MM_N")
 			(class "Default")
 			(node
@@ -12091,7 +12722,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "56")
 			(name "MM_P")
 			(class "Default")
 			(node
@@ -12107,7 +12738,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "57")
 			(name "PAT_1")
 			(class "Default")
 			(node
@@ -12123,7 +12754,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "58")
 			(name "PAT_N")
 			(class "Default")
 			(node
@@ -12139,7 +12770,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "59")
 			(name "PAT_NT")
 			(class "Default")
 			(node
@@ -12154,7 +12785,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "60")
 			(name "PAT_P")
 			(class "Default")
 			(node
@@ -12170,7 +12801,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "61")
 			(name "PA_DET")
 			(class "Default")
 			(node
@@ -12197,7 +12828,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "62")
 			(name "PA_IN")
 			(class "Default")
 			(node
@@ -12213,7 +12844,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "63")
 			(name "PA_OUT")
 			(class "Default")
 			(node
@@ -12229,7 +12860,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "64")
 			(name "PA_SW")
 			(class "Default")
 			(node
@@ -12245,18 +12876,33 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "65")
 			(name "RATE_SEL")
 			(class "Default")
 			(node
 				(ref "J1")
 				(pin "7")
 				(pinfunction "RATE_SEL_7")
-				(pintype "passive")
+				(pintype "output")
 			)
 			(node
 				(ref "R508")
 				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R513")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "66")
+			(name "RATE_SEL_S")
+			(class "Default")
+			(node
+				(ref "R513")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -12267,7 +12913,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "67")
 			(name "RDL_N")
 			(class "Default")
 			(node
@@ -12283,7 +12929,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "68")
 			(name "RDL_P")
 			(class "Default")
 			(node
@@ -12299,7 +12945,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "69")
 			(name "RD_N")
 			(class "Default")
 			(node
@@ -12315,7 +12961,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "70")
 			(name "RD_P")
 			(class "Default")
 			(node
@@ -12331,14 +12977,14 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "71")
 			(name "RS1")
 			(class "Default")
 			(node
 				(ref "J1")
 				(pin "9")
 				(pinfunction "RS1_9")
-				(pintype "passive")
+				(pintype "output")
 			)
 			(node
 				(ref "R511")
@@ -12347,7 +12993,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "72")
 			(name "RX_1")
 			(class "Default")
 			(node
@@ -12364,7 +13010,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "73")
 			(name "RX_2")
 			(class "Default")
 			(node
@@ -12380,7 +13026,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "74")
 			(name "RX_3")
 			(class "Default")
 			(node
@@ -12401,13 +13047,12 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "75")
 			(name "RX_4")
 			(class "Default")
 			(node
-				(ref "FL301")
+				(ref "C310")
 				(pin "1")
-				(pinfunction "IN_1")
 				(pintype "passive")
 			)
 			(node
@@ -12418,11 +13063,27 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "76")
+			(name "RX_4A")
+			(class "Default")
+			(node
+				(ref "C310")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "FL301")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "77")
 			(name "RX_5")
 			(class "Default")
 			(node
-				(ref "C331")
+				(ref "C311")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -12430,6 +13091,21 @@
 				(ref "FL301")
 				(pin "3")
 				(pinfunction "OUT_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "78")
+			(name "RX_5A")
+			(class "Default")
+			(node
+				(ref "C311")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C331")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -12440,7 +13116,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "79")
 			(name "RX_6")
 			(class "Default")
 			(node
@@ -12456,7 +13132,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "80")
 			(name "RX_7")
 			(class "Default")
 			(node
@@ -12472,7 +13148,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "81")
 			(name "RX_LOAD")
 			(class "Default")
 			(node
@@ -12488,7 +13164,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "82")
 			(name "RX_ON")
 			(class "Default")
 			(node
@@ -12527,14 +13203,41 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "83")
+			(name "RX_WAIT")
+			(class "Default")
+			(node
+				(ref "C505")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D501")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R512")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U502")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "84")
 			(name "SCL")
 			(class "Default")
 			(node
 				(ref "J1")
 				(pin "5")
 				(pinfunction "SCL_5")
-				(pintype "passive")
+				(pintype "output")
 			)
 			(node
 				(ref "U101")
@@ -12562,7 +13265,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "85")
 			(name "SDA")
 			(class "Default")
 			(node
@@ -12597,7 +13300,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "86")
 			(name "SS")
 			(class "Default")
 			(node
@@ -12613,7 +13316,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "87")
 			(name "TD_N")
 			(class "Default")
 			(node
@@ -12629,7 +13332,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "88")
 			(name "TD_NA")
 			(class "Default")
 			(node
@@ -12645,7 +13348,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "89")
 			(name "TD_P")
 			(class "Default")
 			(node
@@ -12661,7 +13364,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "90")
 			(name "TD_PA")
 			(class "Default")
 			(node
@@ -12677,7 +13380,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "91")
 			(name "TX_1")
 			(class "Default")
 			(node
@@ -12693,7 +13396,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "92")
 			(name "TX_2")
 			(class "Default")
 			(node
@@ -12709,14 +13412,14 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "93")
 			(name "TX_DISABLE")
 			(class "Default")
 			(node
 				(ref "J1")
 				(pin "3")
 				(pinfunction "TX_DISABLE_3")
-				(pintype "passive")
+				(pintype "output")
 			)
 			(node
 				(ref "R501")
@@ -12731,7 +13434,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "94")
 			(name "TX_FAULT")
 			(class "Default")
 			(node
@@ -12748,9 +13451,15 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "95")
 			(name "TX_ON")
 			(class "Default")
+			(node
+				(ref "D501")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
 			(node
 				(ref "R504")
 				(pin "1")
@@ -12758,6 +13467,11 @@
 			)
 			(node
 				(ref "R509")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R512")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -12779,15 +13493,9 @@
 				(pinfunction "Y_4")
 				(pintype "output")
 			)
-			(node
-				(ref "U502")
-				(pin "2")
-				(pinfunction "A_2")
-				(pintype "input")
-			)
 		)
 		(net
-			(code "89")
+			(code "96")
 			(name "TX_ON_S")
 			(class "Default")
 			(node
@@ -12803,7 +13511,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "97")
 			(name "VHOST")
 			(class "Default")
 			(node
@@ -12849,7 +13557,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "98")
 			(name "unconnected-(T301-NC-Pad6)")
 			(class "Default")
 			(node
@@ -12860,7 +13568,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "99")
 			(name "unconnected-(U101-LOS-Pad8)")
 			(class "Default")
 			(node
@@ -12871,7 +13579,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "100")
 			(name "unconnected-(U202-DET_ALT-Pad7)")
 			(class "Default")
 			(node
@@ -12882,7 +13590,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "101")
 			(name "unconnected-(U304-TEMP-Pad1)")
 			(class "Default")
 			(node
@@ -12893,7 +13601,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "102")
 			(name "unconnected-(U402-SDA-Pad16)")
 			(class "Default")
 			(node
@@ -12904,7 +13612,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "103")
 			(name "unconnected-(U502-NC-Pad1)")
 			(class "Default")
 			(node
@@ -12915,7 +13623,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "104")
 			(name "unconnected-(U503-ADDR-Pad11)")
 			(class "Default")
 			(node
@@ -12926,7 +13634,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "105")
 			(name "unconnected-(U503-ALERT-Pad12)")
 			(class "Default")
 			(node
@@ -12937,7 +13645,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "106")
 			(name "unconnected-(U902-NC-Pad4)")
 			(class "Default")
 			(node

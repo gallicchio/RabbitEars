@@ -35,7 +35,7 @@ A["LTC5510"] = dict(w=27.94, left=["2", N, N, "3"] + gap(4) + ["15", N, N, N, "1
                     top=["6", "7"], bottom=["4", "9", "12", "13", "16", "17"])
 A["TRF37D73"] = dict(w=25.4, left=["2", N, N, N, "5"], right=["7"], top=["1"], top_x=[-5.08], bottom=["3", "4", "6", "8", "9"], art=_amp)
 A["SN74LVC1G02DCKR"] = dict(w=15.24, left=["1", N, N, "2"], right=[N, "4"], top=["5"], bottom=["3"])
-A["SN74LVC1G04DCKR"] = dict(w=15.24, left=["2"], right=["4"], top=["5"], bottom=["3"], hide="nc")
+A["SN74LVC1G14DCKR"] = dict(w=15.24, left=["2"], right=["4"], top=["5"], bottom=["3"], hide="nc")
 A["ADS7128"] = dict(w=22.86, left=["13", "14", N, "8"], right=["15", "16", "1", "2", "3", "4", "5", "6"], top=["10", "7"], bottom=["9", "17"], hide="nc")
 A["AT24C02"] = dict(w=15.24, left=["1", "3", N, N, "5"], top=["4"], bottom=["2"])
 A["TMP117"] = dict(w=15.24, left=["1", "6", N, "4"], right=["3"], top=["5"], bottom=["2", "7"])

@@ -4484,7 +4484,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 15.24 0.00 180)
 				(length 5.08)
 				(name "TX_DISABLE"
@@ -4538,7 +4538,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 15.24 -7.62 180)
 				(length 5.08)
 				(name "RATE_SEL"
@@ -4556,7 +4556,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 15.24 -10.16 180)
 				(length 5.08)
 				(name "RS1"
@@ -4574,7 +4574,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin output line
 				(at 15.24 -15.24 180)
 				(length 5.08)
 				(name "SCL"
@@ -5140,7 +5140,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "SN74LVC1G04DCKR"
+	(symbol "SN74LVC1G14DCKR"
 		(pin_names
 			(offset 0.762)
 		)
@@ -5155,7 +5155,7 @@
 				)
 			)
 		)
-		(property "Value" "SN74LVC1G04DCKR"
+		(property "Value" "SN74LVC1G14DCKR"
 			(at 0 -11.43 0)
 			(effects
 				(font
@@ -5181,7 +5181,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "inverter"
+		(property "Description" "Schmitt inverter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5190,7 +5190,7 @@
 				(hide yes)
 			)
 		)
-		(symbol "SN74LVC1G04DCKR_0_1"
+		(symbol "SN74LVC1G14DCKR_0_1"
 			(rectangle
 				(start -7.62 5.08)
 				(end 7.62 -5.08)
@@ -5203,7 +5203,7 @@
 				)
 			)
 		)
-		(symbol "SN74LVC1G04DCKR_1_1"
+		(symbol "SN74LVC1G14DCKR_1_1"
 			(pin input line
 				(at -12.70 2.54 0)
 				(length 5.08)

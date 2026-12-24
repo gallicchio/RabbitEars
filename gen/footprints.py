@@ -25,7 +25,7 @@ OF = {"SFP plug": "SFP_Plug", "SMA jack": "SMA_Amphenol_132289", "pad": "TestPad
       "SKY65404-31": "SKY65404-31_QFN-6_1.5x1.5mm", "PE43711": "pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm", "TQP5525": "QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm",
       "BGS12WN6": "Infineon_TSNP-6", "LTC5510": "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm", "HHM1752A2": "TDK_HHM17",
       "TRF37D73": "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm", "TPS22965": "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm",
-      "TMP117": "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "SN74LVC1G02DCKR": "SOT-353_SC-70-5", "SN74LVC1G04DCKR": "SOT-353_SC-70-5",
+      "TMP117": "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm", "SN74LVC1G02DCKR": "SOT-353_SC-70-5", "SN74LVC1G14DCKR": "SOT-353_SC-70-5", "BAT54WS": "D_SOD-323",
       "AT24C02": "SOT-23-5", "TPS7A2030": "SOT-23-5"}
 METRIC = {"0201": "0603", "0402": "1005", "0603": "1608"}
 
@@ -44,7 +44,7 @@ SOURCE = {}
 for _n in ("VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm", "SKY65404-31_QFN-6_1.5x1.5mm"):
     SOURCE[_n] = COSTAS
 SOURCE["pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm"] = BENCH
-STOCK = {"QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm": "Package_DFN_QFN", "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm": "Package_DFN_QFN",
+STOCK = {"D_SOD-323": "Diode_SMD", "QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm": "Package_DFN_QFN", "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm": "Package_DFN_QFN",
          "Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm": "Package_SON", "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm": "Package_SON",
          "SOT-353_SC-70-5": "Package_TO_SOT_SMD", "SOT-23-5": "Package_TO_SOT_SMD"}
 for _k, _lib in (("R", "Resistor_SMD"), ("C", "Capacitor_SMD"), ("L", "Inductor_SMD")):

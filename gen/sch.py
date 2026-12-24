@@ -45,7 +45,7 @@ FOOT = {("R", "0402"): "Resistor_SMD:R_0402_1005Metric", ("R", "0603"): "Resisto
         ("R", "0805"): "Resistor_SMD:R_0805_2012Metric",
         ("C", "0402"): "Capacitor_SMD:C_0402_1005Metric", ("C", "0603"): "Capacitor_SMD:C_0603_1608Metric",
         ("C", "0805"): "Capacitor_SMD:C_0805_2012Metric", ("C", "1206"): "Capacitor_SMD:C_1206_3216Metric"}
-ONE_WAY = ("M7", "B5819W")
+ONE_WAY = ("BAT54WS",)
 POLAR = ("D",)                  # two-pin parts drawn with pin 1 on the model's pin-1 net (KiCad's symbol lies down)
 
 S = None                        # the kisch.Sch being drawn

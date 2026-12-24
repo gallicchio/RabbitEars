@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Make hardware/RabbitEars.kicad_pcb: the outline of the SFP agreement and every part of gen/circuit.py where gen/place.py
-puts it, with its nets. Parts only: no copper is laid. Then measure the floorplan and stop if it does not hold.
+puts it, with its nets; the planned copper (gen/copper.py) and the routed (gen/routes.json). Then measure the floorplan.
 
     python3 gen/board.py            writes the board, build/floorplan.json, prints the report; exit 1 on any fault
+    python3 gen/board.py --router [stage ...]    writes build/route/in.kicad_pcb instead: the planned copper and those stages, for the router
 
 Runs inside KiCad's own Python (it starts itself there through tools/kienv.py).
 """
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 
@@ -18,10 +20,12 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 if "--inside" not in sys.argv:
     import kienv
-    sys.exit(subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"], cwd=ROOT, stderr=subprocess.DEVNULL if "-q" in sys.argv else None).returncode)
+    sys.exit(subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, stderr=subprocess.DEVNULL if "-q" in sys.argv else None).returncode)
 
 import pcbnew                                                           # noqa: E402
 import board_info as BI                                                 # noqa: E402
+import copper                                                           # noqa: E402
+import stack                                                            # noqa: E402
 import circuit                                                          # noqa: E402
 import footprints as FP                                                 # noqa: E402
 import project as PR                                                    # noqa: E402
@@ -120,7 +124,23 @@ def main():
         fps[ref] = f
     os.makedirs(BI.HW, exist_ok=True)
     path = os.path.join(BI.HW, BI.NAME + ".kicad_pcb")
+    router = "--router" in sys.argv
+    cu = copper.Copper(b, nets, OX, OY, faults)
+    cu.plan(RF)
+    if router:
+        cu.bars()
+        cu.routed(sys.argv[sys.argv.index("--router") + 1:])
+        path = os.path.join(ROOT, "build", "route", "in.kicad_pcb")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        shutil.copy(os.path.join(BI.HW, BI.NAME + ".kicad_pro"), path.replace("_pcb", "_pro"))
+    else:
+        n = cu.routed()
+        print("routed: %d tracks; %d stitching vias" % (n, cu.stitch()))
+    cu.pours()
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     pcbnew.SaveBoard(path, b)
+    if router:
+        return 1 if faults else 0
 
     # ---- does it hold?
     cy, body = {}, {}
@@ -135,7 +155,7 @@ def main():
             if P.AT[r][3] != P.AT[s][3] and not both:
                 continue
             if overlap(cy[r], cy[s], 0.011):
-                if (r, s) in P.CLOSE or (s, r) in P.CLOSE:
+                if {(r, s), (s, r)} & (P.CLOSE | P.TIGHT):
                     g = tuple(v + d for v, d in zip(body[r], (-0.12, -0.12, 0.12, 0.12)))
                     if not overlap(g, body[s]):
                         continue

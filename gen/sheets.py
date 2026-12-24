@@ -25,6 +25,16 @@ def lie(ref, x, y, net, lead=G, text="above"):
     return e[0] + 4 * G, y
 
 
+def block(ref, p, before, after):
+    """A blocking capacitor right of the pin at p, both its nets named. Returns the far end."""
+    W(p, (p[0] + 2 * G, p[1]))
+    tag(p[0] + 0.25 * G, p[1], before, up=False, size=0.8)
+    e = ser(ref, p[0] + 2 * G, p[1], lead=0)
+    W(e, (e[0] + 3 * G, p[1]))
+    tag(e[0] + 0.25 * G, p[1], after, up=False, size=0.8)
+    return e[0] + 3 * G, p[1]
+
+
 def limiter(ref, n, x, y):
     """A limiting amplifier with DIN+ at (x, y), its offset loop's capacitor and its supply."""
     u = chip(ref, x, y, pin="DIN+")
@@ -69,8 +79,8 @@ def bpf(ref, x, y):
 def chain(c):
     title(20.32, 20.32, "The common chain: the host's one-bit pattern, its edges remade, its 5.8 GHz part kept and amplified")
     y = 116.84
-    xp = 30.48
-    u = limiter("U101", "11", 78.74, y)
+    xp = 22.86
+    u = limiter("U101", "11", 68.58, y)
     for pin, ref, net, na, t in (("DIN+", "C101", "TD_P", "TD_PA", "above"), ("DIN-", "C102", "TD_N", "TD_NA", "below")):
         q = xy(u, pin)
         port(xp, q[1], net, face="left", shape="input")
@@ -87,18 +97,12 @@ def chain(c):
     W(e2, (e2[0] + 2 * G, e2[1]))
     tag(e2[0] + 0.5 * G, e2[1], "PAT_NT", size=0.8)
     down("R104", e2[0] + 2 * G, e2[1])
-    p = xy(f, "OUT")
-    a = lna("U102", "12", p[0] + 5 * G, y)
-    W(p, (p[0] + 4 * G, y))
-    tag(p[0] + 0.5 * G, y, "CH_1", size=0.8)
-    p = xy(a, "RF_OUT")
-    W(p, (p[0] + 5 * G, y))
-    tag(p[0] + 0.5 * G, y, "CH_2", up=False, size=0.8)
-    f2 = bpf("FL102", p[0] + 5 * G, y)
-    p = xy(f2, "OUT")
-    b = lna("U103", "13", p[0] + 5 * G, y)
-    W(p, (p[0] + 4 * G, y))
-    tag(p[0] + 0.5 * G, y, "CH_3", size=0.8)
+    e = block("C106", xy(f, "OUT"), "CH_1", "CH_1A")
+    a = lna("U102", "12", e[0] + G, y)
+    e = block("C107", xy(a, "RF_OUT"), "CH_2", "CH_2A")
+    f2 = bpf("FL102", *e)
+    e = block("C108", xy(f2, "OUT"), "CH_3", "CH_3A")
+    b = lna("U103", "13", e[0] + G, y)
     p = xy(b, "RF_OUT")
     W(p, (p[0] + 3 * G, y))
     tag(p[0] + 0.5 * G, y, "CH_4", up=False, size=0.8)
@@ -115,7 +119,7 @@ def chain(c):
              "- Its output rests OFF: CHAIN_OFF is high until software pulls it low.\n- Register 3 must be set to 900 mVpp: address 0x44.\n"
              "- It runs from the quiet 3.0 V: its delay is in the clock.", cols=48, dy=2 * G)
     about(f, "TDK DEA165538BT-2236B1-H: 5.15 to 5.925 GHz, 1.2 dB. Two of them take off the pattern's copies, 1.6 GHz away.", cols=34, dy=8 * G)
-    about(a, "SKY65404-31: 13 dB, 1 dB noise. The 0.5 pF stands on the input's own pad: 4 mm away it cost CostasLink 15 dB.", cols=40, dy=8 * G)
+    about(a, "SKY65404-31: 13 dB, 1 dB noise. The 0.5 pF stands on the input's own pad: 4 mm away it cost CostasLink 15 dB. No sheet says whether these pins carry DC or the filters pass it: hence a block at every one.", cols=40, dy=8 * G)
     note(xn - 20 * G, y - 24 * G, "In a transmit slot the pattern is the coded 5787.5 MHz signal and goes down through 75 ohm to the attenuator. In a receive slot it is "
          "a 5575 MHz tone, the mixer's local oscillator, and goes right.", cols=52)
     sig(30.48, y - 16 * G, "TD: 5.0 Gb/s, 100 ohm, 500 to 2400 mVpp", cols=26)
@@ -193,8 +197,8 @@ def transmit(c):
 def receive(c):
     title(20.32, 20.32, "Receive: a second switch, two amplifiers, and the mixer down to 212.5 MHz")
     y = 96.52
-    s = chip("U301", 48.26, y, pin="RFIN")
-    left_port((48.26, y), "RX_1")
+    s = chip("U301", 38.1, y, pin="RFIN")
+    left_port((38.1, y), "RX_1")
     decouple(s, ["VDD"], ["C301"])
     p, q = xy(s, "RF1"), xy(s, "RF2")
     W(p, (p[0] + 2 * G, p[1]))
@@ -205,14 +209,9 @@ def receive(c):
     finish(s)
     a = lna("U302", "32", e[0] + 2 * G, y)
     W(e, (e[0] + G, y))
-    p = xy(a, "RF_OUT")
-    W(p, (p[0] + 4 * G, y))
-    tag(p[0] + 0.5 * G, y, "RX_4", up=False, size=0.8)
-    f = bpf("FL301", p[0] + 4 * G, y)
-    p = xy(f, "OUT")
-    b = lna("U303", "33", p[0] + 5 * G, y)
-    W(p, (p[0] + 4 * G, y))
-    tag(p[0] + 0.5 * G, y, "RX_5", size=0.8)
+    f = bpf("FL301", *block("C310", xy(a, "RF_OUT"), "RX_4", "RX_4A"))
+    e = block("C311", xy(f, "OUT"), "RX_5", "RX_5A")
+    b = lna("U303", "33", e[0] + G, y)
     p = xy(b, "RF_OUT")
     tag(p[0] + 0.5 * G, y, "RX_6", up=False, size=0.8)
     e = lie("C303", *p, "RX_7", lead=3 * G)
@@ -259,7 +258,7 @@ def receive(c):
              "amplifier and U302, which stands +10 dBm when off.", cols=44, dy=9 * G)
     about(t, "HHM1752A2, 50 to 200 ohm. 0.8 nH in each leg and 0.3 pF bring 200 ohm to the mixer's 42 + j22: 0.7 dB lost, 2.5 without them (computed). The two legs "
              "are exchanged, which turns the IF over and changes nothing else.", cols=46, dy=12 * G)
-    about(m, "LTC5510, active mixer. Its sheet specifies the input to 3 GHz and shows it working to 6 (page 26, at 5 V). 1.8 k sets 94 mA at 3.3 V.\n"
+    about(m, "LTC5510, active mixer. Its sheet specifies the input to 3 GHz and shows it working to 6 (page 26, at 5 V). 1 k sets 90 mA at 3.3 V.\n"
              "- LO 5575 MHz, below the signal. The image is at 5362.5 MHz, inside the filters: it costs 3 dB of noise.", cols=48, dy=3 * G)
     about(a, "RX_ON high turns both amplifiers and the mixer on.", cols=30, dy=9 * G)
 
@@ -422,9 +421,20 @@ def control(c):
     decouple(n, ["VCC"], ["C501"])
     finish(n, skip=("Y",))
     q = xy(n, "Y")
-    i = chip("U502", q[0] + 22 * G, q[1], pin="A")
-    W(q, xy(i, "A"))
+    i = chip("U502", q[0] + 32 * G, q[1], pin="A")
+    xd = q[0] + 17 * G
+    W(q, (xd, q[1]))
     tag(q[0] + G, q[1], "TX_ON", size=1.0)
+    e = ser("R512", xd, q[1], lead=G)
+    W(e, xy(i, "A"))
+    a, b = H("D501", (xd + e[0]) / 2 + G / 2, q[1] - 5 * G)
+    W((xd, q[1]), (xd, a[1]), a)
+    xk = e[0] + G
+    W(b, (xk, b[1]), (xk, q[1]))
+    J(xd, q[1])
+    J(xk, q[1])
+    tag(xk + 4 * G, q[1], "RX_WAIT", size=1.0)
+    down("C505", xk + 2 * G, q[1])
     down("R504", q[0] + 6 * G, q[1])
     e = vser("R509", q[0] + 12 * G, q[1], dy=1, lead=2 * G)
     J(q[0] + 12 * G, q[1])
@@ -433,8 +443,9 @@ def control(c):
     port(e[0], e[1] + G, "TX_ON_S", face="down", shape="output", size=1.0)
     finish(i, skip=("Y",))
     right_port(xy(i, "Y"), "RX_ON")
-    note(231.14, y - 14 * G, "It transmits only if TX_DISABLE is low AND software has made ARM_N low. Both rest high, so an unknown host, a missing one and a reset all mean "
-         "silence.\n- TX_ON high: power amplifier on, IF amplifier off.\n- RX_ON high: both switches to the receiver; receive amplifiers and mixer on.\n"
+    note(256.54, y - 14 * G, "It transmits only if TX_DISABLE is low AND software has made ARM_N low. Both rest high, so an unknown host, a missing one and a reset all mean "
+         "silence.\n- TX_ON high: power amplifier on, IF amplifier off.\n- RX_ON high: both switches to the receiver; receive amplifiers and mixer on. It rises 1.5 to 3 us after TX_ON falls, when the "
+         "power amplifier is silent, and falls at once.\n"
          "- TX_ON_S lets software read the result. It cannot drive it: 10 k stands between.", cols=60)
     y2 = y + 33 * G
     u = chip("U503", 101.6, y2, pin="SCL")
@@ -460,14 +471,17 @@ def control(c):
     finish(t)
     y3 = y2 + 27 * G
     for k, (ref, net) in enumerate((("R503", "CHAIN_OFF"), ("R505", "ATT_LE"), ("R506", "ATT_CLK"), ("R507", "ATT_SI"), ("R508", "RATE_SEL"), ("R511", "RS1"))):
-        x = 30.48 + 11 * G * k
+        x = 30.48 + 11 * G * (k + (k > 4))
         port(x, y3, net, face="up", shape="passive", size=1.0)
         if ref == "R503":
-            tp_, bt = V(ref, x, y3 + G + 3.81)
+            tp_, bt = V(ref, x, y3 + 2 * G + 3.81)
             W((x, y3), tp_)
             S_power_down("3V0", *bt)
         else:
-            down(ref, x, y3)
+            down(ref, x, y3, drop=2 * G)
+        if ref == "R508":
+            e = ser("R513", x, y3 + G, lead=2 * G)
+            right_port(e, "RATE_SEL_S", n=1)
     about(u, "ADS7128, address 0x10: each pin an ADC input or a GPIO, and an input until software says otherwise, so the resistors decide what rests where.", cols=44, dy=3 * G)
     about(m, "The module's identity, address 0x50. Ground TP501 to write it.", cols=34, dy=3 * G)
     about(t, "Thermometer, address 0x48, 0.1 degree. ALERT is TX_FAULT: set it active high in its own EEPROM, so that a hot module reports a fault.", cols=42, dy=3 * G)
