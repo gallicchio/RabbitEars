@@ -20,6 +20,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 if "--inside" not in sys.argv:
     import kienv
+    if subprocess.run([sys.executable, os.path.join(ROOT, "gen", "footprints.py")], cwd=ROOT).returncode:       # the library first: a change there must reach the board
+        sys.exit(1)
     sys.exit(subprocess.run(kienv.python() + [os.path.abspath(__file__), "--inside"] + sys.argv[1:], cwd=ROOT, stderr=subprocess.DEVNULL if "-q" in sys.argv else None).returncode)
 
 import pcbnew                                                           # noqa: E402
