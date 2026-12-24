@@ -1,0 +1,40 @@
+# zcu102.xdc - pins of the ZCU102. Transceiver, clocks and LEDs as in Jason's earlier, tested project for this board; TX_DISABLE from UG1182, SFP/SFP+ connector table.
+set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design]
+set_property PACKAGE_PIN G21 [get_ports clk125_p]
+set_property PACKAGE_PIN F21 [get_ports clk125_n]
+set_property IOSTANDARD LVDS_25 [get_ports {clk125_p clk125_n}]
+create_clock -name clk125 -period 8.000 [get_ports clk125_p]
+# MGTREFCLK0 of quad 230: USER_MGT_SI570, 156.25 MHz as it wakes
+set_property PACKAGE_PIN C8 [get_ports gtrefclk_p]
+set_property PACKAGE_PIN C7 [get_ports gtrefclk_n]
+create_clock -name gtrefclk -period 6.400 [get_ports gtrefclk_p]
+
+# lane 0 = SFP0 = GTHE4_CHANNEL_X1Y12, lane 1 = SFP2 = X1Y14
+set_property PACKAGE_PIN D2 [get_ports {gth_rxp[0]}]
+set_property PACKAGE_PIN D1 [get_ports {gth_rxn[0]}]
+set_property PACKAGE_PIN E4 [get_ports {gth_txp[0]}]
+set_property PACKAGE_PIN E3 [get_ports {gth_txn[0]}]
+set_property PACKAGE_PIN B2 [get_ports {gth_rxp[1]}]
+set_property PACKAGE_PIN B1 [get_ports {gth_rxn[1]}]
+set_property PACKAGE_PIN B6 [get_ports {gth_txp[1]}]
+set_property PACKAGE_PIN B5 [get_ports {gth_txn[1]}]
+
+# The gates of the NDS331N that pull each cage's TX_DISABLE down: high = the module may send. Weak pull-downs help only once the design runs.
+set_property PACKAGE_PIN A12 [get_ports {sfp_enable[0]}]
+set_property PACKAGE_PIN A13 [get_ports {sfp_enable[1]}]
+set_property PACKAGE_PIN B13 [get_ports {sfp_enable[2]}]
+set_property PACKAGE_PIN C13 [get_ports {sfp_enable[3]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {sfp_enable[*]}]
+set_property SLEW FAST [get_ports {sfp_enable[*]}]
+set_property PULLDOWN TRUE [get_ports {sfp_enable[*]}]
+
+set_property PACKAGE_PIN AG14 [get_ports {led[0]}]
+set_property PACKAGE_PIN AF13 [get_ports {led[1]}]
+set_property PACKAGE_PIN AE13 [get_ports {led[2]}]
+set_property PACKAGE_PIN AJ14 [get_ports {led[3]}]
+set_property PACKAGE_PIN AJ15 [get_ports {led[4]}]
+set_property PACKAGE_PIN AH13 [get_ports {led[5]}]
+set_property PACKAGE_PIN AH14 [get_ports {led[6]}]
+set_property PACKAGE_PIN AL12 [get_ports {led[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {led[*]}]
+set_false_path -to [get_ports {led[*] sfp_enable[*]}]

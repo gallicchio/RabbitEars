@@ -1,0 +1,62 @@
+# The host's gateware and programs
+
+What a host needs to play the modem for RabbitEars modules, for three boards: a **ZCU102**, a **Brain-1** with the SZG-DUALSFP pod, and the open **ECP5 host**
+(`~/pcbs/ECP5-white-rabbit`, which has its own top around the same core). Nothing here has touched hardware. What is simulated and what is not is listed below.
+What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
+
+| Folder | What |
+|---|---|
+| `rtl/` | the core, plain Verilog, no vendor parts: `re_core.v` (registers, one time for two lanes), `re_lane.v` and what is in it: pattern player, slots, **guard** (the last word on TX_DISABLE), one-bit receiver, record buffer, capture |
+| `brain1/`, `zcu102/` | each board's top, pins and Vivado 2024.1 script; `common.tcl` is their shared end and refuses a build that misses its timing or has more than one word clock |
+| `patterns/` | the searched one-bit patterns and tables, by line rate; `sw/patterns.py make` writes them |
+| `sw/rabbitears.py` | **the bench's command line**; every command also runs against the simulator |
+| `sw/rabbit.py` | bringing a module up, arming it, finding and joining the other one, two-way measurements |
+| `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out |
+| `sim/` | two hosts with the real core and the real board program, four modules made **from the board's netlist**, clocks, air |
+| `tb/` | the tests: `test_link.py`, `test_faults.py`, `calibrate_code.py`, `xsim/` |
+
+## Building
+
+```bash
+gateware/sim/build.sh                                                    # the simulator, half a minute
+python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # about a minute each
+gateware/sw/board/build.sh                                               # rabbit_io for both boards -> build/out
+vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
+vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence
+vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_standin standin      # the same on a part that needs none: timing only
+gateware/tb/xsim/run.sh brain1 3170 3270 3370                            # the top with Vivado's transceiver model, for some cable delays
+```
+
+Vivado 2024.1 because Jason's earlier transceiver projects for both boards were built and measured with it, and because it is the newest one installed.
+**The ZCU102's chip needs the Enterprise edition's licence for the computer that builds.** The part of the Brain-1 needs none.
+
+## At the bench
+
+`docs/BRINGUP.md` says when to use which. The same lines with `sim2.5` or `sim5` in place of the board are the rehearsal.
+
+```bash
+rabbitears.py load    brain1:root@ADDRESS
+rabbitears.py look    brain1:root@ADDRESS/0
+rabbitears.py power   brain1:root@ADDRESS/0                      # into a load
+rabbitears.py link    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1 n=1000 log=one_board.csv
+rabbitears.py link    zcu102:petalinux@ADDRESS brain1:root@ADDRESS att=10 n=1000
+```
+
+## How it works
+
+The carrier is 5812.5 MHz, the oscillator 5625, the IF 187.5. A code of 1000 chips at 31.25 Mchip/s (32 us) is sent as MSK in slots of 128 us. The two ends take turns, and while an end listens it
+plays the oscillator. Received bits are mixed to zero by tables, turned back by a numerically controlled oscillator, and added up against the code: early, prompt, late. Each piece of a slot
+becomes a record; the PC fits both directions' phases to one moment. The code's place says which of the carrier's 86 ps steps is right, and one slot left out on purpose
+says which frame is which.
+
+**What keeps it silent:** the guard runs on the register clock and lets TX_DISABLE fall only while the program asks and feeds the watchdog, the slot times are legal, the word clock runs, the
+transceiver is ready, and the module has been there for 50 ms. A transmission longer than its limit trips it for good. The module's own ARM_N is the second lock.
+
+## What the simulations say (2026-12-24)
+
+- **Links** (`test_link.py`): eleven cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, two modules in one board. Ten measurements of 4 ms each scatter by 0.004 to 0.03 ps rms.
+  **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
+- **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once.
+- **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
+
+Not simulated: the serial lines' analog side, the processors' real buses, Linux.

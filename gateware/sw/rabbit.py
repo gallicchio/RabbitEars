@@ -28,8 +28,11 @@ class SshLink:
     """The helper on a real board. argv is the whole command, for example ssh root@board /home/root/rabbit_io 43C00000 gpio"""
     simulated = False
 
-    def __init__(self, argv):
+    def __init__(self, argv, first=None):
         self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        if first is not None:                                          # sudo's password
+            self.p.stdin.write(first + "\n")
+            self.p.stdin.flush()
         hello = self.p.stdout.readline()
         if not hello.startswith("rabbit_io"):
             raise Fault("the helper did not start: %r" % hello)
@@ -388,12 +391,21 @@ class Module:
         if who["vendor"] != "RabbitEars radio":
             raise Fault("lane %d holds %r, not a RabbitEars: nothing in it was touched" % (self.lane.n, who["vendor"]))
         self.out = ARM_N | CHAIN_OFF
+        self.adc(0x07, 0)                                              # all inputs: each line must rest where its resistor pulls it
+        self.adc(0x05, OUTPUTS | TX_ON_S)
+        self.lines("at rest", self.adc(0x0D), self.out)
         self.adc(0x0B, self.out)                                       # the values first: the output register wakes as 0, which would arm
         self.expect("the ADC's output register", self.adc(0x0B), self.out)
         self.adc(0x09, OUTPUTS)                                        # push-pull
-        self.adc(0x07, OUTPUTS)                                        # outputs
-        self.adc(0x05, OUTPUTS | TX_ON_S)                              # digital pins, from here on they drive
-        self.expect("ARM_N and CHAIN_OFF read back", self.adc(0x0D) & (ARM_N | CHAIN_OFF), ARM_N | CHAIN_OFF)
+        self.adc(0x07, OUTPUTS)                                        # from here on they drive
+        # each attenuator line up and down once, read back. The data sheet promises the pin's level for "digital I/O" in one place and for inputs only in
+        # another: a chip that gives 0 for its outputs is taken at its word, and check_power() has to find what this would have found
+        self.reads_outputs = bool(self.adc(0x0D) & self.out)
+        if self.reads_outputs:
+            for bit in (0, ATT_LE, ATT_CLK, ATT_SI):
+                self.outputs(bit, ATT_LE | ATT_CLK | ATT_SI)
+                self.lines("driven", self.adc(0x0D), self.out)
+            self.outputs(off=ATT_LE | ATT_CLK | ATT_SI)
         self.expect("TX_ON", self.sending(), False)
         self.attenuate(31.75)
         self.limiter(3, 3)
@@ -406,14 +418,80 @@ class Module:
         self.outputs(off=CHAIN_OFF)
         return who
 
+    def lines(self, when, got, want):
+        names = ("PA_DET", "ARM_N", "CHAIN_OFF", "ATT_LE", "ATT_CLK", "ATT_SI", "", "TX_ON")
+        wrong = ["%s is %d" % (names[k], (got >> k) & 1) for k in range(1, 8) if (OUTPUTS | TX_ON_S) >> k & 1 and (got ^ want) >> k & 1]
+        if wrong:
+            raise Fault("lane %d: lines %s: %s, and should not be" % (self.lane.n, when, ", ".join(wrong)))
+
     def arm(self, attenuation):
-        self.attenuate(attenuation)
+        """H10 (f). The first moment of being armed is spent with the chain silent and the attenuator at its end: should TX_DISABLE not reach the gate, the
+        amplifier comes on with nothing to amplify, is seen, and is off again after two messages on the bus."""
+        self.attenuate(31.75)
+        self.outputs(CHAIN_OFF)
         self.outputs(off=ARM_N)
-        self.expect("TX_ON with TX_DISABLE high", self.sending(), False)
+        if self.sending():
+            self.outputs(ARM_N)
+            raise Fault("lane %d: TX_ON with TX_DISABLE high: disarmed again" % self.lane.n)
+        self.outputs(off=CHAIN_OFF)
+        self.attenuate(attenuation)
         self.lane.set_ctrl(FORGET)
         self.lane.set_ctrl(off=FORGET)
         self.h.link.cmd("x %d 1" % self.lane.n)
         self.lane.set_ctrl(SEND)
+
+    def detector(self, n=16):
+        """The highest of n readings of the amplifier's power detector, V. Slots run meanwhile, so some of them fall into a transmission."""
+        self.adc(0x11, 0)                                              # channel 0
+        v = [self.i2c(0x10, (), 2) for _ in range(n)]
+        return max(a << 4 | b >> 4 for a, b in v) / 4096 * 3.0
+
+    def check_power(self, attenuation):
+        """With T and something else in the slots and the module armed: does the power follow the attenuator? First at its end, then as asked.
+        The amplifier gives +19.5 dBm at 0 dB; what the detector makes of it is TQP5525's plot for 5 V, so only half to twice the step is asked for."""
+        rise = lambda att: np.interp(19.5 - att, (-1, 0, 4, 8, 12, 16, 20, 24), (0, .003, .010, .030, .065, .130, .220, .370))         # noqa: E731
+        # told to be silent by both halves, with the code playing: the detector must not care where the attenuator stands
+        self.outputs(ARM_N)
+        self.lane.set_ctrl(HOLD, SEND)
+        v = []
+        for att in (31.75, attenuation):
+            self.attenuate(att)
+            v.append(self.detector(8))
+        self.attenuate(31.75)
+        self.lane.set_ctrl(SEND, HOLD)
+        if v[1] - v[0] > 0.015:
+            self.shut()
+            raise Fault("lane %d: the amplifier works although TX_DISABLE and ARM_N are high; the chain is off, take the module out" % self.lane.n)
+        self.outputs(CHAIN_OFF | ARM_N)                                # the other half of the interlock: TX_DISABLE moves, ARM_N alone must hold
+        if any(self.sending() for _ in range(16)):
+            self.shut()
+            raise Fault("lane %d: TX_ON with ARM_N high: only TX_DISABLE holds this module" % self.lane.n)
+        self.outputs(off=ARM_N)
+        idle = self.detector()
+        self.outputs(off=CHAIN_OFF)
+        low = self.detector()
+        if low - idle > 0.015:
+            self.shut()
+            raise Fault("lane %d: the detector says %+.3f V with the attenuator at its end: it does not attenuate; disarmed" % (self.lane.n, low - idle))
+        self.attenuate(attenuation)
+        got, want = self.detector() - idle, float(rise(attenuation))
+        if want > 0.02 and not want / 2 < got < want * 2:
+            self.shut()
+            raise Fault("lane %d: the detector says %+.3f V at %.2f dB, not about %.3f; disarmed" % (self.lane.n, got, attenuation, want))
+        return idle, low, got
+
+    def selftest(self):
+        """While slots run with T and something else in them: the interlock must be seen in both states."""
+        seen = [self.sending() for _ in range(24)]
+        if not any(seen) or all(seen):
+            self.shut()
+        self.expect("TX_ON seen high while slots run", any(seen), True)
+        self.expect("TX_ON seen low while slots run", not all(seen), True)
+
+    def shut(self):
+        """Something is wrong: both halves of the interlock, the quicker one first, and the chain in front of the amplifier."""
+        self.lane.set_ctrl(off=SEND)
+        self.outputs(ARM_N | CHAIN_OFF)
 
     def disarm(self):
         self.lane.set_ctrl(off=SEND)

@@ -212,6 +212,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
-13. **For the next board:** a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
+13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
+    (`gateware/tb/test_faults.py`; the nearest RX_ON copper is 4.4 mm away); a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
     goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs.
 14. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.

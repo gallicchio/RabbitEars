@@ -104,6 +104,7 @@ struct Module {
         for (auto &p : n.part) {
             char k = p.first[0];
             bool two = p.second.pin.size() == 2;
+            if (p.first.rfind("STUCK", 0) == 0) { rail[net(p.second.pin.at(1))] = atof(p.second.value.c_str()); continue; }   // a fault put in by tb/test_faults.py: a net held at so many volts
             if (two && k == 'R' && p.second.pin.count(1) && p.second.pin.count(2)) {
                 Res r{net(p.second.pin.at(1)), net(p.second.pin.at(2)), std::max(0.01, ohms(p.second.value))};
                 at[r.a].push_back((int)res.size()); at[r.b].push_back((int)res.size());
@@ -115,6 +116,10 @@ struct Module {
         rail[net("GND")] = 0;
         reset();
     }
+    void unplug() { // out of the cage: everything forgotten but the identity
+        uint8_t keep[256]; memcpy(keep, ee, sizeof ee); reset(); memcpy(ee, keep, sizeof ee);
+        t = 0; power = false; v_dis = 3; v_wait = 0; tx_on = rx_on = 0; pa = sw = chain = ifa = 0; att_db = 31.75; att_sr = 0; st = pull = 0; ee_busy = -1; inv = 1;
+    }
     void reset() {
         memset(ee, 255, sizeof ee); memset(adc, 0, sizeof adc); memset(tlim, 0, sizeof tlim); memset(tmp, 0, sizeof tmp);
         adc[0] = 0x81;                                                  // SYSTEM_STATUS wakes with BOR set
@@ -122,7 +127,7 @@ struct Module {
         tlim[3] = 1;                                                    // ONET8501P: AMP = 01, 600 mV
         devs.clear();
         if (addressed("U504", 4, 2)) devs.push_back({0x50, [this](int k, uint8_t v) { return ee_write(k, v); }, [this](int) { uint8_t v = ee[ptr_ee]; ptr_ee = (ptr_ee + 1) & 255; return v; }});
-        if (addressed("U503", 7, 9) && adc_address() > 0) devs.push_back({adc_address(), [this](int k, uint8_t v) { return adc_write(k, v); }, [this](int) { return adc_read(); }});
+        if (addressed("U503", 7, 9) && adc_address() > 0) devs.push_back({adc_address(), [this](int k, uint8_t v) { return adc_write(k, v); }, [this](int k) { return adc_read(k); }});
         if (addressed("U505", 5, 2)) devs.push_back({tmp_address(), [this](int k, uint8_t v) { return tmp_write(k, v); }, [this](int k) { return tmp_read(k); }});
         if (addressed("U101", 9, 1)) devs.push_back({0x44, [this](int k, uint8_t v) { return lim_write(k, v); }, [this](int) { return ptr_lim < 16 ? tlim[ptr_lim++] : (uint8_t)0; }});
     }
@@ -144,16 +149,22 @@ struct Module {
         if (k == 0) { adc_op = v; return v == 0x10 || v == 0x08 || v == 0x18 || v == 0x20 || v == 0x30 || v == 0x28; }
         if (k == 1) { adc_reg = v; return true; }
         if (k > 2 && adc_op != 0x28) return true;
+        if (adc_op == 0x10 || adc_op == 0x30) return true;
         uint8_t &r = adc[(adc_reg + (adc_op == 0x28 ? k - 2 : 0)) & 255];
         if (adc_op == 0x08 || adc_op == 0x28) r = v; else if (adc_op == 0x18) r |= v; else if (adc_op == 0x20) r &= (uint8_t)~v;
         if ((adc[1] & 1)) { memset(adc, 0, sizeof adc); }               // GENERAL_CFG bit 0: reset
         return true;
     }
     static constexpr int gpio_pin[8] = {15, 16, 1, 2, 3, 4, 5, 6};      // ADS7128's AIN0/GPIO0 to AIN7/GPIO7
-    uint8_t adc_read() {
+    double detector = 0.36; bool pattern = false; int adc_code = 0;     // volts at PA_DET; the code is being played
+    uint8_t adc_read(int k) {
+        if (adc_op != 0x10 && adc_op != 0x30) { // no register asked for: a conversion of the chosen channel, sampled as the reading begins, 12 bits first
+            if (k % 2 == 0) { int ch = adc[0x11] & 15; double v = ch == 0 && !(adc[5] & 1) ? (pin("U503", 15) == pin("U202", 10) ? detector : 0) : 0; adc_code = std::min(4095, (int)(v / 3.0 * 4096)) << 4; return (uint8_t)(adc_code >> 8); }
+            return adc_code & 255;
+        }
         if (adc_op == 0x10 || adc_op == 0x30) {
-            if (adc_reg == 0x0D) { uint8_t v = 0; for (int k = 0; k < 8; k++) if ((adc[5] >> k) & 1) v |= (uint8_t)(high(pin("U503", gpio_pin[k])) << k); return v; }
-            uint8_t v = adc[adc_reg]; if (adc_op == 0x30) adc_reg++; return v;
+            if (adc_reg == 0x0D) { uint8_t v = 0; for (int k = 0; k < 8; k++) if ((adc[5] >> k) & 1) v |= (uint8_t)(high(pin("U503", gpio_pin[k])) << k); adc_op = 0; return v; }
+            uint8_t v = adc[adc_reg]; if (adc_op == 0x30) adc_reg++; else adc_op = 0; return v;
         }
         return 0;
     }
@@ -166,7 +177,10 @@ struct Module {
     bool lim_write(int k, uint8_t v) { if (k == 0) { ptr_lim = v; return true; } if (ptr_lim < 12) tlim[ptr_lim] = v; ptr_lim++; return true; }
 
     // open-drain bus: hosts and chips only pull down. Returns whether the module pulls SDA.
+    int held(const char *n) { auto i = id.find(n); return i == id.end() || std::isnan(rail[i->second]) ? -1 : rail[i->second] > 1.5; }
     int bus(int scl, int sda) {
+        if (held("SCL") >= 0) scl = held("SCL");
+        if (held("SDA") >= 0) sda = held("SDA");
         if (!power) { l_scl = scl; l_sda = sda; st = 0; pull = 0; return 0; }
         if (scl && l_scl && l_sda && !sda) { st = 1; nbit = 0; sh = 0; pull = 0; dev = -1; }                 // start
         else if (scl && l_scl && !l_sda && sda) { st = 0; pull = 0; }                                        // stop
@@ -209,6 +223,7 @@ struct Module {
         }
         // TX_DISABLE at the contact, then the gate U501: high only when both inputs are low
         v_dis = go(v_dis, dis ? vdd() : 0.05, dt, dis ? tau_rise : tau_fall);
+        if (!std::isnan(rail[n_dis])) v_dis = rail[n_dis];
         bool a = n_dis == n501[0] ? v_dis > 1.5 : high(n501[0]), b = high(n501[1]);
         int on = power && !a && !b;
         drv[n501[2]] = !power ? Z : on ? HIGH : LOW;
@@ -217,10 +232,13 @@ struct Module {
         double v = level(n501[2]);
         if (std::isnan(v)) v = 0;
         double target = v_wait < v - 0.3 ? v - 0.3 : v;
-        v_wait = go(v_wait, target, dt, v_wait < v - 0.3 ? 30 * 220e-12 : r_wait * c_wait);
-        if (v_wait > vtp) inv = 0; else if (v_wait < vtn) inv = 1;      // U502 with its hysteresis
+        if (diode == 0) target = v; else if (diode < 0) target = v_wait > v + 0.3 ? v + 0.3 : v;
+        v_wait = go(v_wait, target, dt, (diode > 0 && v_wait < v - 0.3) || (diode < 0 && v_wait > v + 0.3) ? 30 * c_wait : r_wait * c_wait);
+        if (!std::isnan(rail[n_wait])) v_wait = rail[n_wait];
+        double u = n_502 == n_wait ? v_wait : level(n_502);
+        if (u > vtp) inv = 0; else if (u < vtn) inv = 1;                // U502 with its hysteresis
         drv[n_rx] = !power ? Z : inv ? HIGH : LOW;
-        rx_on = high(n_sw);
+        rx_on = high(n_sw); rx_on2 = high(n_sw2); mix_on = high(n_mix);
         // the radio parts' own delays: half of the figure as dead time, the rest as a rise
         auto lag = [&](double &x, double &w, bool to, double up, double down) {
             double d = to ? up : down;
@@ -230,8 +248,15 @@ struct Module {
         };
         lag(pa, pa_wait, tx_on, pa_up, pa_down);
         lag(sw, sw_wait, rx_on, 0.4e-6, 0.4e-6);
+        lag(sw2, sw2_wait, rx_on2, 0.4e-6, 0.4e-6);
         lag(ifa, ifa_wait, power && !high(n_ifa), 0.6e-6, 1.4e-6);
         chain = power && !high(n_chain) && !(tlim[0] & 8) ? (tlim[3] & 3) == 3 ? 1.0 : (tlim[3] & 3) == 0 ? 0.33 : 0.67 : 0;
+        // the amplifier's detector, TQP5525's plot at 5 V: volts against dBm; C209 and R209 and its own output behind it
+        double dbm = pa * chain > 0.3 && pattern ? 19.5 - att_db + 20 * std::log10(pa * chain) : -30, idle = pa > 0.3 ? 0.36 : 0.0;
+        static const double X[] = {-1, 0, 4, 8, 12, 16, 20, 24}, Y[] = {0, .003, .010, .030, .065, .130, .220, .370};
+        double add = 0;
+        for (int k = 0; k < 7; k++) if (dbm >= X[k]) add = Y[k] + (Y[k + 1] - Y[k]) * std::min(1.0, (dbm - X[k]) / (X[k + 1] - X[k]));
+        detector = go(detector, idle + add, dt, 27e3 * 220e-12);
         // the attenuator's shift register: SI on CLK's rise, latched while LE is high, D0 first
         int ck = high(n_att[1]), le = high(n_att[0]);
         if (ck && !att_clk) att_sr = (uint8_t)((att_sr >> 1) | (high(n_att[2]) << 7));
@@ -239,6 +264,7 @@ struct Module {
         att_clk = ck; att_le = le;
     }
     // looked up once
+    double sw2 = 0, sw2_wait = 0; int rx_on2 = 0, mix_on = 0, n_sw2, n_mix, n_wait, n_502, diode = 0;
     int pin503[8], n501[3], n_dis, n_pa, n_rx, n_sw, n_ifa, n_chain, n_att[3], n30 = -1, inv = 1;
     double r_wait = 10e3, c_wait = 220e-12, vtp = 1.68, vtn = 1.0, pa_up = 0.4e-6, pa_down = 0.8e-6, ramp = 13e-3;
     int net3v0() { return n30; }
@@ -248,6 +274,13 @@ struct Module {
         bool six = nl->part.at("U501").value.find("1G57") != std::string::npos || nl->part.at("U501").value.find("1G58") != std::string::npos;
         nor_pins(six);
         n_dis = pin("J1", 3); n_pa = pin("U202", 5); n_rx = pin("U502", 4); n_sw = pin("U203", 6); n_ifa = pin("U401", 5); n_chain = pin("U101", 7);
+        n_sw2 = pin("U301", 6); n_mix = pin("U304", 5); n_502 = pin("U502", 2);
+        // what stands between the gate's output and the inverter: R512, D501 (1 is the stripe) and C505, wherever the netlist has them
+        n_wait = net("RX_WAIT");
+        r_wait = 1e9;
+        for (int k : at[n_wait]) if ((res[k].a == n501[2]) != (res[k].b == n501[2])) r_wait = res[k].r;
+        c_wait = nl->part.count("C505") && (pin("C505", 1) == n_wait || pin("C505", 2) == n_wait) ? 220e-12 : 5e-12;
+        diode = !nl->part.count("D501") ? 0 : pin("D501", 1) == n_wait && pin("D501", 2) == n501[2] ? 1 : pin("D501", 2) == n_wait && pin("D501", 1) == n501[2] ? -1 : 0;
         n_att[0] = pin("U201", 16); n_att[1] = pin("U201", 17); n_att[2] = pin("U201", 18);
         if (pin("U502", 2) != pin("C505", 1) && pin("U502", 2) != pin("C505", 2)) log.push_back("U502 does not listen to C505");
         if (pin("U301", 6) != n_sw || pin("U304", 5) != n_sw) log.push_back("the two switches and the mixer do not share one enable");

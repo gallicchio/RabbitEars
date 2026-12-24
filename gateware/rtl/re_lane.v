@@ -15,7 +15,7 @@
 `default_nettype none
 module re_lane #(
     parameter W = 20, parameter RXW = W, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter CODE_AW = 13, parameter CAP_AW = 13, parameter FIFO_AW = 9,
-    parameter TABLE = "ddc.mem", parameter integer CFG_HZ = 125000000, parameter integer QMIN = 250, parameter integer HOLD = CFG_HZ / 20, parameter integer STAT_LOG2 = 20
+    parameter TABLE = "ddc.mem", parameter integer CFG_HZ = 125000000, parameter integer QMIN = 250, parameter integer HOLD = CFG_HZ / 20, parameter integer STAT_LOG2 = 20, parameter integer SWING = 8
 ) (
     input  wire         cfg_clk, cfg_rst,
     input  wire         wr, rd,             // rd: the register at raddr has been read
@@ -37,7 +37,7 @@ module re_lane #(
 );
     // ---- registers
     reg  [6:0]  r_ctrl = 7'd0;
-    reg  [22:0] r_gt = {3'd0, 2'b00, 2'b11, 1'b0, 10'd0, 5'd8};
+    reg  [22:0] r_gt = {3'd0, 2'b00, 2'b11, 1'b0, 10'd0, SWING[4:0]};
     reg  [15:0] r_len = 16'd0, t_fall = 0, t_code = 0, t_stop = 0, t_rise = 0, t_lo = 0, t_rx0 = 0, t_rx1 = 0, t_int = 16'd1, low_max = 16'd0;
     reg  [31:0] r_sched = 32'd0, r_nco = 32'd0, r_cinc = 32'd0;
     reg  [3:0]  r_last = 4'd0;

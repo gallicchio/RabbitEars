@@ -139,7 +139,7 @@ The findings of the first round are in `design_reviews/GRADES_2026-12-24.md`. **
   four modules first, since the shop has eight limiters (two for each).
 - **`PLAN.md` section 8** is the list of open points: the mixer's figures at 3.3 V near 6 GHz are a guess; the power amplifier's 3.15 V minimum leaves almost no room below the host's 3.20 V; the jack
   is made for a thicker board and gets shims; the FCC's mask is met by a small margin with ideal edges; the host's transmit PLL noise is unknown.
-- **More power than SFP's level I** is drawn on purpose: the module declares level II.
+- **More power than SFP's level I** is drawn on purpose: the module declares level III.
 - **A host's reset does not disarm the module;** host rule H9 covers it, and a timer comes on the next board.
 - **Contact 9 is not grounded,** on purpose.
 - **The licence to transmit** is the owner's affair.

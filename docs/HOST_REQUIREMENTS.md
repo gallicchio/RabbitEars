@@ -10,7 +10,7 @@ host.
 (Prompt 2 in `CLAUDE_CODE_CHAT.md` here): "Yes, pass your ECP5 requirements to the other agent as
 a hard requirement from me."
 
-Version 7, 2026-12-24 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
+Version 8, 2026-12-24 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
 budget, not a data sheet, and may only get easier.
 
 ## The eleven requirements
@@ -26,7 +26,7 @@ budget, not a data sheet, and may only get easier.
 | H7 | **The TD and RD pairs good to 6 GHz:** an SFP+ connector and cage (not SFP), 100 ohm pairs, no AC-coupling capacitors on the host (they are in the module, by the SFP rules), no stubs, and at most 2 dB of loss at 5.8 GHz from the FPGA's ball to the cage. **TD between 500 and 1200 mV peak to peak, differential, at the cage, and still (no pattern) until 50 ms after the cage's 3.3 V is up** | The module remakes the edges with a limiting amplifier, but it can only keep the timing it is given. Its supplies rise slowly, about 13 ms, and no maker promises that its input may be driven before that |
 | H8 | **The DCU1 transmit word clock goes to the DDMTD** (one more input of the phase detector) | The transmit FIFO's delay changes at each reset when 2:1 gearing is used (DroneChirp-ECP5's gateware README, section 4), and 5 Gb/s needs that gearing. The node must know where its pattern starts to a fraction of 86 ps. **Withdrawn: up to version 5 this said that the module can loop its transmitter back to its receiver. It cannot:** sending turns the receiver off. Calibrate a pair against each other over a known cable and attenuators |
 | H9 | **Gateware, no change to the board: be quiet around each switch, and disarm before a reset.** (a) From 1 µs before to 1 µs after TX_DISABLE falls, and from 1 µs before it rises until 1 µs after, play a pattern with nothing near 5.8 GHz: 1010... at 5 Gb/s, whose lines are at 2.5 and 7.5 GHz. (b) Use what is received only from 4 µs after TX_DISABLE rises. (c) Before the FPGA is reconfigured or reset, write ARM_N high over I2C, or cut the cage's 3.3 V; and TX_DISABLE must rest high, never low, while the FPGA has no configuration | (a) The power amplifier takes up to 0.8 µs to turn off and asks for its input to be removed first (TQP5525 sheet, page 2), and the receive slot's tone at 5625 MHz must never reach the antenna. The antenna switch needs up to 0.5 µs, no less than the amplifier takes to turn on: full power in that moment could reach the first receive amplifier above its +1 dBm limit (computed). Do not shorten the 1 µs. (b) The module holds its receiver off for 1.5 to 3 µs after a transmit slot, until that amplifier is silent (computed). (c) Arming is a bit in a chip of the module: it outlives a host's reset. The module's own pull-up on TX_DISABLE is 4.7 k, which wins against the ECP5's pull-down (up to 150 µA) in an unconfigured FPGA; a stronger pull-down on the host's board would not be safe |
-| H10 | **Software, no change to the board: arm in this order.** (a) TX_DISABLE high. (b) In the ADS7128 (U503), write the output values **first** (ARM_N and CHAIN_OFF high, attenuator lines low), and only then make those pins push-pull outputs: its output register wakes as 0, so an output made first **arms the module**. (c) Attenuator at its greatest setting. (d) Limiter U101's registers for its full output swing (AMP = 11), then CHAIN_OFF low. (e) The TMP117 thermometer, if its own memory does not hold them yet: bits POL and T/nA of its configuration, high limit 80 °C, low limit 70 °C. (f) ARM_N low last. To disarm: TX_DISABLE high, then ARM_N high | The module radiates only when ARM_N and TX_DISABLE are both low. This order keeps one of them high until everything else is right |
+| H10 | **Software, no change to the board: arm in this order.** (a) TX_DISABLE high. (b) In the ADS7128 (U503), write the output values **first** (ARM_N and CHAIN_OFF high, attenuator lines low), and only then make those pins push-pull outputs: its output register wakes as 0, so an output made first **arms the module**. (c) Attenuator at its greatest setting. (d) Limiter U101's registers for its full output swing (AMP = 11), then CHAIN_OFF low. (e) The TMP117 thermometer, if its own memory does not hold them yet: bits POL and T/nA of its configuration, high limit 80 °C, low limit 70 °C. (f) ARM_N low last, **the first time with CHAIN_OFF high and the attenuator at its end, and read TX_ON (GPIO7) at once: it must be low while TX_DISABLE is high.** If not, ARM_N and CHAIN_OFF high again and stop. To disarm: TX_DISABLE high, then ARM_N high. When anything looks wrong: TX_DISABLE, ARM_N **and CHAIN_OFF** high | The module radiates only when ARM_N and TX_DISABLE are both low. This order keeps one of them high until everything else is right |
 | H11 | **Gateware: make the exchange symmetric in time.** Take each direction's phase as a line through several slots and compare both at one epoch, or order the slots so that their middles coincide (A, B, B, A). Allow for the flight time, 3.3 µs a kilometre, in the slots' edges. Leave the attenuator alone while timing | At 30 m/s the path changes by 100 ps in 1 ms: slots 100 µs apart that are simply subtracted are wrong by 5 ps. Each attenuator step has its own delay |
 
 ## Which drifts cancel, and which do not
@@ -48,7 +48,8 @@ drift alike is removed. So:
 
 - **Leave the space in front of the radio cage clear:** 40 mm out from the panel, 20 mm wide and
   20 mm high, for the module's nose, its SMA nut and a wrench. The neighbouring cage stays usable:
-  the module is no wider than an SFP.
+  the module is no wider than an SFP. Its shell alone reaches 13.95 mm out of the cage, where the SFP agreement recommends 12.7 at most
+  (INF-8074i, table 4, AV): a bezel made to that figure needs the 1.25 mm.
 - **A thermistor or digital sensor beside DCU1.** The transmit driver's delay is inside the
   measurement on the transmit side and nothing in the exchange can see it drift.
 - **Room in the FPGA for the radio's logic:** two pattern players of a few thousand bits (block
@@ -75,8 +76,8 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand 
   5.0 Gb/s a tone at 812.5 MHz in the pattern has its image at 5812.5 MHz, which is what the
   module filters out and sends.
 - **Receive slot:** TX_DISABLE high. The lane plays a steady tone whose image is the module's
-  local oscillator, about 200 MHz from the carrier. The received signal comes back on RD, moved
-  down to about 200 MHz and squared up to one bit.
+  local oscillator, 187.5 MHz from the carrier. The received signal comes back on RD, moved
+  down to 187.5 MHz and squared up to one bit.
 - **At power-up and in a host that does not know it, the module sends nothing.** It transmits only
   after a command over I2C *and* with TX_DISABLE low.
 - **Identity:** an ordinary SFP EEPROM at I2C address 0x50, with a vendor name that tells the host
@@ -96,3 +97,4 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand 
 | 5 | 2026-12-24, about 03:50 | no requirement changed; a section says that 10 MHz and 125 MHz jacks are both fine, and how to make the 125 MHz |
 | 6 | 2026-12-24, about 06:30 | from two independent design reviews. **For the board:** H5 faster edges on TX_DISABLE (20 ns); H6 650 mA instead of 600, Power Level III, cage and driving pins powered together. **For gateware and software:** H4 (one-bit noise at range, do not gate on RX_LOS), H7 (the swing, and quiet until the module is up), H10 and H11 are new. **Withdrawn:** the loop inside the module (H8). **New section:** a drift in one module counts nearly in full |
 | 7 | 2026-12-24, about 11:00 | **nothing new for a board.** For gateware: the carrier is 5812.5 MHz, the oscillator 5625, the IF 187.5 (they were 5787.5, 5575 and 212.5), so that hosts at 5.0 and at 2.5 Gb/s can talk to each other. H2 corrected: 2.5 Gb/s works with a searched pattern. The module's gate on TX_DISABLE now has Schmitt inputs, so a slow edge no longer switches it twice; H5's 20 ns stays the aim, because a slow edge is also a late one. Two Xilinx hosts: [`HOSTS_XILINX.md`](HOSTS_XILINX.md) |
+| 8 | 2026-12-24, about 12:00 | **nothing new for a board.** Software: H10 (f) arms the first time with the chain off and looks at TX_ON, and shuts CHAIN_OFF too when something is wrong. From trying every open joint and stuck line in the simulator (`gateware/tb/test_faults.py`); `gateware/sw/rabbit.py` does it |

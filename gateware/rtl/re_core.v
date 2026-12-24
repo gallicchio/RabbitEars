@@ -10,7 +10,8 @@
 module re_core #(
     parameter W = 20, parameter RXW = W, parameter LANES = 2, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter CODE_AW = 13, parameter CAP_AW = 13, parameter FIFO_AW = 9,
     parameter TABLE = "ddc.mem", parameter integer BOARD = 0, parameter integer CFG_HZ = 125000000, parameter integer HOLD = CFG_HZ / 20,
-    parameter integer FREQ_LOG2 = 24, parameter integer STAT_LOG2 = 20
+    parameter integer FREQ_LOG2 = 24, parameter integer STAT_LOG2 = 20,
+    parameter integer SWING = 8             // the transmitter's swing as it wakes: H7 wants 500 to 1200 mV. GTP: 8 is 743 mV; GTH: 8 is only 396, 20 is 765
 ) (
     input  wire          cfg_clk, cfg_rstn,
     input  wire [15:0]   s_axi_awaddr,
@@ -111,7 +112,7 @@ module re_core #(
         wire ok_s;
         cdc_sync u_ok (.clk(cfg_clk), .d(gt_ok[g]), .q(ok_s));
         re_lane #(.W(W), .RXW(RXW), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .CODE_AW(CODE_AW), .CAP_AW(CAP_AW), .FIFO_AW(FIFO_AW), .TABLE(TABLE), .CFG_HZ(CFG_HZ), .HOLD(HOLD),
-                  .QMIN(125 * WPC / 4), .STAT_LOG2(STAT_LOG2)) u_lane (
+                  .QMIN(125 * WPC / 4), .STAT_LOG2(STAT_LOG2), .SWING(SWING)) u_lane (
             .cfg_clk(cfg_clk), .cfg_rst(!cfg_rstn), .wr(wr && wa[15:8] == 8'd1 + g), .rd(rd_done && ra[15:8] == 8'd1 + g), .waddr(wa[7:0]), .raddr(ra[7:0]), .wdata(wd), .rdata(lq[g]),
             .fed(left != 16'd0), .gt_ok(ok_s), .present(!absent), .gt_ctrl(gt_ctrl[23*g +: 23]),
             .clk(clk), .count(count), .code_idx(code_idx), .lo_idx(lo_idx), .if_phase(if_phase), .beat(count[5]), .txdata(txdata[W*g +: W]), .rxdata(rxdata[RXW*g +: RXW]), .tx_dis(tx_dis[g]));

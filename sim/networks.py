@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """RabbitEars rev A: the small matching networks of gen/circuit.py, solved node by node, values read from the circuit.
 
-1. The balun's 200 ohm into the mixer's input at 5787.5 MHz, with and without its three parts.
-2. The mixer's output at 212.5 MHz through the lattice and the band-pass into the IF amplifier.
+1. The balun's 200 ohm into the mixer's input at 5812.5 MHz, with and without its three parts.
+2. The mixer's output at 187.5 MHz through the lattice and the band-pass into the IF amplifier.
 Losses: inductors by their data sheets' Q or resistance where known, else [est]. Copper's own parasitics are not in it.
 
     python3 sim/networks.py
@@ -70,9 +70,9 @@ def main():
         return 1 / (1 / r + 1 / (1j * x))
     gl = lambda f: (1 / zin(f)).real
     blk = cap(val("C305"), 0.30e-9)
-    print("mixer's input at 5787.5 MHz: %.0f %+.0fj ohm [ds, between rows]" % (zin(5.7875e9).real, zin(5.7875e9).imag))
+    print("mixer's input at 5812.5 MHz: %.0f %+.0fj ohm [ds, between rows]" % (zin(5.8125e9).real, zin(5.8125e9).imag))
     print("  power reaching it from a 200 ohm balun, dB:   MHz  0.8 nH, 0.3 pF   neither    (parts alone: the board's own copper turns this round, sim/field/chain.py)")
-    for mhz in (5362.5, 5700, 5787.5, 5875):
+    for mhz in (5437.5, 5725, 5812.5, 5875):
         f = mhz * 1e6
         base = [("p", "0", lambda f: 1e6), ("n", "0", lambda f: 1e6), ("mp", "ip", blk), ("mn", "in", blk), ("ip", "in", zin)]
         full = base + [("p", "n", cap(0.3e-12, 0.3e-9)), ("p", "mp", ind(0.8e-9, 25)), ("n", "mn", ind(0.8e-9, 25))]

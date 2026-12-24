@@ -68,7 +68,7 @@ tx = [TAP, ("PE43711 attenuator, least setting", -2.6, 2.6, None, "[ds] typ near
 rx = [FIL_JACK, BPF_ANT, SW_FIL, SW, SW_SW, SW, SW_LNA, LNA, BLK(1), BPF_IN, BLK(1), LNA, LINE(0.3),
       ("HHM1752A2 balun and its match", -1.4, 1.4, None, "[ds] 1.2 at most, and 0.2 [sim] sim/field/chain.py"),
       ("LTC5510 mixer, 3.3 V", 0.5, 13.0, 8.0, "[est] about +0.7 at 5.8 GHz and 5 V in its sheet's page 26; noise by guess, 11.6 at 3 GHz"),
-      ("lattice and IF band-pass", -1.8, 1.8, None, "[sim] sim/networks.py"),
+      ("lattice and IF band-pass", -2.3, 2.3, None, "[sim] sim/networks.py, at 187.5 MHz"),
       ("TRF37D73 IF amplifier", 20.0, 3.3, 16.0, "[ds] near 200 MHz: 20 dB, read from its curve"),
       ("3 dB pad", -3.0, 3.0, None, "keeps the limiter's input under its 2.5 V limit")]
 

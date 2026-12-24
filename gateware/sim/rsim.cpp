@@ -32,13 +32,15 @@ static std::map<std::string, double> P = {
     {"jitter", 0},                                                        // rms, s, white, on every sample the receiver takes
     {"slowdis", 0},                                                       // 1: TX_DISABLE from an open-drain transistor and a pull-up (ZCU102); time constant below
     {"taudis", 0.40e-6}, {"seed", 1}, {"modA0", 1}, {"modA1", 1}, {"modB0", 1}, {"modB1", 1}, {"air", 1},   // air 0: no radio at all, for speed while only the control lines matter
+    {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
     {"link", 0}   // link 0: A0-B0 and A1-B1; 1: the two modules of each host
 };
 
-static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, fitted[2][2]; } S;
+static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, fitted[2][2], gt[2], halt[2]; } S;
 static void refresh() {
     S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0;
     S.sig = std::sqrt(std::pow(10, P["prx"] / 10)); S.nz = std::sqrt(std::pow(10, (-174 + 10 * std::log10(FE) + P["nf"]) / 10));
+    for (int k = 0; k < 2; k++) { S.gt[k] = P[std::string("gt") + char('A' + k)] > 0; S.halt[k] = P[std::string("halt") + char('A' + k)] > 0; }
     for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.fitted[k][l] = P[std::string("mod") + char('A' + k) + char('0' + l)] > 0;
 }
 
@@ -60,7 +62,7 @@ struct Radio { // one lane's radio side
     Module m;
     int if_at = 0;
     double pow_code = 0, pow_other = 0, t_pa_rx = 0; long n_code = 0, n_other = 0;
-    long edges = 0; int last_tx = 0; double t_on = 0, t_low = 0; int last_dis = 1; double dis_rise = 0, dis_fall = 0, off_lag = 0, on_lag = 0;
+    long edges = 0; int last_tx = 0; double t_on = 0, t_low = 0, t_unasked = 0, t_radiated = 0, t_rx = 0; int last_dis = 1; double dis_rise = 0, dis_fall = 0, off_lag = 0, on_lag = 0;
 };
 
 struct Host {
@@ -112,12 +114,16 @@ struct Host {
             bool fitted = S.fitted[tag - 'A'][l];
             uint64_t w = lane_out(v.txdata, l);
             bool dis = (v.tx_dis >> l) & 1;
+            if (!fitted && q.m.t > 0) { q.m.unplug(); q.last_tx = 0; }
             if (fitted) {
                 Module &m = q.m;
+                if (n % 4 == 0) m.pattern = w != 0 && w != (1ull << W) - 1;
                 if (n % 4 == 0) m.step(4 * Tw, dis);          // every 16 or 32 ns is often enough for its slow parts
                 if (m.tx_on != q.last_tx) { q.edges++; q.last_tx = m.tx_on; if (m.tx_on) { q.t_on = t; q.on_lag = std::max(q.on_lag, t - q.dis_fall); } else { q.t_low = std::max(q.t_low, t - q.t_on); q.off_lag = std::max(q.off_lag, t - q.dis_rise); } }
                 if (dis != q.last_dis) { (dis ? q.dis_rise : q.dis_fall) = t; q.last_dis = dis; }
-                if (m.pa > 0.05 && m.sw > 0.05) q.t_pa_rx += Tw;
+                if (m.pa > 0.05 && (m.sw > 0.05 || m.sw2 > 0.05)) q.t_pa_rx += Tw;
+                if (m.tx_on && dis) { q.t_unasked += Tw; if (m.chain > 0.1 && m.pattern) q.t_radiated += Tw; }
+                if (m.sw > 0.5 && m.sw2 > 0.5 && m.mix_on && m.ifa > 0.3) q.t_rx += Tw;
             }
             if (!S.air || !fitted) { q.bits[0] = 0; continue; }
             // the envelope, per_env bits a step; the bit at count c has its centre at (c + 1/2) / Rb
@@ -155,12 +161,13 @@ struct Host {
             bool fitted = S.fitted[tag - 'A'][l];
             Module &m = r[l].m;
             int cl = !((v.scl_low >> l) & 1), da = !((v.sda_low >> l) & 1) && !(fitted && m.pull);
-            if (fitted) { if (m.bus(cl, da) ) da = 0; else da = !((v.sda_low >> l) & 1); }
+            if (fitted) { if (m.bus(cl, da) ) da = 0; else da = !((v.sda_low >> l) & 1); if (m.held("SCL") >= 0) cl = m.held("SCL"); if (m.held("SDA") >= 0) da = m.held("SDA"); }
             scl |= cl << l; sda |= da << l; abs |= (!fitted) << l; fault |= 0 << l;
         }
-        v.scl = scl; v.sda = sda; v.mod_abs = abs; v.tx_fault = fault; v.los = 0; v.gt_ok = 3; v.gt_status = 0xFFFF;
+        v.scl = scl; v.sda = sda; v.mod_abs = abs; v.tx_fault = fault; v.los = 0; v.gt_ok = S.gt[tag - 'A'] ? 3 : 0; v.gt_status = 0xFFFF;
         // ---- the clocks: the register clock is 125 MHz
-        v.clk = 1; v.eval();
+        if (!S.halt[tag - 'A']) v.clk = 1;
+        v.eval();
         bool c = R == 5 && W == 20 ? (n & 1) : true;
         v.clk = 0; v.cfg_clk = c; v.eval();
         if (c) { v.cfg_clk = 0; v.eval(); }
@@ -257,7 +264,8 @@ int i2c_dev(int, int, const uint8_t *, int, uint8_t *, int) { return -2; }
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: rsim DIR 5|2.5|5w40 5|2.5|5w40 [name=value ...]\n"); return 2; }
     std::string dir = argv[1];
-    Netlist nl; nl.load(dir + "/nets.txt");
+    const char *other = getenv("RSIM_NETS");                           // a netlist with a fault in it
+    Netlist nl; nl.load(other ? other : dir + "/nets.txt");
     for (int k = 4; k < argc; k++) { std::string s = argv[k]; size_t e = s.find('='); if (e != std::string::npos) P[s.substr(0, e)] = atof(s.c_str() + e + 1); }
     { std::mt19937_64 g((uint64_t)P["seed"]); std::normal_distribution<float> d; noise_table.resize(1 << 20); for (auto &z : noise_table) z = cf(d(g), d(g)); }
     Host h[2];
@@ -299,10 +307,10 @@ int main(int argc, char **argv) {
         else if (b == "stats") {
             for (auto *x : host) for (int l = 0; l < 2; l++) {
                 Radio &q = x->r[l]; Module &m = q.m;
-                printf("%c%d tx_on=%d edges=%ld longest_on=%.3fus on_lag=%.3fus off_lag=%.3fus amp_into_receiver=%.3fus att=%.2f chain=%.2f pa=%.2f rx=%.2f peak=%.4g;", x->tag, l, m.tx_on, q.edges, q.t_low * 1e6, q.on_lag * 1e6, q.off_lag * 1e6,
-                       q.t_pa_rx * 1e6, m.att_db, m.chain, m.pa, m.sw, std::sqrt(q.pow_code));
+                printf("%c%d tx_on=%d edges=%ld longest_on=%.3fus on_lag=%.3fus off_lag=%.3fus amp_into_receiver=%.3fus unasked=%.3fus radiated=%.3fus rx_on=%.3fus att=%.2f chain=%.2f pa=%.2f rx=%.2f peak=%.4g;", x->tag, l, m.tx_on, q.edges, q.t_low * 1e6, q.on_lag * 1e6, q.off_lag * 1e6,
+                       q.t_pa_rx * 1e6, q.t_unasked * 1e6, q.t_radiated * 1e6, q.t_rx * 1e6, m.att_db, m.chain, m.pa, m.sw, std::sqrt(q.pow_code));
                 for (auto &e : m.log) printf(" [%s]", e.c_str());
-                q.edges = 0; q.t_low = q.on_lag = q.off_lag = q.t_pa_rx = 0;
+                q.edges = 0; q.t_low = q.on_lag = q.off_lag = q.t_pa_rx = q.t_unasked = q.t_radiated = q.t_rx = 0;
             }
             printf("\n");
         }
