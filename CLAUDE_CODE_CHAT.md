@@ -286,3 +286,37 @@ On the ZCU102, jumpers J16, J17, J42 and J54 must be off. The two boards can als
 2. **Should we order the boards?** I would order two assembled panels, which make four modules. Four modules need 8 of the limiter chip, and JLCPCB had exactly 8 when I last looked.
 3. **Should we order one shell first,** to try in a cage before buying three more? I would.
 4. **When you're next at the bench, could you measure the 3.3 V at an empty cage on each board?** No module is needed.
+
+## Prompt 5 (2026-12-24, 13:07)
+
+The network card in bell must have been unplugged. I'll order 2 assembled boards and 1 or 2 shells.
+
+## Response 5 2026-12-24 13:07 - 13:10 Claude Opus 5.6
+
+Everything is ready to order. I remade the board files just now, and they are identical to the reviewed ones. All board checks are clean, and the shell still fits.
+
+**Order the boards today if you can.** Four modules need 8 of the limiter chip (ONET8501P), and JLCPCB has exactly 8. If the form reports a shortage, stop and tell me. Every other part has plenty of stock.
+
+### Boards (JLCPCB)
+
+I take "2 assembled boards" to mean 2 assembled panels, which make **4 modules**.
+
+1. Upload `RabbitEars_gerbers.zip` from `mfg/release/`. Order 5 panels, with 2 assembled on both sides.
+2. Copy the settings and the remark from `FABRICATION_NOTES.txt`. The easy ones to miss are 1.0 mm thickness, bevelled gold fingers, and epoxy-filled and capped vias.
+3. Upload `RabbitEars_bom.csv` and `RabbitEars_cpl_jlcpcb_upload.csv`.
+4. Before paying, compare the placement preview with `PLACEMENT_CHECKS.txt`. Nobody has seen that preview yet, so check pin 1 on each chip and the stripe on D501 and D1501.
+
+### Shells (jlccnc.com): I'd now get 2
+
+I said one before, because the latch has never been tried in a cage. But a link needs two modules, and the power amplifier overheats without a shell. The risk is that if the latch is wrong, both are wrong.
+
+One shell is a cover plus a tray, so order 2 of each. `mech/ORDER.md` has the settings and remarks. Only the tray has threads.
+
+### Small parts to order separately
+
+- **4 SMA jacks:** Amphenol 132289, LCSC C3172723, 226 in stock. You solder these by hand.
+- **For each module:** two M2 x 5 screws, two shims 0.5 to 0.6 mm thick for the jack, and one soft 1.0 mm thermal pad.
+
+### Vivado licence
+
+You're probably right about the card. The licence this computer uses is tied to a network adapter made by ASIX, most likely a USB Ethernet one, and it isn't connected now. Plug it in and tell me, and I'll build the ZCU102 bitstream.

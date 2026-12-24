@@ -1,7 +1,7 @@
 # Ordering RabbitEars' shell
 
-Two milled aluminium parts and a handful of small ones for each module. **Nothing is ordered until Jason
-says so, and nothing of this has been built or tried in a cage yet:** order one pair first.
+Two milled aluminium parts and a handful of small ones for each module. **Nothing of this has been built or tried in a cage yet.** Jason
+orders it himself, one or two pairs (Prompt 5, 2026-12-24). Two let both ends of a first link run at power; if the latch does not fit, both are wrong.
 
 ![the shell](shell.png)
 
