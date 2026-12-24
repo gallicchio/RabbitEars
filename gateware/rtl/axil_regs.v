@@ -1,5 +1,7 @@
 // axil_regs.v - AXI4-Lite slave to a simple register bus. From Quantum-FPGA/Brain-1_Jason/rtl/axil_bridge.v, with time for a read to go through a RAM:
 // rd_en pulses with rd_addr valid, rd_data is taken four cycles later, and rd_done pulses then: a register that moves on when it is read must wait for that. Byte strobes are ignored: software writes whole words.
+// The answer to a write comes one cycle after the data are taken, as AXI asks. The original gave it in the same cycle, and a master that was always ready for it could miss it
+// (found by the master in tb/xsim/ps_wrapper.v; the big simulator's own master had hidden it).
 `default_nettype none
 module axil_regs #(parameter AW = 16) (
     input  wire          clk, rstn,
@@ -34,10 +36,11 @@ module axil_regs #(parameter AW = 16) (
         s_axi_awready <= 1'b0; s_axi_wready <= 1'b0; s_axi_arready <= 1'b0; wr_en <= 1'b0; rd_en <= 1'b0;
         rw <= {rw[2:0], rd_en}; rd_done <= rw[3];
         if (s_axi_awvalid && s_axi_wvalid && !s_axi_bvalid && !s_axi_awready) begin
-            s_axi_awready <= 1'b1; s_axi_wready <= 1'b1; s_axi_bvalid <= 1'b1;
+            s_axi_awready <= 1'b1; s_axi_wready <= 1'b1;
             wr_en <= 1'b1; wr_addr <= s_axi_awaddr; wr_data <= s_axi_wdata;
         end
-        if (s_axi_bvalid && s_axi_bready) s_axi_bvalid <= 1'b0;
+        if (s_axi_awready) s_axi_bvalid <= 1'b1;                 // this edge took the address and the data
+        else if (s_axi_bready) s_axi_bvalid <= 1'b0;
         if (s_axi_arvalid && !s_axi_rvalid && !rd_en && rw == 4'd0 && !s_axi_arready) begin
             s_axi_arready <= 1'b1; rd_en <= 1'b1; rd_addr <= s_axi_araddr;
         end

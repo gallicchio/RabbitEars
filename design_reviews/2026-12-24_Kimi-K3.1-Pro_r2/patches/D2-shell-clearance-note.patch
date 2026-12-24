@@ -1,0 +1,13 @@
+diff --git a/mech/ORDER.md b/mech/ORDER.md
+index 9a6670c..85e6ace 100644
+--- a/mech/ORDER.md
++++ b/mech/ORDER.md
+@@ -41,7 +41,7 @@ tolerance only where the drawing shows it.
+ ## Putting it together
+ 
+ 1. **Try the first shell empty, before a board goes near it.** Cover on tray, front edges flush, two screws. Into a spare cage and out ten times: it must click, hold a firm pull
+-   by the nose, and come free as in step 7. The latch is a post cut from the tray, 0.45 mm high, and it is the least certain part of the shell. Only then order more.
++   by the nose, and come free as in step 7. The latch is a post cut from the tray, 0.45 mm high, and it is the least certain part of the shell. The nose extends 13.95 mm beyond the cage-front datum, 1.25 mm beyond INF-8074i's recommended AV envelope, so also check the actual bezel. Only then order more.
+ 2. Break the board out of its panel and sand both long sides flush: the shell leaves 0.2 mm beside it. Solder the jack to the board by hand, a shim between each lower leg and the
+    board, its flange square against the board's end.
+ 3. Lay the pad on the tray's raised block. Drop the board in from above, the jack into the open slot of the front wall.

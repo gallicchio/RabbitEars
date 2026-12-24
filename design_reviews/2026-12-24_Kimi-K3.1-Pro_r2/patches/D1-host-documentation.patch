@@ -1,0 +1,15 @@
+diff --git a/docs/HOST_REQUIREMENTS.md b/docs/HOST_REQUIREMENTS.md
+index effc8bf..55fffab 100644
+--- a/docs/HOST_REQUIREMENTS.md
++++ b/docs/HOST_REQUIREMENTS.md
+@@ -75,8 +75,8 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand
+   5.0 Gb/s a tone at 812.5 MHz in the pattern has its image at 5812.5 MHz, which is what the
+   module filters out and sends.
+ - **Receive slot:** TX_DISABLE high. The lane plays a steady tone whose image is the module's
+-  local oscillator, about 200 MHz from the carrier. The received signal comes back on RD, moved
+-  down to about 200 MHz and squared up to one bit.
++  local oscillator, 187.5 MHz from the carrier. The received signal comes back on RD, moved
++  down to 187.5 MHz and squared up to one bit.
+ - **At power-up and in a host that does not know it, the module sends nothing.** It transmits only
+   after a command over I2C *and* with TX_DISABLE low.
+ - **Identity:** an ordinary SFP EEPROM at I2C address 0x50, with a vendor name that tells the host

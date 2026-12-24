@@ -37,6 +37,7 @@ OX, OY = 120.0, 80.0
 mm = pcbnew.FromMM
 V = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
 RF = PR.RF_NETS
+RF50 = [n for n in RF if n[-2:] not in ("_P", "_N") or n == "PAT_P"]    # the single lines; the pairs have widths of their own
 
 
 def outline(b):
@@ -221,6 +222,20 @@ def main():
     print("  the longest: %s" % ", ".join("%s %.1f" % kv for kv in sorted(lines.items(), key=lambda kv: -kv[1])[:4]))
     print("input capacitors, centre to pin, mm: " + ", ".join("%s %.2f" % kv for kv in sorted(shunt.items())))
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    # the 5.8 GHz lines as laid: only short pieces at the parts may leave 50 ohm (an outside reviewer narrowed them all to 0.2 mm and no check saw it)
+    study = [(l["w"], l["z0"]) for l in json.load(open(os.path.join(ROOT, "sim", "line_study.json")))["lines"] if l["gap"] == 0.25]
+    off = {}
+    for t in b.GetTracks():
+        net = t.GetNetname().lstrip("/")
+        if t.Type() != pcbnew.PCB_VIA_T and t.GetLayer() == pcbnew.F_Cu and net in RF50:
+            w = pcbnew.ToMM(t.GetWidth())
+            z = min((abs(w - q), v) for q, v in study)[1]
+            if abs(z - 50) > 2.5:
+                off[net] = off.get(net, 0) + pcbnew.ToMM(t.GetLength())
+    for net, long in off.items():
+        if long > 1.6:
+            faults.append("%s runs %.1f mm at a width that is not 50 ohm (sim/line_study.json)" % (net, long))
+    print("5.8 GHz lines off 50 ohm, mm: " + ", ".join("%s %.1f" % x for x in sorted(off.items(), key=lambda x: -x[1])[:6]))
     json.dump(dict(lines=lines, shunt=shunt, faults=faults, courtyard=cy), open(os.path.join(ROOT, "build", "floorplan.json"), "w"), indent=1)
     print("%d faults" % len(faults) + "".join("\n  " + f for f in faults))
     return 1 if faults else 0

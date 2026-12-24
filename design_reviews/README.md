@@ -18,5 +18,6 @@ No person has reviewed the board yet.
 | 2026-12-24 | [Claude Opus 5.6, the author](2026-12-24_Claude-Opus-5.6_author/REPORT.md) | the routed board, the shell and the order | eight findings, all repaired |
 | 2026-12-24 | [GPT-6.3 Astra](2026-12-24_GPT-6.3-Astra/REPORT.md) | the same, in a sandbox without a network | do not order yet: 29 major, 23 minor. Repaired or written down |
 | 2026-12-24 | [Kimi K3.1 Pro](2026-12-24_Kimi-K3.1-Pro/REPORT.md) | the same | do not order yet: 11 findings, 1 wrong |
+| 2026-12-24 | [Kimi K3.1 Pro, again](2026-12-24_Kimi-K3.1-Pro_r2/REPORT.md) | commit `aaccba2`: a new gate, new frequencies | only as an experiment: 4 small findings, all true; a check of ours was missing |
 
 [`GRADES_2026-12-24.md`](GRADES_2026-12-24.md) has every finding, whether it was true, and what was done. The board has changed since: what the reviewers saw is commit `fac848a`.

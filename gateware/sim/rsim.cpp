@@ -233,6 +233,7 @@ uint32_t rd(uint32_t off) {
     return h->with([&](auto &v) {
         v.s_axi_araddr = (uint16_t)off; v.s_axi_arvalid = 1; v.s_axi_rready = 1;
         for (int k = 0; k < 50 && !v.s_axi_arready; k++) cfg_edge(h);
+        cfg_edge(h);
         v.s_axi_arvalid = 0;
         for (int k = 0; k < 50 && !v.s_axi_rvalid; k++) cfg_edge(h);
         uint32_t d = v.s_axi_rdata;
@@ -245,6 +246,7 @@ void wr(uint32_t off, uint32_t val) {
     h->with([&](auto &v) {
         v.s_axi_awaddr = (uint16_t)off; v.s_axi_awvalid = 1; v.s_axi_wdata = val; v.s_axi_wvalid = 1; v.s_axi_bready = 1;
         for (int k = 0; k < 50 && !v.s_axi_awready; k++) cfg_edge(h);
+        cfg_edge(h);                                                   // the edge at which both are up
         v.s_axi_awvalid = 0; v.s_axi_wvalid = 0;
         for (int k = 0; k < 50 && !v.s_axi_bvalid; k++) cfg_edge(h);
         cfg_edge(h); v.s_axi_bready = 0;

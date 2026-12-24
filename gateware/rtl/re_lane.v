@@ -107,11 +107,11 @@ module re_lane #(
     wire        dis_w = tx_dis_w | force_on;
     reg         dis_q = 1'b1;
     always @(posedge clk) dis_q <= dis_w;
+    wire [W-1:0] m_word;
     re_player #(.W(W), .CODE_AW(CODE_AW), .LO_AW(1)) u_play (.clk(clk), .en(play), .mode(force_on ? {force_mode[1], force_mode[0] & ~force_mode[1]} : mode),
         .code_idx(code_idx), .lo_idx(lo_idx), .quiet_word({(W/2){2'b01}}), .txdata(txdata),
         .cfg_clk(cfg_clk), .we_code(we_code), .we_lo(we_lo), .waddr(m_addr), .wdata(m_word));
     wire        trip;
-    wire [W-1:0] m_word;
     re_guard #(.CLK_HZ(CFG_HZ), .QMIN(QMIN), .HOLD(HOLD)) u_guard (.clk(cfg_clk), .want(r_ctrl[2]), .clear(r_ctrl[3]), .fed(fed), .gt_ok(gt_ok), .present(present), .beat(beat),
         .slot_len(r_len), .t_fall(t_fall), .t_code(t_code), .t_stop(t_stop), .t_rise(t_rise), .t_lo(t_lo), .low_max(low_max),
         .tx_dis_word(dis_q), .tx_dis_pin(tx_dis), .allow(allow), .trip(trip), .status(guard));

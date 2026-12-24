@@ -6,6 +6,8 @@
 `ifndef DELAY
 `define DELAY 3170
 `endif
+`define CH dut.u_gtp.inst.gtp_core_init_i.gtp_core_i.gt0_gtp_core_i.gtpe2_i
+`define SEQ dut.u_gtp.inst.gtp_core_init_i.gtp_core_i.gt0_gtp_core_i.gtrxreset_seq_i
 module tb_board;
     reg  clkin = 0;
     wire [1:0] txp, txn;
@@ -32,38 +34,63 @@ module tb_board;
     integer k, j, bad, best, at, tries, lane, errors = 0;
     reg [31:0] d;
     reg [W*60-1:0] rx;
-    reg [W*N-1:0] tx;
+    reg [W*220-1:0] seg;
     integer now, late, first [0:1];
     // TX_DISABLE must not fall unasked
     reg asked = 0;
     always @(dis) if ($time > 0 && !asked && dis !== 2'b11) begin errors = errors + 1; $display("FAIL  TX_DISABLE is %b at %0d ps, nobody asked", dis, $time); end
 
+`ifndef ZCU102
+    integer e_in = 0, e_us = 0, e_out = 0;
+    always @(posedge `CH.GTPRXP) e_in = e_in + 1;
+    always @(posedge `CH.RXUSRCLK) e_us = e_us + 1;
+    always @(posedge `CH.RXOUTCLK) e_out = e_out + 1;
+`endif
+    task flags;
+`ifdef ZCU102
+        $display("      %0d us, ready %b", $time / 1000000, dut.ok);
+`else
+        $display("      %0d us, ready %b: PLL locked %b, sender done %b, receiver done %b, its steps %0d %0d, sender's %0d %0d, status %h", $time / 1000000, dut.ok, dut.lock, dut.tx_done, dut.rx_done,
+            dut.u_gtp.inst.gtp_core_init_i.gt0_rxresetfsm_i.rx_state, dut.u_gtp.inst.gtp_core_init_i.gt1_rxresetfsm_i.rx_state,
+            dut.u_gtp.inst.gtp_core_init_i.gt0_txresetfsm_i.tx_state, dut.u_gtp.inst.gtp_core_init_i.gt1_txresetfsm_i.tx_state, dut.gt_status);
+        $display("            receiver 0's analog reset: step %0d, reset in %b out %b, analog part done %b, user ready %b", `SEQ.state, `SEQ.GTRXRESET_IN, `SEQ.GTRXRESET_OUT, `SEQ.RXPMARESETDONE,
+            dut.u_gtp.inst.gtp_core_init_i.gtp_core_i.gt0_gtp_core_i.rxuserrdy_in);
+        $display("            its pins: in %b%b (%0d edges), user clock %0d, clock out %0d, resets GT %b PMA %b LPM %b PCS %b buffer %b eye %b, ready %b, lock %b, idle %b, buffer %b, data %h", `CH.GTPRXP, `CH.GTPRXN, e_in, e_us, e_out,
+            `CH.GTRXRESET, `CH.RXPMARESET, `CH.RXLPMRESET, `CH.RXPCSRESET, `CH.RXBUFRESET, `CH.EYESCANRESET, `CH.RXUSERRDY, `CH.RXCDRLOCK, `CH.RXELECIDLE, `CH.RXBUFSTATUS, `CH.RXDATA);
+`endif
+    endtask
+
     initial begin
         $readmemh("code.mem", code);
-        for (k = 0; k < N; k = k + 1) tx[W*k +: W] = code[k];          // bit 0 of word 0 is the first in time
         #1100000;
         dut.u_ps.rd(16'h0, d); $display("ID %h", d);
-        for (tries = 0; tries < 400 && d[7:0] !== 8'hFF; tries = tries + 1) begin #1000000; d = {30'd0, dut.ok}; if (&d[1:0]) d = 32'hFF; if (tries % 20 == 19) $display("      %0d us, ready %b", $time / 1000000, dut.ok); end
+`ifdef EARLY
+        for (lane = 0; lane < 2; lane = lane + 1) begin dut.u_ps.wr(16'h100 * (lane + 1), 32'h01); $display("      lane %0d told to play, %0d ns", lane, $time / 1000); end
+`endif
+`ifdef NOLPM
+        force dut.gc[17] = 1'b0; force dut.gc[40] = 1'b0;
+`endif
+`ifdef NOHOLD
+        force dut.gc[16] = 1'b0; force dut.gc[39] = 1'b0;
+`endif
+        for (tries = 0; tries < 400 && d[7:0] !== 8'hFF; tries = tries + 1) begin #1000000; d = {30'd0, dut.ok}; if (&d[1:0]) d = 32'hFF; if (tries % 5 == 4) flags; end
         dut.u_ps.rd(16'hC, d);
         $display("%s  transceivers ready after %0d us, status %h", &dut.ok ? "ok  " : "FAIL", $time / 1000000, d);
         if (!(&dut.ok)) begin errors = errors + 1; $finish; end
         // the pattern straight into the players' memories (writing it over the bus is tested in the big simulator)
         $readmemh("code.mem", dut.u_core.g_lane[0].g_on.u_lane.u_play.code);
         $readmemh("code.mem", dut.u_core.g_lane[1].g_on.u_lane.u_play.code);
-        for (lane = 0; lane < 2; lane = lane + 1) dut.u_ps.wr(16'h100 * (lane + 1), 32'h11);     // play the code whatever the slots say, not asking to send
+        for (lane = 0; lane < 2; lane = lane + 1) begin dut.u_ps.wr(16'h100 * (lane + 1), 32'h01); $display("      lane %0d told to play", lane); end     // the player runs; nobody asks to send
+        force dut.u_core.g_lane[0].g_on.u_lane.mode = 2'd3; force dut.u_core.g_lane[1].g_on.u_lane.mode = 2'd3;
         #3000000;
         for (tries = 0; tries < 4; tries = tries + 1) for (lane = 0; lane < 2; lane = lane + 1) begin
             for (k = 0; k < 60; k = k + 1) begin @(posedge dut.clk) #1 rx[W*k +: W] = lane ? dut.rxdata[2*W-1:W] : dut.rxdata[W-1:0]; end
             now = dut.u_core.code_idx;
-            // 1100 bits: where in the pattern do they fit, and how well?
-            best = 9999; at = -1;
-            for (j = 0; j < W * (N - 60); j = j + 1) begin
-                if (rx[0 +: 64] == tx[j +: 64] || (best == 9999 && $countones(rx[0 +: 64] ^ tx[j +: 64]) < 8)) begin
-                    bad = $countones(rx[0 +: 1100] ^ tx[j +: 1100]);
-                    if (bad < best) begin best = bad; at = j; end
-                end
-            end
-            late = ((now - 60) * W - at + 2 * N * W) % (N * W);            // bits from the player's word to the receiver's
+            // 1100 bits: how much later than they were played, up to 160 words, do they fit, and how well?
+            for (k = 0; k < 220; k = k + 1) seg[W*k +: W] = code[(now - 220 + k + 2 * N) % N];      // what was played in the last 220 words
+            best = 9999; late = -1;
+            for (j = 0; j < 160 * W; j = j + 1) begin bad = $countones(rx[0 +: 1100] ^ seg[160 * W - j +: 1100]); if (bad < best) begin best = bad; late = j; end end
+            if (best >= 3) $display("      word %0d, received, first bit on the right: %h", now, rx[0 +: 240]);
             if (tries == 0) first[lane] = late;
             $display("%s  lane %0d receives the other's pattern: %0d of 1100 bits wrong, %0d bits (%0d ps) after it was played", best < 3 && late == first[lane] ? "ok  " : "FAIL", lane, best, late, late * UI);
             if (best >= 3 || late != first[lane]) errors = errors + 1;
@@ -73,6 +100,7 @@ module tb_board;
         $display("%0d errors, %0d us", errors, $time / 1000000);
         $finish;
     end
+    always #2000000 $display("      . %0d us", $time / 1000000);
     initial begin #(64'd3000000000); $display("FAIL  gave up at 3 ms"); $finish; end
 endmodule
 `default_nettype wire
