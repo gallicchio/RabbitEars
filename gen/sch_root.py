@@ -37,10 +37,10 @@ def draw(root, c, sheets, pages):
             root.text(x + G, y + 12.7 + 3.0 * k, line, size=1.5)
     r, b = lambda n: AT[n][0] + W_, lambda n: AT[n][1] + H_
     way(root, [(r("host"), 104.14), (115.57, 104.14), (115.57, 82.55), (AT["chain"][0], 82.55)], "TD", (109.22, 102.87))
-    way(root, [(r("chain"), 82.55), (AT["transmit"][0], 82.55)], "5787.5", (211.6, 80.8))
-    way(root, [(167.64, b("chain")), (167.64, 127.0), (247.65, 127.0), (247.65, AT["receive"][1])], "5575 MHz, the LO", (180.34, 125.2))
+    way(root, [(r("chain"), 82.55), (AT["transmit"][0], 82.55)], "5812.5", (211.6, 80.8))
+    way(root, [(167.64, b("chain")), (167.64, 127.0), (247.65, 127.0), (247.65, AT["receive"][1])], "5625 MHz, the LO", (180.34, 125.2))
     way(root, [(285.75, b("transmit")), (285.75, AT["receive"][1])], "from the antenna", (287.0, 125.2))
-    way(root, [(AT["receive"][0], 166.37), (r("intermediate"), 166.37)], "212.5", (212.6, 164.6))
+    way(root, [(AT["receive"][0], 166.37), (r("intermediate"), 166.37)], "187.5", (212.6, 164.6))
     way(root, [(AT["intermediate"][0], 166.37), (115.57, 166.37), (115.57, 125.73), (r("host"), 125.73)], "RD", (109.22, 124.46))
     way(root, [(63.5, b("host")), (63.5, 237.49), (AT["control"][0], 237.49)], "TX_DISABLE, I2C", (66.04, 235.7))
     way(root, [(r("transmit"), 82.55), (345.44, 82.55)], "SMA: +18 dBm", (318.77, 80.8))

@@ -238,3 +238,11 @@ You asked through another session whether both can work. The module does not car
 2. **Order one shell now, and three more after it passes the cage test?** I would.
 
 Sources: [JLCCNC design guideline](https://jlccnc.com/help/article/CNC-Machining-Design-Guideline), [JLCCNC tolerances](https://jlccnc.com/help/article/ISO-2768-Tolerance-Standards-for-CNC-Machining), [JLCCNC ordering](https://jlccnc.com/help/article/cnc-machining-ordering-guidelines), [JLCCNC threads](https://jlccnc.com/help/article/Threaded-Hole-Guideline), [JLCPCB gold fingers](https://jlcpcb.com/help/article/jlcpcb-gold-fingers), [JLCPCB panels](https://jlcpcb.com/help/article/pcb-panelization), [Linux SFP driver](https://raw.githubusercontent.com/torvalds/linux/master/drivers/net/phy/sfp.c)
+
+## Prompt 4 (2026-12-24, about 10:08)
+
+Can the RabbitEars work in a ZCU102 and Opal Kelly Brain-1 with the Syzygy SFP connectors? Obviously there would need to be custom firmware, but are there any compatibility issues? If not, start writing the firmware for each, reusing anything that makes sense to reuse from the ECP5 or between each other. There are many versions of vivado in $HOME/Xilinx and all should have a license that works with the transceivers on each board. You have written code to test these in the past. I'm not sure if it ended up in one of the DroneChirp projects or somewhere else. You pick the appropriate vivado versions. Simulate what you can.
+
+(Added while the work was under way:) The goal is not just to have the gateware and firmware ready, but to debug possible issues with the schematic and PCB.
+
+(Added at about 10:38:) OpenRouter has more credits now, and Kimi can be run.

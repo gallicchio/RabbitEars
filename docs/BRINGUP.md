@@ -41,9 +41,9 @@ Pull the I2C cable while it is armed: it stays armed. That is known; the host ru
 | Measure | How | Expect |
 |---|---|---|
 | Local oscillator at the mixer | a probe on the line beside L401's end, or the mixer's gain against the limiter's three swings | about -2 dBm at 900 mV |
-| Image | 5362.5 and 5787.5 MHz at the jack, equal power | the same gain within 1 dB: the filters pass both |
+| Image | 5437.5 and 5812.5 MHz at the jack, equal power | the same gain within 1 dB: the filters pass both |
 | Receiver's noise figure | noise source at the jack, on and off | 5 dB; 8 with the image |
-| 6000 MHz for the oscillator instead of 5575 | the host's pattern only | more drive at the mixer; judge by the noise figure |
+| 6000 MHz for the oscillator instead of 5625 | the host's pattern only | more drive at the mixer; judge by the noise figure |
 | Signal at RD against input, -100 to -30 dBm | generator at the jack | clean above about -75 dBm, noise with the signal inside it below |
 
 ## 5. The transmitter, into a load
@@ -52,9 +52,9 @@ Pull the I2C cable while it is armed: it stays armed. That is known; the host ru
 |---|---|---|
 | Attenuator at 31.75 dB, armed, then down in steps | the jack follows, dB for dB, to +17 dBm | it goes above +20 dBm |
 | Supply at the amplifier's pins while it sends (C207) | 3.15 V or more | below: raise the host's supply before anything else |
-| Harmonic at 11.575 GHz | 25 dB or more below the amplifier's own | |
+| Harmonic at 11.625 GHz | 25 dB or more below the amplifier's own | |
 | Jack with TX_DISABLE high and a carrier played | below -50 dBm | it is above: the first gate of the next board matters more |
-| Lines at 5.0 GHz and from 5350 to 5460 MHz, with the timing pattern | 20 dB or more below the strongest 100 kHz of the signal | above: the pattern's high and low bits are not equally long. 5 ps of difference is enough [an outside reviewer's calculation] |
+| Lines at 5.0 GHz and from 5350 to 5460 MHz, with the timing pattern | 20 dB or more below the strongest 100 kHz of the signal | above: the pattern's high and low bits are not equally long. 2 ps of difference is enough [`gateware/sw/patterns.py`; an outside reviewer had said 5] |
 | Time from TX_DISABLE's rise to silence | under 1 µs | |
 | Receiver, time from the end of sending | under 4 µs | |
 | Everything again with 3 dB, then nothing on the jack, at reduced power | no tone that the pattern does not explain | any such tone: an oscillation |

@@ -31,10 +31,10 @@ sheet, [INF] the SFP agreement INF-8074i, [sim] a script in `sim/`, [est] an est
 | What | Value | Why |
 |---|---|---|
 | Host line rate | 5.0 Gb/s | The pattern's nearest copy is 1.6 GHz from the carrier, where the filters are strong. At 4.0 Gb/s it is 425 MHz away; at 3.75 it is inside the filters' passband [sim] |
-| Carrier | 5787.5 MHz | the middle of 5725 to 5850 |
-| Local oscillator | 5575 MHz, below the carrier | its copy is at 4425 MHz, 27 dB down in each filter [ds, typical; 20 at least] |
-| Intermediate frequency | 212.5 MHz | 1 ps on its edge is 0.037 ps of carrier time, so the return path hardly matters |
-| Chips | 31.25 Mchip/s, MSK | A constant envelope, so the amplifier may saturate. Worst out-of-band line -20.7 dB against the FCC's -20; square BPSK chips at the same rate give -16.2 and fail [sim]. **The margin is thin**: better patterns and the real filters come next |
+| Carrier | 5812.5 MHz | inside 5725 to 5850, and with the oscillator below it both 5.0 and 2.5 Gb/s hosts can make it. Until 2026-12-24 it was 5787.5 |
+| Local oscillator | 5625 MHz, below the carrier | 9/4 of 2.5 Gb/s, so its pattern has no line near it that would beat into the IF. At 5.0 Gb/s its copy is at 4375 MHz, 27 dB down in each filter [ds, typical; 20 at least] |
+| Intermediate frequency | 187.5 MHz | the filter loses 0.5 dB more than at 212.5, its middle [sim]. 1 ps on its edge is 0.032 ps of carrier time, so the return path hardly matters |
+| Chips | 31.25 Mchip/s, MSK | A constant envelope, so the amplifier may saturate. Worst out-of-band line against the FCC's -20 dB, with patterns searched bit by bit (`gateware/sw/patterns.py`) and ideal edges: -31.0 dB at 5.0 Gb/s, -24.4 at 2.5 [sim]. High bits 2 ps longer than low ones make it -17.7 and -18.6 |
 
 ## 3. The chain
 
@@ -56,9 +56,9 @@ time. Levels from `sim/chain_budget.py`:
 | Quantity | Value |
 |---|---|
 | Out of the first limiter, near 5.8 GHz | -20 dBm at its greatest swing, 900 mV; it wakes at 600, so software sets it [ds, arithmetic] |
-| At the antenna jack | +17.1 dBm |
-| LO at the mixer | -2.2 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
-| Receiver noise figure | 5.0 dB; 8.0 with the noise at the image frequency, 5362.5 MHz, which the filters pass |
+| At the antenna jack | +17.2 dBm |
+| LO at the mixer | -1.7 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
+| Receiver noise figure | 5.0 dB; 8.0 with the noise at the image frequency, 5437.5 MHz, which the filters pass |
 | Signal to noise density at 1 km, two 2 dBi antennas | 79 dB-Hz: 0.12 ps in a 1 kHz loop, with half the time spent receiving |
 | At 10 km, a dish adding 20 dB | the same |
 | Supply | 550 mA transmitting, 298 receiving, 1.4 W average [est] |
@@ -204,10 +204,10 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    (the antenna gets +20 dBm at most, decision 4); set the thermometer's polarity
    bit; keep the 3.0 V rail's drop to a few mV (the first limiter needs 2.95 V and gets 2.955 at worst).
 10. **The FCC's rules** (47 CFR 15.247; the rule text read by the drone link's planning session on 2026-12-24, not legal advice). The link can probably run
-    without a filing, on five conditions: (a) out of band 20 dB down, which the pattern meets by 0.7 dB in simulation with ideal edges, and only if compliance
+    without a filing, on five conditions: (a) out of band 20 dB down, which the patterns meet by 11 dB (5.0 Gb/s) or 4 dB (2.5) in simulation with ideal edges, and miss if high and low bits differ by 2 ps, and only if compliance
     is shown by peak power (by average power it is 30 dB, which it does not meet); (b) above 6 dBi of antenna the power comes down dB for dB, so +12 dBm into a
     24 dBi dish on a link to a drone; (c) at most 8 dBm in any 3 kHz: never a bare carrier or a very short code at full power on the antenna; (d) the second harmonic,
-    11.575 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
+    11.625 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
     10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
 11. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants

@@ -1,0 +1,518 @@
+"""rabbit.py - drives RabbitEars modules in a host that runs our gateware: a Brain-1, a ZCU102, or the simulator. Runs on the PC; needs numpy.
+
+A Link carries text commands to sw/board/rabbit_io.c, on the board over ssh or inside the simulator. Host is one board, Lane one cage, Module what is
+plugged into it. The figures of merit and the order of things are docs/HOST_REQUIREMENTS.md's (H9 to H11).
+"""
+import json
+import os
+import subprocess
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+FC, FLO = 5812.5e6, 5625e6
+# a lane's registers (rtl/re_lane.v)
+CTRL, GT, LEN, FALL_CODE, STOP_RISE, LO_RX0, RX1_INT, SCHED, LAST_MAX, SLIP, NCO, CODE_INC, CODE_POS, STATUS, LEVEL, DATA = range(0, 64, 4)
+CAP, CAPHI, CAPADDR, CAPDATA, MEM, MEMDATA, ONES, EDGES = range(64, 96, 4)
+PLAY, RUN, SEND, FORGET, HOLD = 1, 2, 4, 8, 16
+GUARD = ["TX_DISABLE high", "allowed", "word clock runs", "slot times legal", "transceiver ready", "settled", "module present", "tripped"]
+
+
+class Fault(Exception):
+    pass
+
+
+class SshLink:
+    """The helper on a real board. argv is the whole command, for example ssh root@board /home/root/rabbit_io 43C00000 gpio"""
+    simulated = False
+
+    def __init__(self, argv):
+        self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        hello = self.p.stdout.readline()
+        if not hello.startswith("rabbit_io"):
+            raise Fault("the helper did not start: %r" % hello)
+
+    def cmd(self, s):
+        self.p.stdin.write(s + "\n")
+        self.p.stdin.flush()
+        r = self.p.stdout.readline()
+        if not r:
+            raise Fault("the board's helper has gone")
+        return r.strip()
+
+    def wait(self, seconds):
+        self.cmd("s %d" % round(seconds * 1e6))
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait(5)
+
+
+class Sim:
+    """The simulator's process. host("A") and host("B") give the two links."""
+
+    def __init__(self, a="5", b="5", **scene):
+        d = os.path.join(ROOT, "build", "sim")
+        self.p = subprocess.Popen([os.path.join(d, "rsim"), d, a, b] + ["%s=%r" % kv for kv in scene.items()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, cwd=d)
+        if self.p.stdout.readline().strip() != "rsim ready":
+            raise Fault("the simulator did not start: run gateware/sim/build.sh")
+
+    def cmd(self, s):
+        self.p.stdin.write(s + "\n")
+        self.p.stdin.flush()
+        return self.p.stdout.readline().strip()
+
+    def set(self, name, value):
+        self.cmd("! set %s %r" % (name, value))
+
+    def get(self, name):
+        return float(self.cmd("! get %s" % name))
+
+    def stats(self):
+        return dict((s.split()[0], dict(kv.split("=", 1) for kv in s.split()[1:] if "=" in kv)) for s in self.cmd("! stats").split(";") if s.strip())
+
+    def host(self, tag):
+        return SimLink(self, tag)
+
+    def close(self):
+        self.p.stdin.close()
+        self.p.wait(10)
+
+
+class SimLink:
+    simulated = True
+
+    def __init__(self, sim, tag):
+        self.sim, self.tag = sim, tag
+
+    def cmd(self, s):
+        return self.sim.cmd(self.tag + " " + s)
+
+    def wait(self, seconds):
+        self.cmd("s %d" % round(seconds * 1e6))
+
+
+class Host:
+    def __init__(self, link):
+        self.link = link
+        if self.rd(0) != 0x52425445:
+            raise Fault("register 0 is not RabbitEars'")
+        i = self.rd(4)
+        self.W, self.ifp, self.wpc, self.board = i & 255, (i >> 8) & 15, (i >> 12) & 15, (i >> 16) & 15
+        self.rate = 31.25e6 * self.wpc * self.W
+        self.fw = self.rate / self.W                                   # word clock, Hz
+        self.info = json.load(open(os.path.join(HERE, "..", "patterns", "%g" % (self.rate / 1e9), "info.json")))
+        self.N = self.info["code_words"]
+        self.D = self.wpc // 2
+        chips = np.array([int(x, 16) for x in self._mem("chips.mem")])
+        s = np.arange(self.N)
+        c = chips[s // self.wpc]
+        self.ref = np.exp(1j * np.pi / 2 * ((c >> 1) + np.where(c & 1, 1, -1) * ((s % self.wpc) + 0.5) / self.wpc))       # the code's phase, a word a sample
+        t = np.array([int(x, 16) for x in self._mem("ddc.mem")])
+        sg = lambda v: (v & 15) - (v & 16)                             # noqa: E731
+        self.ddc = (sg(t & 31) + 1j * sg(t >> 5)).reshape(self.ifp, self.W)
+        self.lane = [Lane(self, 0), Lane(self, 1)]
+
+    def _mem(self, name):
+        return open(os.path.join(HERE, "..", "patterns", "%g" % (self.rate / 1e9), name)).read().split()
+
+    def rd(self, off, n=1):
+        v = [int(x, 16) for x in self.link.cmd("r %x %d" % (off, n)).split()]
+        return v[0] if n == 1 else v
+
+    def wr(self, off, val):
+        self.link.cmd("w %x %x" % (off, val & 0xFFFFFFFF))
+
+    def feed(self, ms):
+        self.link.cmd("a %d" % ms)
+
+    def count(self):
+        lo = self.rd(0x14)
+        return lo | (self.rd(0x18) << 32)
+
+    def wait_clock(self, timeout=3.0):
+        """The word clock against the register clock: the transceiver's reference is what we think it is."""
+        gate, hz = self.rd(0x20), self.rd(0x24)
+        for _ in range(100):
+            f = self.rd(0x1C) * hz / gate
+            if abs(f / self.fw - 1) < 5e-3:
+                return f
+            self.link.wait(timeout / 1000 if self.link.simulated else timeout / 100)
+        raise Fault("word clock is %.3f MHz, not %.3f: wrong reference clock or the transceiver is not up" % (f / 1e6, self.fw / 1e6))
+
+    def load(self):
+        """The patterns and the receiver's code table into both lanes."""
+        for ln in self.lane:
+            for sel, name in ((0, "code.mem"), (1, "lo.mem"), (2, "chips.mem")):
+                w = self._mem(name)
+                ln.wr(MEM, sel << 16)
+                for k in range(0, len(w), 1000):
+                    self.link.cmd("W %x %s" % (ln.base + MEMDATA, " ".join(w[k:k + 1000])))
+
+
+class Lane:
+    def __init__(self, host, n):
+        self.h, self.n, self.base = host, n, 0x100 * (n + 1)
+        self.ctrl, self.left = 0, []
+        self.sec = lambda us: int(round(us * 1e-6 * host.fw))
+        self.f = 0.0
+
+    def rd(self, off):
+        return self.h.rd(self.base + off)
+
+    def wr(self, off, val):
+        self.h.wr(self.base + off, val)
+
+    def set_ctrl(self, on=0, off=0):
+        self.ctrl = (self.ctrl | on) & ~off
+        self.wr(CTRL, self.ctrl)
+
+    def guard(self):
+        s = self.rd(STATUS)
+        return {n: bool((s >> k) & 1) for k, n in enumerate(GUARD)}
+
+    def slots(self, sched, piece_us=None, chips=4000, listen=False):
+        """Slot times by H9. A host that drives TX_DISABLE through an open-drain transistor (board 2, the ZCU102) lifts it 0.2 to 0.35 us late: more quiet after it.
+        sched: one character a slot, T transmit, R receive, - neither."""
+        us, L = self.sec, chips * self.h.wpc
+        slow = self.h.board == 2
+        fall, code = us(1.2), us(2.4)
+        lo = L - us(0.2)
+        rise = lo - us(1.9 if slow else 1.3)
+        stop = rise - us(1.1)
+        rx0, rx1 = (0, L) if listen else (us(3.6), L - us(4.2))
+        piece = us(piece_us) if piece_us else rx1 - rx0
+        self.L, self.sched, self.piece, self.rx0, self.rx1 = L, sched, piece, rx0, rx1
+        self.set_ctrl(off=RUN | SEND)
+        for off, v in ((LEN, L), (FALL_CODE, fall | code << 16), (STOP_RISE, stop | rise << 16), (LO_RX0, lo | rx0 << 16), (RX1_INT, rx1 | piece << 16),
+                       (SCHED, sum({"T": 1, "R": 2, "-": 0}[c] << 2 * k for k, c in enumerate(sched))),
+                       (LAST_MAX, len(sched) - 1 | int((rise - fall) / self.h.fw * 1.05 * self.h.rd(0x24) / 16) << 16)):
+            self.wr(off, v)
+
+    def run(self):
+        self.h.link.cmd("d %d" % self.n)
+        self.left = []
+        self.set_ctrl(PLAY | RUN)
+
+    def slip(self, words):
+        self.wr(SLIP, words & 0xFFFFF)
+
+    # ---- the receiver
+    def tune(self, f):
+        """The baseband frequency to turn back, Hz of this host's clock, and with it the rate of the code."""
+        self.f = f
+        self.wr(NCO, int(round(f / self.h.fw * 2 ** 32)))
+        self.wr(CODE_INC, int(round(f / FC * 2 ** 32)))
+
+    def place(self, phi):
+        """The prompt correlator to stand at code word (count + phi) from the next start of this host's own code on."""
+        p = int(round(phi)) + 1 + self.h.D
+        p %= self.h.N
+        self.wr(CODE_POS, p // self.h.wpc | (p % self.h.wpc) << 10)
+
+    def records(self, limit=512):
+        """What the correlators have finished, as a structured array."""
+        v = self.h.link.cmd("d %d %d" % (self.n, limit)).split()
+        a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 12)
+        r = np.zeros(len(a), dtype=[("slot", int), ("piece", int), ("words", int), ("count", int), ("nco", float), ("pos", float), ("ones", int), ("P", complex), ("E", complex), ("L", complex)])
+        s = lambda x: (x ^ 0x80000000) - 0x80000000                    # noqa: E731
+        r["slot"], r["piece"], r["words"], r["count"] = a[:, 0] >> 28, (a[:, 0] >> 24) & 15, a[:, 0] & 0xFFFF, a[:, 1] | ((a[:, 0] >> 16) & 255) << 32
+        r["nco"], r["ones"] = a[:, 2] / 2 ** 32, a[:, 4]
+        r["pos"] = (a[:, 3] >> 22) * self.h.wpc + ((a[:, 3] >> 19) & 7) + (a[:, 3] & 0x7FFFF) / 2 ** 19 - 0.5 - self.h.D       # the prompt arm's place, words
+        for k, n in enumerate("PEL"):
+            r[n] = s(a[:, 5 + 2 * k]) + 1j * s(a[:, 6 + 2 * k])
+        return r
+
+    def capture(self, now=False):
+        """8192 (5 Gb/s) or 4096 words (2.5) of raw received bits, and the count of the first."""
+        n = 8192 if self.h.wpc == 8 else 4096
+        self.wr(CAP, 2 if now else 1)
+        for _ in range(200):
+            self.h.link.wait(100e-6 if self.h.link.simulated else 1e-3)
+            if self.rd(STATUS) & 512:
+                break
+        else:
+            raise Fault("no capture: is the lane running, and is there a receive slot?")
+        at = self.rd(CAP) | self.rd(CAPHI) << 32
+        self.wr(CAPADDR, 0)
+        w = np.concatenate([np.array([int(x, 16) for x in self.h.link.cmd("R %x %d" % (self.base + CAPDATA, 1024)).split()]) for _ in range(n // 1024)])
+        return at, w
+
+    def search(self, span=600e3, centre=0.0, plot=None):
+        """Finds the code in one period of raw bits: frequency, place, and how far the peak stands above the noise (dB, power against the mean)."""
+        h = self.h
+        at, w = self.capture()
+        w = w[:h.N]
+        b = ((w[:, None] >> np.arange(h.W)) & 1) * 2 - 1
+        c = at + np.arange(h.N)
+        z = (b * h.ddc[c % h.ifp]).sum(1)
+        t = np.arange(h.N) / h.fw
+        step = 0.5 * h.fw / h.N
+        fs = centre + step * np.arange(-int(np.ceil(span / step)), int(np.ceil(span / step)) + 1)
+        R = np.conj(np.fft.fft(h.ref))
+        best = (-1, 0, 0)
+        total = 0.0
+        for f in fs:
+            p = np.abs(np.fft.ifft(np.fft.fft(z * np.exp(-2j * np.pi * f * t)) * R)) ** 2
+            total += p.mean()
+            k = int(np.argmax(p))
+            if p[k] > best[0]:
+                best = (p[k], f, k)
+        # z[n] ~ ref[n - k]: at count c the sender's code stands at word c - at - k
+        return dict(f=best[1], phi=(-at - best[2]) % h.N, snr=10 * np.log10(best[0] * len(fs) / total), at=at)
+
+    def pull_in(self, frames=1, log=None):
+        """From the search's few kilohertz to a few hertz: phase from piece to piece, then from slot to slot."""
+        h = self.h
+        gap = 2 * self.L / h.fw
+        for rounds in range(8):
+            self.run_for(frames)
+            r = self.records()
+            r = r[r["words"] == self.piece]
+            ok = np.abs(r["P"]) > 0.35 * np.abs(r["P"]).max()
+            q = r[ok]
+            if len(q) < 4:
+                continue
+            total = q["P"] * np.exp(2j * np.pi * (q["nco"] + (q["words"] - 1) / 2 * (self.f / h.fw)))
+            mid = (q["count"] + (q["words"] - 1) / 2) / h.fw
+            same = (np.diff(q["count"]) == self.piece)
+            z = total[1:] * np.conj(total[:-1]) * np.exp(-2j * np.pi * self.f * np.diff(mid))
+            df = np.angle(z[same].sum()) / 2 / np.pi / (self.piece / h.fw)
+            f = self.f + df
+            # the periodogram over all pieces, within what the pieces allow
+            span = max(300.0, 0.02 * h.fw / self.piece)
+            fs = f + np.arange(-span, span, 0.05 / (mid[-1] - mid[0]))
+            p = np.abs(np.exp(-2j * np.pi * np.outer(fs, mid - mid[0])) @ total)
+            f = fs[np.argmax(p)]
+            d = (np.abs(q["E"]) ** 2 - np.abs(q["L"]) ** 2).sum() / (np.abs(q["E"]) ** 2 + np.abs(q["L"]) ** 2).sum()
+            if log:
+                log("   lane %d: %+.1f Hz, moved %+.1f, code early-late %+.3f, |P| %.0f" % (self.n, f, f - self.f, d, np.abs(q["P"]).mean()))
+            done = abs(f - self.f) < 0.05 / gap / 4
+            self.tune(f)
+            if done:
+                return f
+        raise Fault("lane %d did not pull in" % self.n)
+
+    def run_for(self, frames):
+        self.h.link.cmd("d %d" % self.n)
+        self.h.link.wait(frames * len(self.sched) * self.L / self.h.fw)
+
+
+ARM_N, CHAIN_OFF, ATT_LE, ATT_CLK, ATT_SI, TX_ON_S = 2, 4, 8, 16, 32, 128
+OUTPUTS = ARM_N | CHAIN_OFF | ATT_LE | ATT_CLK | ATT_SI
+
+
+class Module:
+    """The chips on the module's bus: 50 identity, 10 ADC with the control lines (ADS7128), 48 thermometer (TMP117), 44 first limiter (ONET8501P)."""
+
+    def __init__(self, lane):
+        self.lane, self.h, self.out = lane, lane.h, ARM_N | CHAIN_OFF
+
+    def i2c(self, addr, data=(), n=0):
+        r = self.h.link.cmd("i %d %x %d %s" % (self.lane.n, addr, n, " ".join("%02x" % b for b in data))).split()
+        if not r or r[0] != "ok":
+            raise Fault("lane %d: nobody answers at I2C address %02x" % (self.lane.n, addr))
+        return [int(x, 16) for x in r[1:]]
+
+    def adc(self, reg, val=None):
+        if val is None:
+            self.i2c(0x10, (0x10, reg))
+            return self.i2c(0x10, (), 1)[0]
+        self.i2c(0x10, (0x08, reg, val))
+
+    def outputs(self, on=0, off=0):
+        self.out = (self.out | on) & ~off
+        self.adc(0x0B, self.out)
+
+    def identity(self):
+        b = self.i2c(0x50, (0,), 96)
+        if sum(b[:63]) & 255 != b[63] or sum(b[64:95]) & 255 != b[95]:
+            raise Fault("lane %d: the identity's check codes are wrong" % self.lane.n)
+        t = lambda a, z: bytes(b[a:z]).decode("ascii", "replace").strip()                    # noqa: E731
+        return dict(vendor=t(20, 36), part=t(40, 56), rev=t(56, 60), serial=t(68, 84))
+
+    def attenuate(self, dB):
+        code = int(round(dB * 4))
+        if not 0 <= code <= 127:
+            raise ValueError(dB)
+        for k in range(8):                                             # the least bit first, D7 = 0
+            bit = ATT_SI if (code >> k) & 1 else 0
+            self.outputs(bit, ATT_CLK | ATT_LE | (ATT_SI ^ bit))
+            self.outputs(ATT_CLK)
+        self.outputs(off=ATT_CLK)
+        self.outputs(ATT_LE)
+        self.outputs(off=ATT_LE | ATT_SI)
+
+    def temperature(self):
+        a, b = self.i2c(0x48, (0,), 2)
+        v = a << 8 | b
+        return (v - (v >> 15 << 16)) * 0.0078125
+
+    def limiter(self, reg, val=None):
+        if val is None:
+            return self.i2c(0x44, (reg,), 1)[0]
+        self.i2c(0x44, (reg, val))
+
+    def sending(self):
+        """What the interlock says now (TX_ON through R509)."""
+        return bool(self.adc(0x0D) & TX_ON_S)
+
+    def expect(self, what, got, want):
+        if got != want:
+            raise Fault("lane %d: %s is %r, not %r" % (self.lane.n, what, got, want))
+
+    def bring_up(self):
+        """H10, (a) to (e): everything but the permission to send. The chain plays from here on."""
+        self.lane.set_ctrl(off=SEND)
+        g = self.lane.guard()
+        self.expect("TX_DISABLE at the pin", g["TX_DISABLE high"], True)
+        who = self.identity()
+        if who["vendor"] != "RabbitEars radio":
+            raise Fault("lane %d holds %r, not a RabbitEars: nothing in it was touched" % (self.lane.n, who["vendor"]))
+        self.out = ARM_N | CHAIN_OFF
+        self.adc(0x0B, self.out)                                       # the values first: the output register wakes as 0, which would arm
+        self.expect("the ADC's output register", self.adc(0x0B), self.out)
+        self.adc(0x09, OUTPUTS)                                        # push-pull
+        self.adc(0x07, OUTPUTS)                                        # outputs
+        self.adc(0x05, OUTPUTS | TX_ON_S)                              # digital pins, from here on they drive
+        self.expect("ARM_N and CHAIN_OFF read back", self.adc(0x0D) & (ARM_N | CHAIN_OFF), ARM_N | CHAIN_OFF)
+        self.expect("TX_ON", self.sending(), False)
+        self.attenuate(31.75)
+        self.limiter(3, 3)
+        self.expect("the limiter's swing", self.limiter(3) & 3, 3)
+        self.i2c(0x48, (2, 0x28, 0x00))                                # 80 C and 70 C, then T/nA and POL: TX_FAULT high when too hot
+        self.i2c(0x48, (3, 0x23, 0x00))
+        self.i2c(0x48, (1, 0x02, 0x38))
+        self.expect("the thermometer's setting", self.i2c(0x48, (1,), 2)[1] & 0x18, 0x18)
+        self.lane.set_ctrl(PLAY)
+        self.outputs(off=CHAIN_OFF)
+        return who
+
+    def arm(self, attenuation):
+        self.attenuate(attenuation)
+        self.outputs(off=ARM_N)
+        self.expect("TX_ON with TX_DISABLE high", self.sending(), False)
+        self.lane.set_ctrl(FORGET)
+        self.lane.set_ctrl(off=FORGET)
+        self.h.link.cmd("x %d 1" % self.lane.n)
+        self.lane.set_ctrl(SEND)
+
+    def disarm(self):
+        self.lane.set_ctrl(off=SEND)
+        self.outputs(ARM_N)
+        self.expect("TX_ON", self.sending(), False)
+        self.h.link.cmd("x %d 0" % self.lane.n)
+
+
+CALL, ANSWER = "TRTRTRTRTRTRTR-R", "RTRTRTRTRTRTRTRT"      # A's sixteen slots, one left out so that B can tell where they begin; and B's
+
+
+def frame(lane, r, phi):
+    """Where the caller's frame begins, seen by a lane that only listens in pieces of one code period: the count at the start of its slot 0, and how much
+    better that fits than the next best. The caller's slots begin at its code's word 0, so only whole code periods are open."""
+    h, size = lane.h, len(CALL) * lane.L
+    s, c = np.abs(r["P"]), r["count"]
+    s = s / s.max()
+    zero = int(c[0] + (-(c[0] + phi)) % h.N)                           # a word 0 of the caller's code
+    edge = np.concatenate([[0], np.cumsum([1.0 if (CALL[k // 128] == "T" and 2.4 / 128 < (k % 128 + 0.5) / 128 < 124.8 / 128) else 0.0 for k in range(16 * 128)])])
+    upto = lambda x: np.interp(x % size, np.linspace(0, size, 16 * 128 + 1), edge) + np.floor(x / size) * edge[-1]              # noqa: E731
+    fit = []
+    for k in range(size // h.N):
+        x = c - (zero + k * h.N)
+        want = (upto(x + r["words"]) - upto(x)) / (16 * 128) * size / r["words"]
+        fit.append(np.mean((s - want) ** 2))
+    o = np.argsort(fit)
+    return zero + int(o[0]) * h.N, fit[o[1]] / fit[o[0]]
+
+
+def join(a, b, log=print, quick=False):
+    """Lane a calls, lane b listens, finds it, answers in the gaps, and a finds the answer. Both modules are up and armed. Afterwards both receive every slot."""
+    code = a.h.N / a.h.fw * 1e6                                        # one code period, us
+    a.slots(CALL)
+    b.slots("R", piece_us=code, listen=True)
+    a.run()
+    b.run()
+    a.set_ctrl(SEND)
+    a.h.link.wait(0.6e-3)
+    for tries in range(12):                                            # b does not know the slots yet: its look may fall into a gap
+        m = b.search()
+        if m["snr"] > 13:
+            break
+        b.h.link.wait(0.1e-3)
+    else:
+        raise Fault("nothing heard: the best peak is %.1f dB above the mean" % m["snr"])
+    log("b hears a: %+.0f Hz (%+.1f ppm), code at word %d, %.1f dB, try %d" % (m["f"], m["f"] / FC * 1e6, m["phi"], m["snr"], tries + 1))
+    b.tune(m["f"])
+    b.place(m["phi"])
+    b.h.link.wait(0.1e-3)
+    b.slots("R", piece_us=code / 4, listen=True)
+    b.run()
+    f = b.pull_in(frames=16, log=log)
+    b.slots("R", piece_us=code, listen=True)
+    b.run()
+    b.run_for(40)
+    r = b.records()
+    on = r[np.abs(r["P"]) > 0.7 * np.abs(r["P"]).max()]
+    phi = (on["pos"] - on["count"])[-1] % b.h.N
+    begin, sure = frame(b, r, int(round(phi)))
+    log("a's frame begins at b's count %d; the next best place fits %.0f times worse" % (begin, sure))
+    b.slots(ANSWER, piece_us=code)
+    b.run()
+    b.run_for(1.2)
+    align(b, begin, log)
+    b.set_ctrl(SEND)
+    a.h.link.wait(0.3e-3)
+    centre = -f * a.h.fw / b.h.fw if a.h.fw == b.h.fw else -f
+    for tries in range(12):
+        m = a.search(span=40e3, centre=centre)
+        if m["snr"] > 13:
+            break
+    else:
+        raise Fault("a does not hear the answer: %.1f dB" % m["snr"])
+    log("a hears b: %+.0f Hz, code at word %d, %.1f dB" % (m["f"], m["phi"], m["snr"]))
+    a.tune(m["f"])
+    a.place(m["phi"])
+    a.slots(CALL, piece_us=code / 4)
+    b.records()
+    return f
+
+
+def slot_start(lane):
+    """The count at which the lane's frame began, from its last whole records."""
+    r = lane.records()
+    k = -1
+    return int(r["count"][k] - lane.rx0 - r["piece"][k] * lane.piece - r["slot"][k] * lane.L)
+
+
+def align(lane, begin, log=print):
+    size = len(lane.sched) * lane.L
+    off = (begin - slot_start(lane)) % size
+    if off > size // 2 and size - off < 500:
+        off -= size
+    if off:
+        lane.slip(off)
+        lane.run_for(2.2)
+    left = (begin - slot_start(lane) + size // 2) % size - size // 2
+    log("slots moved by %d words; %d left" % (off, left))
+    if abs(left) > 200:
+        raise Fault("the slots did not line up")
+
+
+def phases(lane, r):
+    """Each record's middle (s of this host's clock), carrier phase (turns, unwrapped along the tuned frequency), code place (s of the sender's clock less
+    this one's, within one code period), and amplitude."""
+    h, inc = lane.h, lane.f / lane.h.fw
+    half = (r["words"] - 1) / 2
+    t = (r["count"] + half) / h.fw
+    ph = np.angle(r["P"]) / 2 / np.pi + r["nco"] + half * inc - lane.f * t
+    ph = np.unwrap(ph, period=1) + lane.f * t
+    e, l = np.abs(r["E"]), np.abs(r["L"])
+    amp = np.abs(r["P"])
+    d = (e - l) / (e + l) * SLOPE * h.wpc
+    code = (r["pos"] + d - r["count"]) / h.fw                          # the prompt arm's place, and where the peak is beside it
+    return t, ph, code, amp
+
+
+SLOPE = 0.9                                                            # chips by which (early - late) / (early + late) moves; from the simulator, tb/test_link.py checks it

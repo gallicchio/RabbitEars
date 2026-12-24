@@ -63,30 +63,6 @@
 		)
 		(uuid "10fc0ae7-84e1-5f39-cc9d-55b626fd54af")
 	)
-	(text "5787.5"
-		(exclude_from_sim no)
-		(at 212.09 81.28 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-				(color 110 20 20 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "219562f9-d076-4087-0d19-283e0009b094")
-	)
-	(text "212.5"
-		(exclude_from_sim no)
-		(at 212.09 165.1 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-				(color 110 20 20 1)
-			)
-			(justify left bottom)
-		)
-		(uuid "460651be-5786-144d-a90c-34ec6ee32fc9")
-	)
 	(text "Second switch, two amplifiers, balun, mixer."
 		(exclude_from_sim no)
 		(at 231.14 160.02 0)
@@ -97,6 +73,18 @@
 			(justify left bottom)
 		)
 		(uuid "4a4b5294-e288-9fde-0b5a-13125aa6d714")
+	)
+	(text "5625 MHz, the LO"
+		(exclude_from_sim no)
+		(at 180.34 125.73 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "4e2ba87b-2d4d-5fc0-dbe6-b9b771dc3f94")
 	)
 	(text "SMA: +18 dBm"
 		(exclude_from_sim no)
@@ -165,6 +153,18 @@
 			(justify left bottom)
 		)
 		(uuid "638f42ec-6be3-a21e-26d4-cd6c06d1b57a")
+	)
+	(text "5812.5"
+		(exclude_from_sim no)
+		(at 212.09 81.28 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "63e23bee-9ff7-f519-03b5-c5662a4a4e4b")
 	)
 	(text "TX_DISABLE, I2C"
 		(exclude_from_sim no)
@@ -293,6 +293,17 @@
 		)
 		(uuid "cf8bfc09-7120-748d-3c6b-f8f5b509962c")
 	)
+	(text "187.5 MHz: lattice, band-pass, 20 dB, one bit"
+		(exclude_from_sim no)
+		(at 127 160.02 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "d0e2ae79-1621-4b13-1669-14358debff73")
+	)
 	(text "One antenna, one carrier: the two ends take turns, about 100 us each. Every box is a sheet."
 		(exclude_from_sim no)
 		(at 20.32 33.02 0)
@@ -328,17 +339,6 @@
 		)
 		(uuid "d9a0e5b1-d347-cd2f-915c-98f1aa3fc741")
 	)
-	(text "212.5 MHz: lattice, band-pass, 20 dB, one bit"
-		(exclude_from_sim no)
-		(at 127 160.02 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-			)
-			(justify left bottom)
-		)
-		(uuid "df6f63eb-cb39-5071-284c-783553a2649f")
-	)
 	(text "The IF and the limiter"
 		(exclude_from_sim no)
 		(at 127 153.67 0)
@@ -351,9 +351,9 @@
 		)
 		(uuid "ec6494a5-db37-ad1e-8853-0213f19a4406")
 	)
-	(text "5575 MHz, the LO"
+	(text "187.5"
 		(exclude_from_sim no)
-		(at 180.34 125.73 0)
+		(at 212.09 165.1 0)
 		(effects
 			(font
 				(size 1.5 1.5)
@@ -361,7 +361,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f70b95cc-ac44-bccd-5659-674f3347300e")
+		(uuid "f3f60db0-b432-b741-0a4f-8ce2b7431ff7")
 	)
 	(polyline
 		(pts

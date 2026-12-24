@@ -1732,7 +1732,7 @@
 	(text_box "SKY65404-31: 13 dB, 1 dB noise. The 0.5\npF stands on the input's own pad: 4 mm\naway it cost CostasLink 15 dB. No sheet\nsays whether these pins carry DC or the\nfilters pass it: hence a block at every\none." (exclude_from_sim no) (at 185.4200 147.3200 0) (size 48.2600 13.9700)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "4567a615-ae52-f5f3-6873-c0fbac94052d"))
-	(text_box "In a transmit slot the pattern is the coded 5787.5\nMHz signal and goes down through 75 ohm to the\nattenuator. In a receive slot it is a 5575 MHz tone,\nthe mixer's local oscillator, and goes right." (exclude_from_sim no) (at 284.4800 55.8800 0) (size 57.1500 10.1600)
+	(text_box "In a transmit slot the pattern is the coded 5812.5\nMHz signal and goes down through 75 ohm to the\nattenuator. In a receive slot it is a 5625 MHz tone,\nthe mixer's local oscillator, and goes right." (exclude_from_sim no) (at 284.4800 55.8800 0) (size 57.1500 10.1600)
 		(margins 0.9525 0.9525 0.9525 0.9525) (stroke (width 0) (type default))
 		(fill (type color) (color 255 255 194 1)) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "d5fb1232-efd5-2570-88db-d271db659974"))
 	(text_box "TD: 5.0 Gb/s, 100 ohm, 500\nto 2400 mVpp" (exclude_from_sim no) (at 30.4800 76.2000 0) (size 33.0200 6.3500)

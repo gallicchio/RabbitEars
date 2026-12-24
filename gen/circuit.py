@@ -198,7 +198,7 @@ def control(c):
     c.two("R507", R("10k"), "ATT_SI", "GND")
     c.two("R508", R("100k"), "RATE_SEL", "GND")                          # INF-8074i table 1, note 4: more than 30 k
     c.two("R511", R("100k"), "RS1", "GND")
-    c.add("U501", lib.gate("nor"), A="TX_DISABLE", B="ARM_N", Y="TX_ON", VCC="3V0", GND="GND")
+    c.add("U501", lib.gate("nor"), A="TX_DISABLE", B="ARM_N", In1="GND", Y="TX_ON", VCC="3V0", GND="GND")     # Schmitt inputs: a host may drive TX_DISABLE slowly
     # RX_ON falls with TX_ON's rise (through D501) but rises 1.5 to 3 us after its fall: the power amplifier takes up to 0.8 us to fall
     # silent (TQP5525, page 2), and the switches move in 0.5 us (BGS12SN6, table 6)
     c.add("D501", lib.schottky(), K="RX_WAIT", A="TX_ON")
@@ -270,7 +270,7 @@ def interlock(c):
     """The truth table, from the netlist and not from the comments: TX_ON for each pair of inputs, and who listens."""
     nor, inv = c.parts["U501"], c.parts["U502"]
     n = lambda i, pin: i.net[i.type.by_name[pin][0].num]
-    assert (n(nor, "A"), n(nor, "B"), n(nor, "Y")) == ("TX_DISABLE", "ARM_N", "TX_ON") and "1G02" in nor.type.value
+    assert (n(nor, "A"), n(nor, "B"), n(nor, "Y")) == ("TX_DISABLE", "ARM_N", "TX_ON") and "1G57" in nor.type.value and n(nor, "In1") == "GND"
     d, r = c.parts["D501"], c.parts["R512"]
     assert (n(inv, "A"), n(inv, "Y")) == ("RX_WAIT", "RX_ON") and "1G14" in inv.type.value
     assert (n(d, "A"), n(d, "K")) == ("TX_ON", "RX_WAIT") and set(r.net.values()) == {"TX_ON", "RX_WAIT"}
@@ -292,7 +292,7 @@ def interlock(c):
         "U203": {"1": "RX_1", "3": "PA_SW", "5": "ANT_1", "6": "RX_ON"},
         "U301": {"1": "RX_2", "3": "RX_LOAD", "5": "RX_1", "6": "RX_ON"},
         "U304": {"5": "RX_ON", "10": "IF_N", "11": "IF_P", "16": "GND", "17": "GND"},
-        "U501": {"1": "TX_DISABLE", "2": "ARM_N", "4": "TX_ON"},
+        "U501": {"1": "GND", "2": "GND", "3": "TX_DISABLE", "4": "TX_ON", "5": "3V0", "6": "ARM_N"},
         "U502": {"2": "RX_WAIT", "4": "RX_ON"},
         "U503": {"16": "ARM_N", "1": "CHAIN_OFF"},
     }.items():

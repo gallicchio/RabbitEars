@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import model as M                                                       # noqa: E402
 
-FC, FL = 5.7875e9, 5.575e9
+FC, FL = 5.8125e9, 5.625e9
 RAW, KEPT = os.environ.get("FIELD_BASE"), os.path.join(HERE, "results")
 dB = lambda v: 20 * np.log10(np.abs(v) + 1e-12)                         # noqa: E731
 

@@ -43,7 +43,7 @@ N, OUT = BI.NAME, BI.RELEASE
 LAYERS = "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
 HAND = {"J2": "the SMA jack: made for a 1.57 mm board, soldered by hand with 0.57 mm shims under its lower legs"}
 TWO_ENDS = re.compile(r"^(R|C|L)_0\d\d\d_")                              # no way round to get wrong
-MODEL = {"C114953": "BGS12SN6E6327XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF"}   # the full order code of the same part
+MODEL = {"C548392": "74LVC1G57GW,125", "C114953": "BGS12SN6E6327XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF"}   # the full order code of the same part
 BY_NUMBER = {"LQW15ANR12J00D": 120e-9}  # Murata R12; C113123's description omits the inductance
 SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6}
 

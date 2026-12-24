@@ -73,13 +73,13 @@ bell has 32 cores and 122 GB, shared with other long jobs, and tonight it is bus
 **RabbitEars is a 5.8 GHz radio head in an SFP module.** Two of them, each in a White Rabbit capable host with a drone's FPV antenna screwed on, are to keep the two
 hosts' clocks together by two-way time transfer while one moves: 5 ps rms, 20 ps over a flight, 1 km between plain antennas, 30 m/s, 3 g.
 
-- **There is no FPGA and no oscillator in it.** The host's transceiver plays a one-bit pattern at 5.0 Gb/s. A tone in the pattern has an image at 5787.5 MHz, which
-  the module's filters keep: in a transmit slot it is the signal, in a receive slot the same chain makes the mixer's local oscillator (5575 MHz).
+- **There is no FPGA and no oscillator in it.** The host's transceiver plays a one-bit pattern at 5.0 Gb/s. A tone in the pattern has an image at 5812.5 MHz, which
+  the module's filters keep: in a transmit slot it is the signal, in a receive slot the same chain makes the mixer's local oscillator (5625 MHz).
 - **One antenna, one carrier, the two directions in turn,** in slots of about 100 µs, so that the path is the same both ways.
 - **Chain:** limiting amplifier (ONET8501P), band-pass, LNA, band-pass, LNA, resistive tap; to the mixer's LO, or through a step attenuator (PE43711) and the power amplifier
-  (TQP5525) to a switch, a filter and the SMA jack. Receive: two switches, LNA, filter, LNA, balun, mixer (LTC5510), a 212.5 MHz IF chain, a second limiter, and so to the host's receiver.
+  (TQP5525) to a switch, a filter and the SMA jack. Receive: two switches, LNA, filter, LNA, balun, mixer (LTC5510), a 187.5 MHz IF chain, a second limiter, and so to the host's receiver.
 - **It must radiate nothing unless it was armed over I2C and the host holds TX_DISABLE low,** in any host, in every state.
-- **48 x 11 mm of parts on both sides of a 53.3 x 11.4 x 1.0 mm board,** six layers, 136 parts, assembled by JLCPCB; contacts to the SFP agreement (INF-8074i). The shell is two milled parts.
+- **48 x 11 mm of parts on both sides of a 53.3 x 11.4 x 1.0 mm board,** six layers, 135 parts, assembled by JLCPCB; contacts to the SFP agreement (INF-8074i). The shell is two milled parts.
 - **All of it is made by scripts** in `gen/` and `mech/`: read them as well as what they make.
 
 Read in this order: `PLAN.md`, `docs/HOST_REQUIREMENTS.md` (what the host's board and gateware promise), `gen/circuit.py`, `docs/RESEARCH_2026-12-23.md`, `gen/copper.py`, `mech/ORDER.md`,
@@ -88,8 +88,8 @@ Read in this order: `PLAN.md`, `docs/HOST_REQUIREMENTS.md` (what the host's boar
 **The claim to break.** Order five boards, four assembled, and two shells from these files. Then:
 
 1. Each module is found by an SFP host, draws its power without upsetting the host, and radiates nothing until it is armed and enabled.
-2. In a host that keeps `docs/HOST_REQUIREMENTS.md`, it sends +17 dBm (±3) at 5787.5 MHz at the jack, and stops within 1 µs.
-3. It receives with a noise figure of 6 dB or better, and hands the host a clean square wave at 212.5 MHz.
+2. In a host that keeps `docs/HOST_REQUIREMENTS.md`, it sends +17 dBm (±3) at 5812.5 MHz at the jack, and stops within 1 µs.
+3. It receives with a noise figure of 6 dB or better, and hands the host a clean square wave at 187.5 MHz.
 4. Nothing oscillates, with the shell closed or open, with any antenna or none, in either slot and in the change between them.
 5. Nothing in it is overstressed: by its own transmitter, by another module's a metre away, or by an open or shorted antenna jack.
 6. Its delays are stable or symmetrical enough that the calibration `PLAN.md` describes can reach the 5 ps.
@@ -122,6 +122,17 @@ tables in the report. "The model's check passes" is not an answer: `gen/lib.py`'
 
 **Nothing is measured.** The simulations were written by the board's author: a model can be wrong in the same way as the design it checks. Recompute what matters with your own.
 
+**New since the first round of reviews (2026-12-24, before 09:00), and so read by nobody but the author:**
+
+- **U501 is another gate:** 74LVC1G57 in SOT-363, wired as a NOR with Schmitt inputs, because one host's TX_DISABLE rises at 210 ns/V (`sim/host_edges.py`). Its pins, its truth table, its footprint and the copper
+  around it are new. Check the interlock again from the data sheet.
+- **The frequencies moved** by the host's patterns alone: carrier 5812.5 MHz, oscillator 5625, IF 187.5 (they were 5787.5, 5575 and 212.5). Levels, filters and matches were computed again, not laid out again.
+- **Two Xilinx hosts** are to run it, a ZCU102 and a Brain-1 with SYZYGY's pod: `docs/HOSTS_XILINX.md` says what they do to the contacts. Break it: is there a state of either host in which the module is hurt, or sends unasked?
+- **The gateware** is in `gateware/` (its simulator, `gateware/sim/`, joins the module's own netlist with models of its chips). It is unfinished: judge the board, and the rules in `gateware/rtl/re_slots.v` and
+  `re_guard.v` that protect it, not the rest.
+
+The findings of the first round are in `design_reviews/GRADES_2026-12-24.md`. **Do not read that file until your own list is written;** then compare, and report only what is new or what was graded wrongly.
+
 ## 6. Known or decided: do not spend time finding these again
 
 - **Decided by the owner:** a radio head only, no FPGA (a later board may be a full module); 5.8 GHz and SMA FPV antennas; one antenna; the limiting amplifier; the arming rule; two milled shell parts;
@@ -147,7 +158,7 @@ In the order of what a mistake would cost.
 - **A5. The two limiters:** strapping, bandwidth settings, their registers at power-up, one bus address, the offset loop's capacitors, swing with 3.0 V.
 
 **B. Does it do what it is for?**
-- **B1. The idea.** A one-bit pattern at 5.0 Gb/s whose image is the carrier: level, spurs, what jitter and edge shape do, what the limiter adds. Is 5575 MHz a good LO, and does its residue leave the antenna in a receive slot?
+- **B1. The idea.** A one-bit pattern at 5.0 Gb/s whose image is the carrier: level, spurs, what jitter and edge shape do, what the limiter adds. Is 5625 MHz a good LO, and does its residue leave the antenna in a receive slot?
 - **B2. Gain and stability.** 56 dB from the first LNA to the jack in 30 mm, inside a metal box: loops through copper, supplies, ground, the shell and the switches. Out of band too: the LNAs have gain from below 1 GHz to beyond 6.
 - **B3. The matches** at the LNAs' inputs, mixer RF and LO, balun, attenuator, PA, jack. Take the parts' own numbers.
 - **B4. The IF chain:** lattice, filter, gain block, pads, limiter: values, supply feed, level with no signal, group delay and how it moves with temperature.

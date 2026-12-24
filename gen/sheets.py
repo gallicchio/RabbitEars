@@ -120,8 +120,8 @@ def chain(c):
              "- It runs from the quiet 3.0 V: its delay is in the clock.", cols=48, dy=2 * G)
     about(f, "TDK DEA165538BT-2236B1-H: 5.15 to 5.925 GHz, 1.2 dB. Two of them take off the pattern's copies, 1.6 GHz away.", cols=34, dy=8 * G)
     about(a, "SKY65404-31: 13 dB, 1 dB noise. The 0.5 pF stands on the input's own pad: 4 mm away it cost CostasLink 15 dB. No sheet says whether these pins carry DC or the filters pass it: hence a block at every one.", cols=40, dy=8 * G)
-    note(xn - 20 * G, y - 24 * G, "In a transmit slot the pattern is the coded 5787.5 MHz signal and goes down through 75 ohm to the attenuator. In a receive slot it is "
-         "a 5575 MHz tone, the mixer's local oscillator, and goes right.", cols=52)
+    note(xn - 20 * G, y - 24 * G, "In a transmit slot the pattern is the coded 5812.5 MHz signal and goes down through 75 ohm to the attenuator. In a receive slot it is "
+         "a 5625 MHz tone, the mixer's local oscillator, and goes right.", cols=52)
     sig(30.48, y - 16 * G, "TD: 5.0 Gb/s, 100 ohm, 500 to 2400 mVpp", cols=26)
     sig(xn + G, y - 9 * G, "-2.2 dBm at the mixer (computed)", cols=20)
 
@@ -195,7 +195,7 @@ def transmit(c):
 
 
 def receive(c):
-    title(20.32, 20.32, "Receive: a second switch, two amplifiers, and the mixer down to 212.5 MHz")
+    title(20.32, 20.32, "Receive: a second switch, two amplifiers, and the mixer down to 187.5 MHz")
     y = 96.52
     s = chip("U301", 38.1, y, pin="RFIN")
     left_port((38.1, y), "RX_1")
@@ -259,12 +259,12 @@ def receive(c):
     about(t, "HHM1752A2, 50 to 200 ohm. 0.8 nH in each leg and 0.3 pF bring 200 ohm to the mixer's 42 + j22: 0.7 dB lost, 2.5 without them (computed). The two legs "
              "are exchanged, which turns the IF over and changes nothing else.", cols=46, dy=12 * G)
     about(m, "LTC5510, active mixer. Its sheet specifies the input to 3 GHz and shows it working to 6 (page 26, at 5 V). 1 k sets 90 mA at 3.3 V.\n"
-             "- LO 5575 MHz, below the signal. The image is at 5362.5 MHz, inside the filters: it costs 3 dB of noise.", cols=48, dy=3 * G)
+             "- LO 5625 MHz, below the signal. The image is at 5437.5 MHz, inside the filters: it costs 3 dB of noise.", cols=48, dy=3 * G)
     about(a, "RX_ON high turns both amplifiers and the mixer on.", cols=30, dy=9 * G)
 
 
 def intermediate(c):
-    title(20.32, 20.32, "The 212.5 MHz IF: a lattice, a band-pass, 20 dB, and one bit back to the host")
+    title(20.32, 20.32, "The 187.5 MHz IF: a lattice, a band-pass, 20 dB, and one bit back to the host")
     y = 101.6
     x = 35.56
     yn = y + 12 * G
@@ -337,11 +337,11 @@ def intermediate(c):
     finish(u)
     note(35.56, y + 22 * G, "The lattice, L402, C401, L403 and C402, brings the mixer's 244 ohm to 50 ohm and makes one line of its pair. L401 and L403 carry the mixer's "
          "32 mA a side.", cols=48)
-    note(x - 34 * G, y + 22 * G, "Band-pass, three sections, 120 MHz wide. With the lattice 1.8 dB is lost at 212.5 MHz and 34 dB at 100 and at 400 MHz (computed).", cols=44)
+    note(x - 34 * G, y + 22 * G, "Band-pass, three sections, 120 MHz wide. With the lattice 2.3 dB is lost at 187.5 MHz and 34 dB at 100 and at 400 MHz (computed).", cols=44)
     about(a, "TRF37D73: 20 dB. Off while transmitting (PWDN high).", cols=34, dy=3 * G)
     about(u, "The second limiter, at its lowest bandwidth, 2.2 GHz (RATE 0, 0): one bit goes back to the host, 600 mVpp. Its registers are not used: both limiters have "
              "the one address, so this one is off the bus. LOS high: little is heard.", cols=52, dy=3 * G)
-    sig(x + 34 * G, y2 - 9 * G, "RD: a square wave near 212.5 MHz, 100 ohm, 600 mVpp. Not NRZ data", cols=30)
+    sig(x + 34 * G, y2 - 9 * G, "RD: a square wave near 187.5 MHz, 100 ohm, 600 mVpp. Not NRZ data", cols=30)
     note(e[0] + 9 * G, y - 14 * G, "3 dB, which keeps the amplifier's largest output inside the limiter's 2.5 V limit.", cols=30)
 
 
@@ -493,6 +493,6 @@ ALL = [
     ("chain", "the common chain", "The host's pattern, edges remade, filtered and amplified: the signal, or the mixer's LO.", chain),
     ("transmit", "transmit and antenna", "Attenuator, power amplifier, switch, filter, SMA jack.", transmit),
     ("receive", "receive and mixer", "Second switch, two amplifiers, balun, mixer.", receive),
-    ("intermediate", "the IF and the limiter", "212.5 MHz: lattice, band-pass, 20 dB, one bit back to the host.", intermediate),
+    ("intermediate", "the IF and the limiter", "187.5 MHz: lattice, band-pass, 20 dB, one bit back to the host.", intermediate),
     ("control", "control and interlock", "What lets it transmit; the ADC and GPIO, the identity, the thermometer.", control),
 ]

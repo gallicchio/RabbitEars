@@ -165,16 +165,19 @@ def trf37d73():
 
 
 def gate(kind):
-    """SOT-353/SC-70-5. Inputs take 5.5 V whatever the supply. Levels at 3 V, light load."""
+    """Inputs take 5.5 V whatever the supply. Levels at 3 V, light load. The NOR is a configurable gate, SOT-363, Y = In2 ? In1 : not In0, with In1 on
+    ground (Nexperia 74LVC1G57, tables 3 and 4 and figure 8): its inputs are real Schmitt triggers, 0.50 V of hysteresis at least at 3.0 V (table 12). The
+    plain 74LVC1G02 that stood here until 2026-12-24 wants edges faster than 10 ns/V; the ZCU102 pulls TX_DISABLE up through 4.7 k behind a
+    transistor, about 240 ns/V (docs/HOSTS_XILINX.md)."""
     i = dict(vih=Level(v=2.0), vil=Level(v=0.8), abs_v=5.5, above_rail=1e9)
     o = dict(voh=Level(below=0.1), vol=Level(v=0.1))
     if kind == "nor":
-        pins = [Pin(1, "A", IN, "VCC", **i), Pin(2, "B", IN, "VCC", **i), Pin(3, "GND", GND), Pin(4, "Y", OUT, "VCC", **o), Pin(5, "VCC", PWR)]
-        v, code = "SN74LVC1G02DCKR", "C113520"
+        pins = [Pin(1, "In1", IN, "VCC", **i), Pin(2, "GND", GND), Pin(3, "A", IN, "VCC", **i), Pin(4, "Y", OUT, "VCC", **o), Pin(5, "VCC", PWR), Pin(6, "B", IN, "VCC", **i)]
+        v, code = "74LVC1G57GW", "C548392"
     else:
         pins = [Pin(1, "NC", NC), Pin(2, "A", IN, "VCC", **i), Pin(3, "GND", GND), Pin(4, "Y", OUT, "VCC", **o), Pin(5, "VCC", PWR)]
         v, code = "SN74LVC1G14DCKR", "C35740"
-    return _part(v, pins, code, v, {"nor": "NOR gate", "inv": "Schmitt inverter"}[kind],
+    return _part(v, pins, code, v, {"nor": "NOR gate, Schmitt inputs", "inv": "Schmitt inverter"}[kind],
                  supplies={"VCC": dict(vmin=1.65, vmax=5.5, absmax=6.5)}, current={"VCC": 0.01})
 
 

@@ -8,8 +8,8 @@ Every number has its source in the third column of the tables below: [ds] a data
 """
 import math
 
-FC = 5787.5            # MHz, carrier
-LO = 5575.0            # MHz, local oscillator: low side, so that its pattern's copy (4425 MHz) is where the filters are strong
+FC = 5812.5            # MHz, carrier
+LO = 5625.0            # MHz, local oscillator: low side, so that its pattern's copy (4375 MHz) is where the filters are strong
 RATE = 5000.0          # Mb/s, the host's line rate
 IF = FC - LO
 
