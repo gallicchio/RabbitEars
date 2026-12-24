@@ -89,6 +89,8 @@ Stock is JLCPCB's on 2026-12-23.
   switch opens. The first receive amplifier may see +10 dBm when off [ds]; two switches leave it
   about -33 dBm.
 - **The contacts are staggered,** ground first, then power, then signals [INF figure 2].
+- **No via stands in a contact** (`gen/copper.py`, `contacts()`): the host's springs slide over them. JLCPCB plates them with ENIG, not with the hard gold that the
+  agreement calls typical, so they are for tens of insertions, not hundreds [est].
 - **The board is 1.0 mm thick, and 9.2 mm wide at the contacts** [INF table 1: 9.2 ± 0.1].
 
 ## 6. Ethernet over the link

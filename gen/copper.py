@@ -81,6 +81,7 @@ BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 
 # the router may cross these two necks of the supplies but not put a via in them
 NO_VIA = [box(26.2, -5.6, 41.0, -3.85), box(12.5, 4.3, 16.7, 5.6)]
 # no stitching via here: the supplies' narrow places on In2, where a row of them would cut the copper through
+BEHIND = 4.25                                                          # the first x at which a via may stand behind the gold contacts, which end at 4.0
 NECKS = [box(5.7, -5.6, 42.6, -3.6), box(34.6, -4.0, 37.0, -0.6), box(11.0, -1.3, 17.2, 1.4), box(12.5, 4.1, 16.6, 5.6), box(35.0, -0.9, 42.6, 5.6), box(42.5, -5.6, 44.0, -2.0)]
 
 
@@ -306,7 +307,7 @@ class Copper:
                 p["grid"] = sum(n == "GND" and r[0] < x < r[2] and r[1] < y < r[3] for n, x, y, d, h in self.vias)
         self.grids = {"%s.%s" % (p["ref"], p["num"]): p["grid"] for p in self.pads if "grid" in p}
         far = {}
-        order = sorted((p for p in self.pads if p["net"] in PLANE and p["layers"] and not p["drill"]), key=lambda p: (p["r"][2] - p["r"][0]) * (p["r"][3] - p["r"][1]))
+        order = sorted((p for p in self.pads if p["net"] in PLANE and p["layers"] and not p["drill"] and p["ref"] != "J1"), key=lambda p: (p["r"][2] - p["r"][0]) * (p["r"][3] - p["r"][1]))
         for p in order:                                 # the smallest pads first: they have the least choice
             d = self.pad_via(p)
             if d is None:
@@ -315,6 +316,31 @@ class Copper:
         print("planned: %d vias; ground vias in lands: %s" % (len(self.vias) - n0, ", ".join("%s %d" % kv for kv in sorted(self.grids.items()))))
         if far:
             print("  no via of their own (the pour must reach them): " + ", ".join("%s (%s)" % kv for kv in sorted(far.items())))
+
+    def contacts(self):
+        """A ground via behind each ground contact, never in it: the host's springs slide over the contacts and rest about 2.5 to 3 mm in. After the
+        routed copper, among which they must find room."""
+        for p in [p for p in self.pads if p["ref"] == "J1" and p["net"] == "GND"]:
+            end, best = (p["r"][2] - 0.15, p["at"][1]), None
+            for i in range(37):
+                for j in range(-18, 19):
+                    q = (round(BEHIND + i * 0.05, 3), round(end[1] + j * 0.05, 3))
+                    d = math.dist(q, end)
+                    if (best is None or d < best[0]) and self.track_ok("GND", p["layers"][0], end, q, 0.3):
+                        near = [v for v in self.vias if v[0] == "GND" and math.dist(v[1:3], q) < 0.06]
+                        if near or self.via_ok("GND", *q):
+                            best = (d, near[0][1:3] if near else q, bool(near))
+            if best is None:
+                if p["num"] != "6":                                     # it only tells the host that a module is there: the pour reaches it (KiCad's check)
+                    self.faults.append("no room for a ground via behind contact %s" % p["num"])
+                continue
+            if not best[2]:
+                self.via("GND", *best[1])
+            self.track("GND", p["layers"][0], end, best[1], 0.3)
+            print("  contact %s: its ground via %.2f mm from its end" % (p["num"], best[0]))
+        for net, x, y, d, h in self.vias:
+            if x < BEHIND - 1e-6:
+                self.faults.append("a via of %s at (%.2f, %.2f), among the contacts" % (net, x, y))
 
     def pours(self):
         for net, layer, pts, pr, cl in ZONES:

@@ -151,6 +151,7 @@ def main():
         shutil.copy(os.path.join(BI.HW, BI.NAME + ".kicad_pro"), path.replace("_pcb", "_pro"))
     else:
         n = cu.routed()
+        cu.contacts()
         print("routed: %d tracks; %d stitching vias" % (n, cu.stitch()))
     cu.pours()
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())
