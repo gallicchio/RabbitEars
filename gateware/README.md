@@ -27,6 +27,7 @@ vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_stand
 DEFS=EARLY gateware/tb/xsim/run.sh brain1 3170 3270 3370                 # the top with Vivado's transceiver model, for some cable delays: three minutes
 gateware/tb/xsim/run.sh zcu102 3170 3270                                 # the same; needs the core made by either of the two lines above
 iverilog -g2012 -s tb -o /tmp/a gateware/tb/tb_axil.v gateware/rtl/axil_regs.v && vvp -n /tmp/a      # the register bus against a strict master
+iverilog -g2012 -s tb -o /tmp/m gateware/tb/tb_mul.v gateware/rtl/re_mul.v && vvp -n /tmp/m           # the multiplier; again with -DYOSYS for the ECP5's
 ```
 
 Vivado 2024.1 because Jason's earlier transceiver projects for both boards were built and measured with it, and because it is the newest one installed.
@@ -66,6 +67,9 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
   **One thing is cut short there:** the GTP's receiver first calibrates its offset, for which the wizard sets no time limit, and the model had not ended that after 250 us in Xilinx's own example design either.
   A real GTP does end it: Jason's earlier Brain-1 design, made by the same wizard, reported its receivers ready and ran without errors (with nothing held). `rabbitears.py` says so if a transceiver is not ready.
 - **The register bus** (`tb/tb_axil.v`): 800 writes and reads with a master that is ready always, late and at random.
+- **The correlators' multipliers** (`tb/tb_mul.v`): every pair of factors, 524 288, right in both forms of `rtl/re_mul.v`: the plain one for Vivado and the simulators, and the ECP5's own multiplier
+  by name for Yosys, there against a model of the cell. By name because in the full ECP5 node one placement of two reached 114 of 125 MHz: the multiplier stood 57 columns from its registers. The core alone does
+  not show it (170 to 185 MHz with four seeds, before and after).
 
 ## What the builds say (Vivado 2024.1, 2026-12-24)
 
