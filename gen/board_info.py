@@ -8,3 +8,6 @@ REV = "A"
 DATE = "2026-12-23"
 LICENCE = "Hardware CERN-OHL-P-2.0, software MIT"
 HW = os.path.join(ROOT, "hardware")
+SCH = os.path.join(HW, NAME + ".kicad_sch")
+CHECKS = os.path.join(HW, "checks")
+NETLIST = os.path.join(CHECKS, "netlist.net")            # KiCad's netlist of the drawn schematic (gen/draw.py)

@@ -24,13 +24,13 @@ import pcbnew                                                           # noqa: 
 import board_info as BI                                                 # noqa: E402
 import circuit                                                          # noqa: E402
 import footprints as FP                                                 # noqa: E402
+import project as PR                                                    # noqa: E402
 import place as P                                                       # noqa: E402
 
 OX, OY = 120.0, 80.0
 mm = pcbnew.FromMM
 V = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
-RF = ("PAT_P", "PAT_1", "CH_1", "CH_2", "CH_3", "CH_4", "CARRIER", "TX_1", "TX_2", "PA_IN", "PA_OUT", "PA_SW", "ANT_1", "ANT", "RX_1", "RX_2", "RX_3",
-      "RX_4", "RX_5", "RX_6", "RX_7", "MB_P", "MB_N", "MM_P", "MM_N", "MIX_P", "MIX_N", "LO_P", "LO_N")
+RF = PR.RF_NETS
 
 
 def outline(b):
@@ -93,6 +93,10 @@ def main():
         f = pcbnew.FootprintLoad(FP.OUT, FP.name_of(inst))
         f.SetReference(ref)
         f.SetValue(inst.value)
+        if inst.type.lcsc:
+            f.SetField("LCSC", inst.type.lcsc)
+            f.GetField("LCSC").SetVisible(False)
+            f.GetField("LCSC").SetLayer(pcbnew.F_Fab)
         f.SetFPIDAsString("RabbitEars:" + FP.name_of(inst))
         f.SetPosition(V(x, y))
         b.Add(f)
@@ -100,12 +104,19 @@ def main():
             f.Flip(V(x, y), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         f.SetOrientationDegrees(rot)
         f.Reference().SetVisible(False)
+        names = {p.num: p.name for p in inst.type.pins}
         for p in f.Pads():
             net = inst.net.get(p.GetNumber())
             if net:
                 p.SetNet(nets[net])
                 q = p.GetPosition()
                 pads.setdefault(net, []).append((ref, p.GetNumber(), pcbnew.ToMM(q.x) - OX, pcbnew.ToMM(q.y) - OY))
+            elif p.GetNumber() in names:                 # an open pin: KiCad's own name for it, as in the drawn schematic
+                n = "unconnected-(%s-%s-Pad%s)" % (ref, names[p.GetNumber()], p.GetNumber())
+                if n not in nets:
+                    nets[n] = pcbnew.NETINFO_ITEM(b, n)
+                    b.Add(nets[n])
+                p.SetNet(nets[n])
         fps[ref] = f
     os.makedirs(BI.HW, exist_ok=True)
     path = os.path.join(BI.HW, BI.NAME + ".kicad_pcb")

@@ -1,0 +1,982 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b")
+	(paper "A3")
+	(title_block
+		(title "RabbitEars: the block diagram")
+		(date "2026-12-23")
+		(rev "A")
+		(company "Jason Gallicchio with Claude")
+		(comment 1 "Drawn by gen/sch_root.py from the circuit (gen/circuit.py): a view, not the source")
+		(comment 2 "Hardware CERN-OHL-P-2.0, software MIT")
+	)
+	(lib_symbols)
+	(circle
+		(center 348 82.55)
+		(radius 2.2)
+		(stroke
+			(width 0.5)
+			(type solid)
+			(color 110 20 20 1)
+		)
+		(fill
+			(type color)
+			(color 255 255 255 1)
+		)
+		(uuid "3b28c531-7b5f-392c-63a6-654e9fbd2469")
+	)
+	(circle
+		(center 348 82.55)
+		(radius 0.4)
+		(stroke
+			(width 0.8)
+			(type solid)
+			(color 110 20 20 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "56e77dc9-9224-d1c8-a4fe-e4e780ca7e71")
+	)
+	(text "back to the host."
+		(exclude_from_sim no)
+		(at 127 162.56 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "10f1dad9-b21f-36b5-2e3c-ff6e72212e98")
+	)
+	(text "RD"
+		(exclude_from_sim no)
+		(at 109.22 124.46 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "10fc0ae7-84e1-5f39-cc9d-55b626fd54af")
+	)
+	(text "5787.5"
+		(exclude_from_sim no)
+		(at 212.09 81.28 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "219562f9-d076-4087-0d19-283e0009b094")
+	)
+	(text "212.5"
+		(exclude_from_sim no)
+		(at 212.09 165.1 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "460651be-5786-144d-a90c-34ec6ee32fc9")
+	)
+	(text "Second switch, two amplifiers, balun, mixer."
+		(exclude_from_sim no)
+		(at 231.14 160.02 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "4a4b5294-e288-9fde-0b5a-13125aa6d714")
+	)
+	(text "SMA: +18 dBm"
+		(exclude_from_sim no)
+		(at 318.77 81.28 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "504cbd9a-898a-7b45-2ce4-ea0c6d9f1531")
+	)
+	(text "SMA jack."
+		(exclude_from_sim no)
+		(at 231.14 78.74 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "58b2ab3b-2744-a151-4d72-4767c9339050")
+	)
+	(text "amplified: the signal, or the mixer's LO."
+		(exclude_from_sim no)
+		(at 127 78.74 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "5a76babf-0bcf-8692-dea0-4d1f6f645daf")
+	)
+	(text "Attenuator, power amplifier, switch, filter,"
+		(exclude_from_sim no)
+		(at 231.14 76.2 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "5fd52bf4-9c1c-23b7-a179-c943998e1db4")
+	)
+	(text "identity, the thermometer."
+		(exclude_from_sim no)
+		(at 127 233.68 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "61e99cfa-ec0e-3baa-4363-a878eda00e7f")
+	)
+	(text "The common chain"
+		(exclude_from_sim no)
+		(at 127 69.85 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "638f42ec-6be3-a21e-26d4-cd6c06d1b57a")
+	)
+	(text "TX_DISABLE, I2C"
+		(exclude_from_sim no)
+		(at 66.04 236.22 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "7511b6dd-d36d-459f-d2ea-f85ca58a051f")
+	)
+	(text "for the timing chain."
+		(exclude_from_sim no)
+		(at 22.86 111.76 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "8d98a29d-cc67-b6f6-19fe-50a9286452cb")
+	)
+	(text "Transmit and antenna"
+		(exclude_from_sim no)
+		(at 231.14 69.85 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "9230fdf3-4d42-2875-7733-4281f2a3ffae")
+	)
+	(text "The 20 contacts; a slow-start switch; 3.0 V"
+		(exclude_from_sim no)
+		(at 22.86 109.22 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "9d500d69-4303-6c89-6452-98e1be9309bb")
+	)
+	(text "RabbitEars rev A: a 5.8 GHz radio head in an SFP module, for two-way time transfer"
+		(exclude_from_sim no)
+		(at 20.32 20.32 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a0afa618-3f08-81f2-8f3f-adc4fc659981")
+	)
+	(text "from the antenna"
+		(exclude_from_sim no)
+		(at 287.02 125.73 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "bac12b6f-ac15-3a16-bbdd-4b4bdf061dd9")
+	)
+	(text "The SFP contacts and the supplies"
+		(exclude_from_sim no)
+		(at 22.86 102.87 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "bf8f2f65-fcba-d26c-52d8-b99a4a288db2")
+	)
+	(text "The host's pattern, edges remade, filtered and"
+		(exclude_from_sim no)
+		(at 127 76.2 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "c0fbda3f-1a8e-0e88-4e22-3112607f398d")
+	)
+	(text "What lets it transmit; the ADC and GPIO, the"
+		(exclude_from_sim no)
+		(at 127 231.14 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "ca343bbd-62da-656a-ce3f-f3e3b2dd38b6")
+	)
+	(text "Control and interlock"
+		(exclude_from_sim no)
+		(at 127 224.79 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "cd46587b-5da4-a368-4f59-b480b93a0d3d")
+	)
+	(text "The host's transceiver plays 5 Gb/s patterns and is the modem. The module filters, amplifies, mixes and switches, and holds no FPGA and no oscillator."
+		(exclude_from_sim no)
+		(at 20.32 27.94 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left bottom)
+		)
+		(uuid "cf8bfc09-7120-748d-3c6b-f8f5b509962c")
+	)
+	(text "One antenna, one carrier: the two ends take turns, about 100 us each. Every box is a sheet."
+		(exclude_from_sim no)
+		(at 20.32 33.02 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left bottom)
+		)
+		(uuid "d10ea9b7-51d5-1c44-477a-76d357b7c219")
+	)
+	(text "TD"
+		(exclude_from_sim no)
+		(at 109.22 102.87 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "d47664b8-cbba-cfe3-4e23-512cd115b169")
+	)
+	(text "Receive and mixer"
+		(exclude_from_sim no)
+		(at 231.14 153.67 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "d9a0e5b1-d347-cd2f-915c-98f1aa3fc741")
+	)
+	(text "212.5 MHz: lattice, band-pass, 20 dB, one bit"
+		(exclude_from_sim no)
+		(at 127 160.02 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "df6f63eb-cb39-5071-284c-783553a2649f")
+	)
+	(text "The IF and the limiter"
+		(exclude_from_sim no)
+		(at 127 153.67 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "ec6494a5-db37-ad1e-8853-0213f19a4406")
+	)
+	(text "5575 MHz, the LO"
+		(exclude_from_sim no)
+		(at 180.34 125.73 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 110 20 20 1)
+			)
+			(justify left bottom)
+		)
+		(uuid "f70b95cc-ac44-bccd-5659-674f3347300e")
+	)
+	(polyline
+		(pts
+			(xy 248.85 145.32) (xy 247.65 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "03114ca2-6ed7-9be6-8c8c-e42c3a8e9ff5")
+	)
+	(polyline
+		(pts
+			(xy 63.5 134.62) (xy 63.5 237.49)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "03d3238b-6c10-6226-f55b-3f9f1796c41c")
+	)
+	(polyline
+		(pts
+			(xy 285.75 101.6) (xy 285.75 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "058f883b-95d3-0526-8221-5c63ef389826")
+	)
+	(polyline
+		(pts
+			(xy 63.5 237.49) (xy 124.46 237.49)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "1164d534-f530-d773-a292-e059fa85ac19")
+	)
+	(polyline
+		(pts
+			(xy 115.57 104.14) (xy 115.57 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "19eee464-379d-8dc6-493a-93e5b2218457")
+	)
+	(polyline
+		(pts
+			(xy 247.65 127) (xy 247.65 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "1cac4543-bfbf-7a11-3179-a8542f4bc8dd")
+	)
+	(polyline
+		(pts
+			(xy 226.6 83.75) (xy 228.6 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "20177592-699f-3209-ae8f-824d2175373d")
+	)
+	(polyline
+		(pts
+			(xy 314.96 82.55) (xy 345.44 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "244b8967-a3f9-80b5-465f-e98bf243af3b")
+	)
+	(polyline
+		(pts
+			(xy 343.44 81.35) (xy 345.44 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "245c4e9d-7848-389c-c2eb-8d85c9ad9bd8")
+	)
+	(polyline
+		(pts
+			(xy 115.57 125.73) (xy 106.68 125.73)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "30967980-7fd9-0bca-6e0b-9d856f2dee76")
+	)
+	(polyline
+		(pts
+			(xy 124.46 166.37) (xy 115.57 166.37)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "44bb8fd2-e9e4-d491-572e-7160d1db8745")
+	)
+	(polyline
+		(pts
+			(xy 122.46 238.69) (xy 124.46 237.49)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "52c70d64-3713-5e49-640e-c347de3eb1af")
+	)
+	(polyline
+		(pts
+			(xy 167.64 127) (xy 247.65 127)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "5aa16831-b04f-ca71-a982-3101de5fecb4")
+	)
+	(polyline
+		(pts
+			(xy 286.95 145.32) (xy 285.75 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "6e3a6fa7-1ad1-cf90-ffe1-594fa3e59859")
+	)
+	(polyline
+		(pts
+			(xy 246.45 145.32) (xy 247.65 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "75cf0d08-7c9f-f79b-3b09-a8b5bb64b449")
+	)
+	(polyline
+		(pts
+			(xy 122.46 83.75) (xy 124.46 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "76084a4e-c9cf-288d-510f-01f5f7f3251b")
+	)
+	(polyline
+		(pts
+			(xy 228.6 166.37) (xy 210.82 166.37)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "76526bb5-1f40-2cf3-371f-202a4a4d2241")
+	)
+	(polyline
+		(pts
+			(xy 343.44 83.75) (xy 345.44 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "7846d098-3043-2b3b-7e78-6a0eb5e47d8f")
+	)
+	(polyline
+		(pts
+			(xy 106.68 104.14) (xy 115.57 104.14)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "80115cb6-ac9d-f960-a7c8-df8cc6c0aa65")
+	)
+	(polyline
+		(pts
+			(xy 108.68 126.93) (xy 106.68 125.73)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "867a8f6a-90fb-0240-ce1f-73a8fa4372d0")
+	)
+	(polyline
+		(pts
+			(xy 122.46 81.35) (xy 124.46 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "8c5b6a92-5f38-005c-c24a-dedefc6da3da")
+	)
+	(polyline
+		(pts
+			(xy 226.6 81.35) (xy 228.6 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "8ec897dd-c792-a091-2138-6302a2578cf5")
+	)
+	(polyline
+		(pts
+			(xy 115.57 166.37) (xy 115.57 125.73)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "93a197f6-a1d7-8f06-90fb-cb0aa9b11f84")
+	)
+	(polyline
+		(pts
+			(xy 284.55 145.32) (xy 285.75 147.32)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "98d3fade-0939-d908-52ed-a3845538f0bd")
+	)
+	(polyline
+		(pts
+			(xy 212.82 167.57) (xy 210.82 166.37)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "9de9f557-bdaf-2e29-8f51-b68a249a1046")
+	)
+	(polyline
+		(pts
+			(xy 167.64 101.6) (xy 167.64 127)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "9ea28f66-f96c-d759-c965-4972dbae9227")
+	)
+	(polyline
+		(pts
+			(xy 115.57 82.55) (xy 124.46 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "c1877d38-205f-ba70-6714-b3981c7c99b0")
+	)
+	(polyline
+		(pts
+			(xy 212.82 165.17) (xy 210.82 166.37)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "c2ac8699-3452-9feb-b679-aaa64928a09d")
+	)
+	(polyline
+		(pts
+			(xy 210.82 82.55) (xy 228.6 82.55)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "cbd6a067-0659-4b62-57cf-eba8e8675d82")
+	)
+	(polyline
+		(pts
+			(xy 122.46 236.29) (xy 124.46 237.49)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "cd57fee6-3f62-e8cf-1857-cd4f663102bb")
+	)
+	(polyline
+		(pts
+			(xy 108.68 124.53) (xy 106.68 125.73)
+		)
+		(stroke
+			(width 0.5)
+			(type default)
+			(color 110 20 20 1)
+		)
+		(uuid "cfb0eff0-68ee-6368-ca9c-0a46a109a964")
+	)
+	(sheet
+		(at 20.32 96.52)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1821ca99-373f-45c9-e89d-c01c9ad7a06f")
+		(property "Sheetname" "host"
+			(at 20.32 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "host.kicad_sch"
+			(at 20.32 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 124.46 147.32)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1b7c54f8-470e-8c95-f067-fc28318e185f")
+		(property "Sheetname" "intermediate"
+			(at 124.46 146.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "intermediate.kicad_sch"
+			(at 124.46 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 228.6 147.32)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "690af150-3bae-9dda-1c09-d18bdb8e2ec8")
+		(property "Sheetname" "receive"
+			(at 228.6 146.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "receive.kicad_sch"
+			(at 228.6 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 124.46 63.5)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "6a688a2f-32cb-0640-d658-3a63ca7bcb71")
+		(property "Sheetname" "chain"
+			(at 124.46 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "chain.kicad_sch"
+			(at 124.46 102.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 228.6 63.5)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7d753772-56f6-b7e9-e2cc-cbcbd6ad5301")
+		(property "Sheetname" "transmit"
+			(at 228.6 62.23 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "transmit.kicad_sch"
+			(at 228.6 102.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 124.46 218.44)
+		(size 86.36 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9")
+		(property "Sheetname" "control"
+			(at 124.46 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "control.kicad_sch"
+			(at 124.46 257.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "RabbitEars"
+				(path "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

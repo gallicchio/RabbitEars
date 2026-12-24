@@ -32,6 +32,8 @@ METRIC = {"0201": "0603", "0402": "1005", "0603": "1608"}
 
 def name_of(inst):
     t = inst.type
+    if ":" in t.footprint:                              # already named (gen/circuit.py build())
+        return t.footprint.split(":")[1]
     if inst.type.value in OF:
         return OF[inst.type.value]
     k = {"FB": "L"}.get(t.prefix, t.prefix)

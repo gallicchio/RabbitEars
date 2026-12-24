@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schemas.kicad.org/erc.v1.json",
+  "coordinate_units": "mm",
+  "date": "2026-12-23T00:00:00",
+  "ignored_checks": [
+    {
+      "description": "Global label only appears once in the schematic",
+      "key": "single_global_label"
+    },
+    {
+      "description": "Four connection points are joined together",
+      "key": "four_way_junction"
+    },
+    {
+      "description": "SPICE model issue",
+      "key": "simulation_model_issue"
+    },
+    {
+      "description": "Assigned footprint doesn't match footprint filters",
+      "key": "footprint_filter"
+    }
+  ],
+  "included_severities": [
+    "error",
+    "warning",
+    "exclusion"
+  ],
+  "kicad_version": "10.0.7",
+  "sheets": [
+    {
+      "path": "/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b",
+      "violations": []
+    },
+    {
+      "path": "/host/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/1821ca99-373f-45c9-e89d-c01c9ad7a06f",
+      "violations": []
+    },
+    {
+      "path": "/chain/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/6a688a2f-32cb-0640-d658-3a63ca7bcb71",
+      "violations": []
+    },
+    {
+      "path": "/transmit/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/7d753772-56f6-b7e9-e2cc-cbcbd6ad5301",
+      "violations": []
+    },
+    {
+      "path": "/receive/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/690af150-3bae-9dda-1c09-d18bdb8e2ec8",
+      "violations": []
+    },
+    {
+      "path": "/intermediate/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/1b7c54f8-470e-8c95-f067-fc28318e185f",
+      "violations": []
+    },
+    {
+      "path": "/control/",
+      "uuid_path": "/8c6e2a14-aefc-fd2b-92cf-8e17aa666a0b/cd9faa6a-c1a0-7cc2-ebc0-170c01cdc4a9",
+      "violations": []
+    }
+  ],
+  "source": "../RabbitEars.kicad_sch"
+}

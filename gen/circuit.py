@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import board_info as BI                                                 # noqa: E402
+import footprints                                                       # noqa: E402
 import lib                                                              # noqa: E402
 import model                                                            # noqa: E402
 from lib import C, FB, L, R                                             # noqa: E402
@@ -59,8 +60,9 @@ def host(c):
 
 
 def limiter(c, ref, n, vcc, inp, inn, outp, outn, dis, rate1, rate0, bus):
-    """RATE 1,0: 11 GHz. RATE 0,0: 2.2 GHz. Only the first is on the bus: both have the one address."""
-    u = dict(SCK="SCL", SDA="SDA") if bus else dict(SCK=vcc, SDA=vcc)
+    """RATE 1,0: 11 GHz. RATE 0,0: 2.2 GHz. Only the first is on the bus: both have the one address. The other's clock is held
+    high, so nothing can write to it, and its SDA is left on the 100 k to VCC inside the chip (data sheet, "2-wire interface")."""
+    u = dict(SCK="SCL", SDA="SDA") if bus else dict(SCK=vcc, SDA=None)
     c.add(ref, lib.onet8501p(), GND="GND", VCC=vcc, DIS=dis, RATE1=rate1, RATE0=rate0, LOS="LOS" if not bus else None,
           COC1="COC%s1" % n, COC2="COC%s2" % n, **{"DIN+": inp, "DIN-": inn, "DOUT+": outp, "DOUT-": outn}, **u)
     c.two("C%s1" % n, C("1n", "0402"), "COC%s1" % n, "COC%s2" % n)
@@ -221,6 +223,8 @@ def build():
         blk(c)
     c.pair("TD", "TD_P", "TD_N")
     c.pair("RD", "RD_P", "RD_N")
+    for i in c.parts.values():
+        i.type.footprint = "%s:%s" % (BI.NAME, footprints.name_of(i))
     return c
 
 
