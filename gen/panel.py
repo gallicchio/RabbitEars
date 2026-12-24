@@ -4,7 +4,8 @@
     python3 gen/panel.py                 # writes build/panel/RabbitEars-panel.kicad_pcb and checks it with KiCad
 
 Why a panel: a board with parts on both sides goes through Standard assembly, whose smallest piece is 70 x 70 mm, and gold contacts are bevelled
-only on a piece of 50 mm or more. The contacts of both boards stand on the panel's own left edge, with nothing beyond them, so that the bevel's
+only on a piece of 50 mm or more. Why our own: "we panel those PCB with rectangle and round shape only", with V-cuts (JLCPCB's page Instructions for
+ordering, read 2026-12-24), and this board narrows from 11.4 to 9.2 mm at its contacts, which must also stand on the panel's outer edge. The contacts of both boards stand on the panel's own left edge, with nothing beyond them, so that the bevel's
 cutter can run along it. Rails at the two long sides and behind the jacks; a bar between the boards. Mouse bites, no V-cut.
 
 The copy is made in the text of the finished board file: nothing is routed or filled again, so the copper is the board's own to the last digit.

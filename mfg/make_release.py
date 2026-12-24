@@ -13,7 +13,8 @@
     RabbitEars_assembly_*.pdf           every designator
 
 It stops when the board's or the panel's check is not clean, a code's record at JLCPCB has another part number or value, a part is short,
-or JLCPCB's own drawing of a part, laid down by the numbers in the upload file, does not land on our pads pin for pin. The placement
+JLCPCB's own drawing of a part, laid down by the numbers in the upload file, does not land on our pads pin for pin, or the notes do not follow
+JLCPCB's order form line by line with remarks of 200 characters at most (tools/check_order_notes.py). The placement
 functions are HertzToHeart's (mfg/make_release.py there, 2026-12-24). --refresh asks JLCPCB for stock again.
 """
 import argparse
@@ -33,14 +34,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "gen")]
 import board_info as BI                                                 # noqa: E402
+import check_order_notes                                                # noqa: E402
 import footprint_check as FC                                            # noqa: E402
 import jlc_api                                                          # noqa: E402
 import jlc_rotation                                                     # noqa: E402
 import kienv                                                            # noqa: E402
+import order_form                                                       # noqa: E402
 import panel as PA                                                      # noqa: E402
 
 N, OUT = BI.NAME, BI.RELEASE
 LAYERS = "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
+MIN_VIA = {0.3: "0.3mm/(0.4/0.45mm)", 0.25: "0.25mm/(0.35/0.4mm)", 0.2: "0.2mm/(0.3/0.35mm)", 0.15: "0.15mm/(0.25/0.3mm)"}      # the form's buttons, by hole
+IMPEDANCE = """RabbitEars: controlled impedance, both boards of the panel. Stack-up JLC06101H-7628A.
+
+layer              line width    ground beside it, gap    reference layer    impedance
+F.Cu (top, L1)     0.32 mm       0.25 mm on both sides    In1.Cu (L2)        50 ohm +-10 %, single-ended
+
+These are all the 0.32 mm wide lines on the top layer. No other line is controlled: please build the others as drawn.
+If your calculation wants another width or gap, please ask before changing it."""
 HAND = {"J2": "the SMA jack: made for a 1.57 mm board, soldered by hand with 0.57 mm shims under its lower legs"}
 TWO_ENDS = re.compile(r"^(R|C|L)_0\d\d\d_")                              # no way round to get wrong
 MODEL = {"C548392": "74LVC1G57GW,125", "C114953": "BGS12SN6E6327XTSA1", "C2151367": "TRF37D73IDSGR", "C459909": "LTC5510IUF#PBF"}   # the full order code of the same part
@@ -179,6 +190,7 @@ def gerbers():
     kienv.run_cli(["pcb", "export", "gerbers", "-o", g, "--layers", LAYERS, "--no-protel-ext", "--subtract-soldermask", "--use-drill-file-origin", PA.PCB])
     kienv.run_cli(["pcb", "export", "drill", "-o", g + os.sep, "--format", "excellon", "--drill-origin", "plot", "--excellon-units", "mm", "--excellon-zeros-format", "decimal",
                    "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2", PA.PCB])
+    open(os.path.join(g, "IMPEDANCE_TABLE.txt"), "w").write(IMPEDANCE + "\n")         # "+-10%" on the form obliges a table; without it the order waits on a question
     files = sorted(os.listdir(g))
     if sum(f.endswith(".gbr") and "drl_map" not in f for f in files) != len(LAYERS.split(",")) or sum(f.endswith(".drl") for f in files) != 2:
         stop("the Gerber folder holds " + ", ".join(files))
@@ -289,26 +301,19 @@ def main():
     if thermal:                                                         # the note below speaks of vias only: a plated hole in a land would drain its solder
         stop("plated holes that belong to a footprint: %s" % thermal)
     d_min = min(v[3] for v in B["vias"])
-    F = ["%s rev %s: the order at JLCPCB (written %s)" % (N, BI.REV, datetime.date.today()), "", "NOTHING IS TO BE ORDERED WITHOUT JASON'S WORD.", "",
-         "BOARD", "  Upload %s_gerbers.zip." % N,
-         "  Layers 6. Size %.1f x %.1f mm. Quantity %d (panels). Different designs 1. Delivery: panel by customer, 1 x 2." % (PA.W, PA.H, a.panels),
-         "  Thickness 1.0 mm. Stack-up JLC06101H-7628A. Impedance control +-10 %: 0.32 mm lines with 0.25 mm gaps on the top, 50 ohm to layer 2.",
-         "  Finish ENIG. Take the 2 U\" gold: the contacts are plugged in and out, and JLCPCB makes no hard gold.",
-         "  GOLD FINGERS: YES, bevelled, 45 degrees. They stand on the panel's left edge, both boards'; the copper starts 0.5 mm in, and the SFP agreement asks 0.3 mm x 45 degrees.",
-         "  Vias: epoxy filled and capped (many stand in pads). Smallest %g mm with a %g mm hole. %s." % (min(v[2] for v in B["vias"] if v[3] == d_min), d_min, ", ".join("%d of %g/%g" % (n, *k) for k, n in sorted(vias.items()))),
-         "  Green mask. Confirm production file: YES. No mark or order number on the board.",
-         "  Remark: 'The contacts at the left edge are gold fingers of an SFP module: please bevel that edge 0.3 mm x 45 degrees on both faces. Finished thickness there 0.9 to 1.1 mm over the contacts.",
-         "  Please keep the outline of the 9.2 mm tongues to +-0.1 mm. The bare copper on the underside at the power amplifier is meant.'", "",
-         "ASSEMBLY", "  Standard, both sides, %d of the %d panels: %d modules. Rails, fiducials and tooling holes are on the panel: added by customer." % (a.assembled, a.panels, 2 * a.assembled),
-         "  Upload %s_bom.csv and %s_cpl_jlcpcb_upload.csv: %d codes, %d placements a panel. Confirm parts placement: YES. Depanel: NO." % (N, N, len(rows), len(cpl)),
-         "  Look at every line of PLACEMENT_CHECKS.txt in the preview before paying.", "",
-         "  Check the cathode stripe of D501 and D1501 against pad 1 on both bottom assemblies.", "",
+    said = {"zip": N + "_gerbers.zip", "bom": N + "_bom.csv", "cpl": N + "_cpl_jlcpcb_upload.csv", "w": PA.W, "h": PA.H, "panels": a.panels, "assembled": a.assembled, "thickness": B["thickness"],
+            "min_via": MIN_VIA[round(d_min, 3)], "vias": " and ".join("%g/%g" % k for k in sorted(vias)), "codes": len(rows),
+            "counts": [(r["LCSC"], r["MPN"].split(",")[0][:16], int(r["Quantity"]) * 2 * a.assembled) for r in rows if r["LCSC"] in ("C2058621", "C459909", "C471153", "C470929")]}
+    F = ["%s rev %s: the order at JLCPCB (written %s)" % (N, BI.REV, datetime.date.today()), ""] + order_form.lines(said) + order_form.after(said) + [
          "BY HAND AFTERWARDS"] + ["  %s: %s." % kv for kv in HAND.items()] + [
          "  Break the boards out and sand the sides flush: the shell leaves 0.2 mm beside the board. Order the jacks (%s) and the shims apart." % next(r["LCSC"] for r in all_rows if r["Designator"] == "J2"), "",
          "PARTS for %d modules: %d US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:" % (2 * a.assembled, round(total))] + stock[:8] + [
-         "", "CHECKED: KiCad's check clean on the board and the panel; every code's part number and value; %d chips laid down from JLCPCB's drawings; no part wants a hole that is not there." % (len(proven) // 2),
+         "", "CHECKED: these notes against JLCPCB's form of %s, line by line; KiCad's check clean on the board and the panel; every code's part number and value; %d chips laid down from JLCPCB's drawings; no part wants a hole that is not there." % (check_order_notes.FORM_DATE, len(proven) // 2),
          "Files: " + ", ".join(files)]
     write("FABRICATION_NOTES.txt", F)
+    faults, notes = check_order_notes.check("\n".join(F))
+    if check_order_notes.self_test() or faults or notes:                # this board's form shows every field: a note is a fault too
+        stop("FABRICATION_NOTES.txt against JLCPCB's order form:\n  " + "\n  ".join(faults + notes))
     print("\n".join(L[5:]))
     print("\n".join(F[4:]))
     print("release in " + os.path.relpath(OUT, ROOT))

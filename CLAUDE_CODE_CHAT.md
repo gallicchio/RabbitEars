@@ -320,3 +320,49 @@ One shell is a cover plus a tray, so order 2 of each. `mech/ORDER.md` has the se
 ### Vivado licence
 
 You're probably right about the card. The licence this computer uses is tied to a network adapter made by ASIX, most likely a USB Ethernet one, and it isn't connected now. Plug it in and tell me, and I'll build the ZCU102 bitstream.
+
+## Between the prompts (2026-12-24, 14:50 - 15:05), at a message from the ECP5 node's session
+
+The full ECP5 design missed 125 MHz with one placement of two (114 MHz), on the multipliers of `re_arm.v`. They now use the ECP5 multiplier's own input registers (`gateware/rtl/re_mul.v`, commit d7fdfd4). Results come one clock later and are otherwise identical; every multiplier input pair, 11 links and 109 faults pass in simulation. The gain in speed is not shown yet: the full design's builds have to show it.
+
+## Prompt 6 (2026-12-24, 15:06)
+
+[Five screenshots of JLCPCB's order form, assembly options and parts page.] The FABRICATION_NOTES.txt file needs to be in the same order as the JLCPCB web site. Its current format is very error prone. If it goes line by line, saying what should be selected, I'm less likely to mess it up. Add this requirement to ai-pcb-design. The Remark can only be 200 characters. Make both of these pass criteria. Tell the other agents to enforce this. There is also a BOM shortfall on ONET8501P.
+
+Added while it was being done: Why are we even paneling it ourselves? Why not upload one module and let them do it?
+
+Added: Once this is settled, tell the other agents to fix their mfg files.
+
+## Response 6 2026-12-24 15:06 - 15:16 Claude Opus 5.6
+
+**There is no real shortage.** The parts page is set to "Single Piece", so JLCPCB repeats your files for each of the two boards in the panel and doubles every quantity. Our files already cover the whole panel. With the right setting you need 8 of the ONET8501P, and they had exactly 8 at 15:08.
+
+### Change these on your order
+
+1. **Gerbers:** use Re-Upload with the new `RabbitEars_gerbers.zip`. The copper is identical; I added the impedance table that the ±10% option calls for.
+2. **Board Outline Tolerance:** ±0.1mm (Precision). The SFP contact tongue needs it. I don't know what it adds to the price.
+3. **PCB Remark:** paste the new one, which is 189 characters.
+4. **Edge Rails/Fiducials:** Added by Customer. Ours are already on the panel, so the size should go back to 70.4 x 70.
+5. **Parts page:** change "Single Piece" to "Complete File". ONET8501P should then say 8, and LTC5510 should say 4.
+
+Everything else in your screenshots is right, and all 47 parts match ours.
+
+### Why we panel it ourselves
+
+JLCPCB says it panels only rectangular and round boards, using V-cuts. Ours gets narrower at the contacts, and the contacts have to sit on the panel's outer edge to be bevelled. A single module is also too small: two-sided assembly needs at least 70 x 70 mm, and ours is 53 x 11 mm.
+
+The catch is that the minimum of 2 assembled panels gives you 4 modules, not 2.
+
+### The order notes
+
+- **New format:** `FABRICATION_NOTES.txt` now follows the website line by line, with `>>` marking everything that isn't the default.
+- **Pass criteria:** a release now fails if a line is missing or out of order, or if a remark is over 200 characters.
+- **My mistake:** you had already asked for this order in October and on 1 December. It was in `ai-pcb-design`, and I didn't follow it. Nothing checked it, so now a script there does.
+
+### The other agents
+
+I've told the nine other board sessions about the rule and the check, with a list of faults for the seven that have order notes. None of those seven passes yet. EGGdyCurrents' remark would also be cut off, and the EGGdyCurrents and HertzToHeart panels don't mention "Complete File".
+
+Once you've been through the form with the new notes, tell me if anything didn't match. If it all did, I'll tell them to fix their files.
+
+Sources: [JLCPCB: BOM and CPL matching](https://jlcpcb.com/help/article/common-bom-and-cpl-matching-issues-and-explanations), [JLCPCB: Instructions for ordering](https://jlcpcb.com/help/article/instructions-for-ordering), [JLCPCB: assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)
