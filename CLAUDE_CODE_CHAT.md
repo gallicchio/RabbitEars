@@ -740,3 +740,15 @@ When you're there:
 4. If you have a meter handy, measure the 3.3 V supply at an empty cage on the ZCU102 (it should be at least 3.23 V) and on the Brain-1's SFP pod (3.23 to 3.45 V).
 
 This is committed but not pushed.
+
+## Prompt 23 (2026-12-24, 23:06, with a screenshot of the README on GitHub)
+
+I still see the attached screnshot on github
+
+## Response 23 2026-12-24 23:06 - 23:06 Claude Opus 5.6
+
+Your push worked, and GitHub is now serving the new pictures. I downloaded the top view from GitHub, and it's identical to the one here with the SMA jack.
+
+Your browser is most likely showing its saved copy of the old pictures. The file names didn't change, and GitHub tells browsers to keep a picture for 5 minutes. Reload the page with **Ctrl+Shift+R**, or wait a few minutes and reload normally.
+
+If the old pictures are still there after that, open the README in a private window and tell me what you see.
