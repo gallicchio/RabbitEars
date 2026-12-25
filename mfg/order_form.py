@@ -46,6 +46,7 @@ def form(b):
             ("Gold Fingers", "Yes", "No", ""),
             ("Beveling", "45 degrees", "No", "")]
             + no("Castellated Holes", "Press-Fit Hole", "Edge Plating", "Blind Slots", "UL Marking", "Backdrill", "Humidity Indicator Card") + [
+            ("(the bar Advanced Options)", "leave it folded", None, ""),
             ("PCB Remark", '"%s"' % REMARK, "empty", "%d of 200 characters: paste what stands between the quotes" % len(REMARK))]),
         ("PCB Assembly", [
             ("PCB Assembly", "On", "Off", ""),
