@@ -37,8 +37,9 @@ two rates speak the same signal on the air.
   it loads anything, and a module is armed only by the program that watches it.
 - **The supply** (`sim/host_edges.py`): 4.7 uH and 22 uF ring with the module's own capacitors at about 17 kHz. In slots of 128 us the contacts move by -50 to +37 mV. The amplifier keeps its
   3.15 V if UTIL_3V3 is 3.23 V or more. **Never run steady slots of 25 to 40 us on this host:** they drive the resonance, and at 30 us the swing is 0.5 V.
-- **The XCZU9EG needs an Enterprise licence for Vivado on the computer that builds** (seen when Vivado 2024.1 refused it). Without one, `build.tcl ... standin` builds the same design for an XCZU7EV:
-  it meets its timing there, and makes no bitstream for this board.
+- **The bitstream exists since 2026-12-24** and meets its timing: 0.995 ns of 4 to spare. Its pins are those of Jason's earlier design, which ran on this board; that design also measured
+  the 156.25 MHz reference (156.2508 MHz) and passed 1.6 x 10^11 bits a lane at 8.125 Gb/s without error through a 2 m passive cable.
+- **The XCZU9EG needs an Enterprise licence for Vivado on the computer that builds.** Without one, `build.tcl ... standin` builds the same design for an XCZU7EV, for its timing only.
 - **I2C:** the processor's bus 1, multiplexer 0x75, channels 7, 6, 5, 4 for SFP0 to SFP3.
 
 ## Brain-1
@@ -61,6 +62,7 @@ after each reset, or the resets are avoided.
 
 ## To check on the bench, in this order
 
+0. **Both hosts' whole signal path, with nothing but a passive SFP cable:** [`BRINGUP.md`](BRINGUP.md), section 0. It needs no module and radiates nothing.
 1. The 3.3 V at an empty cage, then with a resistor of 6 ohm switched in slots.
 2. TX_DISABLE at the cage's contact: both levels, the edges, and what it does while the FPGA is loaded.
 3. The transmitter's spectrum without a module: the line at the bit rate tells whether high and low bits are equally long. 2 ps of difference costs the 2.5 Gb/s pattern 6 dB [computed].

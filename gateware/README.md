@@ -8,7 +8,7 @@ What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 |---|---|
 | `rtl/` | the core, plain Verilog, no vendor parts: `re_core.v` (registers, one time for two lanes), `re_lane.v` and what is in it: pattern player, slots, **guard** (the last word on TX_DISABLE), one-bit receiver, record buffer, capture |
 | `brain1/`, `zcu102/` | each board's top, pins and Vivado 2024.1 script; `common.tcl` is their shared end and refuses a build that misses its timing or has more than one word clock |
-| `patterns/` | the searched one-bit patterns and tables, by line rate; `sw/patterns.py make` writes them |
+| `patterns/` | the searched one-bit patterns and tables, by line rate; `sw/patterns.py make` writes them. `if.mem` is the same code on the 187.5 MHz that a module would deliver, for a cable without modules |
 | `sw/rabbitears.py` | **the bench's command line**; every command also runs against the simulator |
 | `sw/rabbit.py` | bringing a module up, arming it, finding and joining the other one, two-way measurements |
 | `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out |
@@ -22,7 +22,7 @@ gateware/sim/build.sh                                                    # the s
 python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # about a minute each
 gateware/sw/board/build.sh                                               # rabbit_io for both boards -> build/out
 vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
-vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence
+vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence; seven minutes
 vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_standin standin      # the same on a part that needs none: timing only
 DEFS=EARLY gateware/tb/xsim/run.sh brain1 3170 3270 3370                 # the top with Vivado's transceiver model, for some cable delays: three minutes
 gateware/tb/xsim/run.sh zcu102 3170 3270                                 # the same; needs the core made by either of the two lines above
@@ -39,6 +39,8 @@ Vivado 2024.1 because Jason's earlier transceiver projects for both boards were 
 
 ```bash
 rabbitears.py load    brain1:root@ADDRESS
+rabbitears.py bits    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1       # no modules, a plain SFP cable: bit for bit
+rabbitears.py cable   zcu102:petalinux@ADDRESS brain1:root@ADDRESS      # no modules, a plain SFP cable: the whole two-way measurement
 rabbitears.py look    brain1:root@ADDRESS/0
 rabbitears.py power   brain1:root@ADDRESS/0                      # into a load
 rabbitears.py link    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1 n=1000 log=one_board.csv
@@ -57,9 +59,14 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the simulations say (2026-12-24)
 
-- **Links** (`test_link.py`): eleven cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, two modules in one board. Ten measurements of 4 ms each scatter by 0.004 to 0.03 ps rms.
+- **Links** (`test_link.py`): seventeen cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network. Ten measurements of
+  4 ms each scatter by 0.004 to 0.04 ps rms with modules, and the result is within 20 ps of the truth, which a wrong one of the carrier's 86 ps steps would not be.
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
-- **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once.
+- **Four faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances
+  were swept. All are mended: joining failed on any real network, because at 20 ppm the code runs away by 5 words a millisecond while the PC thinks (`p` in `rabbit_io.c`, `acquire()`); two modules on
+  one clock joined or not by the length of the path; the slots were lined up once and never again, enough for 0.2 s (`keep()`); at 1 km the carrier's step was wrong by one.
+- **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too, up to 40 ps here with
+  43 allowed: give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is trusted.
 - **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
 
 - **The transceivers** (`tb/xsim/`), with Vivado's own models: each board's whole top, one lane's transmitter wired to the other's receiver. Out of reset with the clock recovery and the equalizer
@@ -74,11 +81,15 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the builds say (Vivado 2024.1, 2026-12-24)
 
-| | Brain-1, XC7Z012S-1 | the ZCU102's design on an XCZU7EV-2 (stand-in) |
+| | Brain-1, XC7Z012S-1 | ZCU102, XCZU9EG-2 |
 |---|---|---|
 | Word clock | 125 MHz | 250 MHz |
-| Worst slack, setup and hold | 0.313 ns, 0.022 ns | 0.909 ns, 0.010 ns |
-| LUTs, flip-flops, RAM blocks of 36 kbit | 6396, 8039, 22.5 | 6374, 7647, 30.5 |
-| File | `rabbit_brain1.bit` | none: the XCZU9EG waits for a licence |
+| Worst slack, setup and hold | 0.313 ns, 0.022 ns | 0.995 ns, 0.011 ns |
+| LUTs, flip-flops, RAM blocks of 36 kbit | 6396, 8039, 22.5 | 6370, 7647, 30.5 |
+| File | `rabbit_brain1.bit` | `rabbit_zcu102.bin`, 8.7 MB |
+
+The ZCU102's reports (2026-12-24): no critical warning, no design-rule error. Vivado marks 186 clock crossings of ours as critical, and each was looked up: 174 are settings that software writes
+while the lane stands still, or a result read when it is done; four are TX_DISABLE's own read-back; eight are flags, or the slow beat, that two or more synchronizers read, each for itself. On an XCZU7EV-2, which needs no licence,
+the same design has 0.909 ns.
 
 Not simulated: the serial lines' analog side, the processors' real buses, Linux.

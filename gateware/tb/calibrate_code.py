@@ -1,4 +1,4 @@
-"""calibrate_code.py HOST_A HOST_B - rabbit.py's SLOPE: how far the code is off its place for a given (early - late) / (early + late). In the simulator host
+"""calibrate_code.py HOST_A HOST_B [cable] - rabbit.py's SLOPE: how far the code is off its place for a given (early - late) / (early + late). In the simulator host
 B's correlators are put off their middle on purpose, by -3 to 3 words, while the carrier says how the true place moves. About a minute."""
 import os
 import sys
@@ -10,7 +10,8 @@ import bench                                                           # noqa: E
 import rabbit                                                          # noqa: E402
 
 quiet = lambda *a: None                                                # noqa: E731
-s, (A, B) = bench.start(a=sys.argv[1], b=sys.argv[2], ppmB=20, offB=3.21e-6, prx=-60, distance=50, modA1=0, modB1=0, log=quiet)
+cable = dict(cable=1, distance=2, delay=30e-9) if "cable" in sys.argv else dict(prx=-60, distance=50)
+s, (A, B) = bench.start(a=sys.argv[1], b=sys.argv[2], ppmB=20, offB=3.21e-6, modA1=0, modB1=0, log=quiet, **cable)
 a, b = A.lane[0], B.lane[0]
 rabbit.join(a, b, log=quiet)
 b.slope = 0.0
@@ -27,7 +28,7 @@ def look(frames):
     return r["count"] + (r["words"] - 1) / 2, c * B.fw, (e - l) / (e + l)
 
 
-drift = b.f / rabbit.FC
+drift = b.f / B.fc
 n0, c0, d0 = look(2)
 base, at = np.mean(c0 - drift * n0), 0.0
 X, Y = [], []

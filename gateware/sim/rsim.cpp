@@ -33,15 +33,16 @@ static std::map<std::string, double> P = {
     {"slowdis", 0},                                                       // 1: TX_DISABLE from an open-drain transistor and a pull-up (ZCU102); time constant below
     {"taudis", 0.40e-6}, {"seed", 1}, {"modA0", 1}, {"modA1", 1}, {"modB0", 1}, {"modB1", 1}, {"air", 1},   // air 0: no radio at all, for speed while only the control lines matter
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
-    {"link", 0}   // link 0: A0-B0 and A1-B1; 1: the two modules of each host
+    {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
+    {"cable", 0}  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance. loopback 2 in register GT works too
 };
 
-static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, fitted[2][2], gt[2], halt[2]; } S;
+static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, cable, fitted[2][2], gt[2], halt[2]; } S;
 static void refresh() {
-    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0;
+    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
     S.sig = std::sqrt(std::pow(10, P["prx"] / 10)); S.nz = std::sqrt(std::pow(10, (-174 + 10 * std::log10(FE) + P["nf"]) / 10));
     for (int k = 0; k < 2; k++) { S.gt[k] = P[std::string("gt") + char('A' + k)] > 0; S.halt[k] = P[std::string("halt") + char('A' + k)] > 0; }
-    for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.fitted[k][l] = P[std::string("mod") + char('A' + k) + char('0' + l)] > 0;
+    for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.fitted[k][l] = !S.cable && P[std::string("mod") + char('A' + k) + char('0' + l)] > 0;
 }
 
 struct Clock { // the reading T at true time t, and back
@@ -59,6 +60,7 @@ struct Radio { // one lane's radio side
     std::vector<cf> sent = std::vector<cf>(1 << LOG), lo = std::vector<cf>(1 << LOG);
     std::vector<float> ifs = std::vector<float>(128);                      // the last 64 samples, twice, newest first from if_at on
     uint64_t bits[4] = {0, 0, 0, 0};
+    std::vector<uint64_t> words = std::vector<uint64_t>(1 << 12);          // the last words sent, for a cable
     Module m;
     int if_at = 0;
     double pow_code = 0, pow_other = 0, t_pa_rx = 0; long n_code = 0, n_other = 0;
@@ -114,6 +116,7 @@ struct Host {
             bool fitted = S.fitted[tag - 'A'][l];
             uint64_t w = lane_out(v.txdata, l);
             bool dis = (v.tx_dis >> l) & 1;
+            if (S.cable) q.words[(size_t)(n & (q.words.size() - 1))] = w;
             if (!fitted && q.m.t > 0) { q.m.unplug(); q.last_tx = 0; }
             if (fitted) {
                 Module &m = q.m;
@@ -151,7 +154,8 @@ struct Host {
         for (int l = 0; l < 2 && S.air; l++) {
             uint64_t w = 0;
             int o = S.link ? tag - 'A' : 1 - (tag - 'A'), ol = S.link ? 1 - l : l;
-            if (S.fitted[tag - 'A'][l]) w = receive(r[l], *host[o], host[o]->r[ol], t);
+            if (S.cable) { bool in = ((v.gt_ctrl >> (23 * l + 20)) & 7) == 2; w = wire(in ? *this : *host[o], in ? r[l] : host[o]->r[ol], t); }
+            else if (S.fitted[tag - 'A'][l]) w = receive(r[l], *host[o], host[o]->r[ol], t);
             rxw[l] = w;
         }
         lanes_in(v.rxdata, rxw[0], rxw[1]);
@@ -162,7 +166,7 @@ struct Host {
             Module &m = r[l].m;
             int cl = !((v.scl_low >> l) & 1), da = !((v.sda_low >> l) & 1) && !(fitted && m.pull);
             if (fitted) { if (m.bus(cl, da) ) da = 0; else da = !((v.sda_low >> l) & 1); if (m.held("SCL") >= 0) cl = m.held("SCL"); if (m.held("SDA") >= 0) da = m.held("SDA"); }
-            scl |= cl << l; sda |= da << l; abs |= (!fitted) << l; fault |= 0 << l;
+            scl |= cl << l; sda |= da << l; abs |= (!fitted && !S.cable) << l; fault |= 0 << l;
         }
         v.scl = scl; v.sda = sda; v.mod_abs = abs; v.tx_fault = fault; v.los = 0; v.gt_ok = S.gt[tag - 'A'] ? 3 : 0; v.gt_status = 0xFFFF;
         // ---- the clocks: the register clock is 125 MHz
@@ -172,6 +176,17 @@ struct Host {
         v.clk = 0; v.cfg_clk = c; v.eval();
         if (c) { v.cfg_clk = 0; v.eval(); }
         n++;
+    }
+    uint64_t wire(Host &o, Radio &s, double t) { // the sender's bit that stands on the line at the middle of each of this word's bits
+        double late = S.lat + S.distance / C0, T0 = o.ck.T(t - late), T1 = o.ck.T(ck.t((double)(n + 1) * Tw) - late);
+        uint64_t w = 0;
+        size_t nt = rng() & (noise_table.size() - 1);
+        for (int k = 0; k < W; k++) {
+            double T = T0 + (T1 - T0) * (k + 0.5) / W + (S.jitter > 0 ? S.jitter * noise_table[(nt + (size_t)k) & (noise_table.size() - 1)].real() : 0);
+            int64_t c = (int64_t)std::floor(T * o.Rb);
+            if (c >= 0) w |= ((s.words[(size_t)((c / o.W) & (int64_t)(s.words.size() - 1))] >> (c % o.W)) & 1) << k;
+        }
+        return w;
     }
     uint64_t receive(Radio &q, Host &o, Radio &s, double t) {
         const double lat = S.lat, sig = S.sig, nz = S.nz;

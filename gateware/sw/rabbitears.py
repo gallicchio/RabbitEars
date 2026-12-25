@@ -8,6 +8,9 @@ LANE is 0 or 1: Brain-1 with the SZG-DUALSFP pod SFP1, SFP2; ZCU102 SFP0, SFP2. 
 
     load    BOARD                  copies the bitstream and the helper (build/out) and loads it. A module that sits in the cage must be disarmed: it is, after power-up
                                    and after every program below. Fails if the word clock is not what it should be
+    bits    BOARD/LANE [BOARD/LANE] resets=5              WITHOUT MODULES. The code from the first cage to the second of the same board through a plain SFP cable, compared bit for
+                                   bit; one lane alone: the transceiver's own loopback, no cable. Polarity, wrong bits, and whether the delay is the same after each reset
+    cable   BOARD/LANE BOARD/LANE n=100 log=cable.csv     WITHOUT MODULES. As link, over a plain SFP cable: what the hosts' own transceivers and clocks add
     look    BOARD/LANE             is there a module, which one, how warm; its lines, its interlock's half that needs no transmission. Sends nothing
     pattern BOARD/LANE what=code|lo|quiet seconds=10      the chain plays it, the module stays disarmed: docs/BRINGUP.md section 4
     power   BOARD/LANE from=31.75 to=0 step=4             INTO A LOAD: arms, checks both halves of the interlock, then the detector against the attenuator
@@ -34,14 +37,16 @@ SCENE = dict(ppmB=20, offB=3.21e-6, prx=-70, distance=50)
 class Boards:
     """Opens each board once; two simulated ones share a simulator."""
 
-    def __init__(self, specs, scene):
+    def __init__(self, specs, scene, act=""):
+        self.cable, self.bare = act == "cable", act in ("cable", "bits")
         self.sim, self.host, self.lanes = None, {}, []
         sims = [s.split("/")[0] for s in specs if s.startswith("sim")]
         if sims:
             kinds = [s[3:].split("#")[0] or "5" for s in dict.fromkeys(sims)]
             one = len(kinds) == 1 and len(specs) == 2                  # two lanes of one board
             mods = dict(modA1=int(one), modB0=int(not one), modB1=0)
-            self.sim = Sim(kinds[0], (kinds + kinds)[1], **{**SCENE, **mods, "link": int(one), **scene})
+            bare = dict(cable=1, distance=2, delay=30e-9) if self.bare else {}
+            self.sim = Sim(kinds[0], (kinds + kinds)[1], **{**SCENE, **mods, "link": int(one), **bare, **scene})
         for s in specs:
             b, _, n = s.partition("/")
             if b not in self.host:
@@ -67,7 +72,7 @@ class Boards:
         for ln in h.transceivers():
             print("%s/%d: the transceiver is not ready, so this lane cannot send. Is its cage empty?" % (b, ln.n))
         h.feed(500)
-        h.load()
+        h.load(self.cable)
         return h
 
     def close(self):
@@ -99,10 +104,93 @@ def load(spec, v):
     if kind == "brain1":
         cmd = "chmod +x /tmp/rabbit_io && cat /tmp/rabbit.bit > /dev/xdevcfg"
     else:
-        cmd = "chmod +x /tmp/rabbit_io && %sfpgautil -b /tmp/rabbit.bit" % ("sudo -S -p '' " if pw is not None else "")
+        cmd = "chmod +x /tmp/rabbit_io && %sfpgautil -b /tmp/rabbit.bit -f Full" % ("sudo -S -p '' " if pw is not None else "")
     subprocess.run(ssh + [cmd], input=(pw or "") + "\n", text=True, check=True)
     time.sleep(1)
     Boards([spec], {}).close()
+
+
+def no_module(lane):
+    """bits and cable let TX_DISABLE fall: not with a module of ours in the cage, although it would still be disarmed."""
+    m = Module(lane)
+    try:
+        i = m.identity()
+        print("%s: holds %s %s, serial %s" % (lane.name, i["vendor"], i["part"], i["serial"]))
+        if i["vendor"].startswith("RabbitEars"):
+            raise Fault("take the module out of %s: this test wants a plain cable, or nothing" % lane.name)
+    except Fault as e:
+        if "nobody" not in str(e) and "check codes" not in str(e):
+            raise
+        print("%s: no identity to be read (%s)" % (lane.name, e))
+    try:
+        m.adc(0x0D)
+    except Fault:
+        return
+    raise Fault("something answers at I2C address 10 in %s, as a RabbitEars does: take it out" % lane.name)
+
+
+def bits(b, v):
+    x, y = b.lanes[0], b.lanes[-1]
+    if x.h is not y.h:
+        raise Fault("both lanes must be in one board: the comparison needs one clock")
+    h, wait = x.h, x.h.link.wait
+    for ln in {x.n: x, y.n: y}.values():
+        no_module(ln)
+    if x is y:
+        x.wr(rabbit.GT, x.rd(rabbit.GT) & ~(7 << 20) | 2 << 20)        # near-end PMA loopback [UG576, UG482]; a change asks for a receiver's reset
+    x.slots("T")
+    rabbit.allow(x)
+    seen, total = {2: [], 4: []}, [0, 0, 0]
+    try:
+        for k in range(1 + 2 * int(v.get("resets", 5))):
+            what = 0 if k == 0 else 2 if k % 2 else 4                  # the receivers alone, then everything
+            if what and not h.link.simulated:
+                x.set_ctrl(off=rabbit.SEND | rabbit.RUN)
+                h.wr(0x08, what)
+                wait(0.01)
+                h.wr(0x08, 0)
+                wait(0.3)
+                h.wait_clock()
+            if y in h.transceivers() or x in h.transceivers():
+                raise Fault("a transceiver is not ready")
+            x.set_ctrl(rabbit.PLAY | rabbit.RUN | rabbit.SEND)
+            wait(1e-3)
+            for _ in range(6):                                         # a capture is a quarter of a slot long; one that meets the pause between two slots loses a little
+                m = y.compare()
+                if m:
+                    break
+                wait(47e-6)
+            else:
+                g = x.guard()
+                raise Fault("the code does not arrive. Is there a cable? The guard says: " + ", ".join(n for n, on in g.items() if on))
+            total = [t + m[c] for t, c in zip(total, ("bits", "beside", "wrong"))]
+            print("   %-21s delay %6d bits = %8.2f ns, %s, %d bits compared, wrong beside an edge %d, elsewhere %d"
+                  % (("as it is", "", "receivers reset", "", "everything reset")[what], m["delay"], m["delay"] / h.rate * 1e9, "INVERTED" if m["inverted"] else "right way up", m["bits"], m["beside"], m["wrong"]))
+            for w in (2, 4):
+                if what == w or k == 0:
+                    seen[w].append(m["delay"])
+    finally:
+        x.set_ctrl(off=rabbit.SEND)
+        if x is y:
+            x.wr(rabbit.GT, x.rd(rabbit.GT) & ~(7 << 20))
+    print("   %d bits: %d wrong beside an edge (no fault: the sampling point is wherever the cable's length puts it), %d elsewhere (must be 0)" % tuple(total))
+    for w, name in ((2, "the receivers"), (4, "everything")):
+        print("   delays after resetting %s: %s" % (name, "all the same" if len(set(seen[w])) == 1 else "from %d to %d bits: it MOVES, by up to %.2f ns" % (min(seen[w]), max(seen[w]), (max(seen[w]) - min(seen[w])) / h.rate * 1e9)))
+    if total[2]:
+        raise Fault("wrong bits away from every edge")
+
+
+def cable(b, v):
+    x, y = b.lanes
+    for ln in (x, y):
+        no_module(ln)
+        ln.slots("-")
+        rabbit.allow(ln)
+    try:
+        measure(x, y, v, "cable.csv")
+    finally:
+        for ln in (x, y):
+            ln.set_ctrl(off=rabbit.SEND)
 
 
 def look(b, v):
@@ -180,16 +268,23 @@ def link(b, v):
         m.attenuate(float(v.get("att", 10)))
         ln.slots("-")
         ln.set_ctrl(rabbit.SEND)
+    measure(x, y, v, "link.csv", lambda: (x.m.temperature(), y.m.temperature()))
+    for ln in (x, y):
+        ln.m.disarm()
+
+
+def measure(x, y, v, log, warmth=None):
+    """Joins the two lanes and writes n two-way measurements, with the modules' temperatures where there are modules."""
     join(x, y)
     pair, near = mark(x, y), None
-    f = open(v.get("log", "link.csv"), "w")
-    f.write("t_s,a_minus_b_s,code_s,path_s,rate,noise_a_s,noise_b_s,level_a,level_b,temp_a_C,temp_b_C\n")
+    f = open(v.get("log", log), "w")
+    f.write("t_s,a_minus_b_s,code_s,path_s,rate,noise_a_s,noise_b_s,level_a,level_b" + (",temp_a_C,temp_b_C" if warmth else "") + "\n")
     todo, e, n = int(v.get("n", 100)), [], 0
     while n < todo:
         k = min(10, todo - n)
-        warm = (x.m.temperature(), y.m.temperature())
+        warm = warmth() if warmth else ()
         for r in follow(x, y, k, pair, int(v.get("frames", 2)), cal=float(v.get("cal_ps", 0)) * 1e-12):
-            f.write("%.9f,%.15e,%.12e,%.12e,%.6e,%.3e,%.3e,%.0f,%.0f,%.3f,%.3f\n" % (tuple(r[c] for c in ("t", "diff", "code", "path", "rate", "noise_a", "noise_b", "level_a", "level_b")) + warm))
+            f.write("%.9f,%.15e,%.12e,%.12e,%.6e,%.3e,%.3e,%.0f,%.0f" % tuple(r[c] for c in ("t", "diff", "code", "path", "rate", "noise_a", "noise_b", "level_a", "level_b")) + "".join(",%.3f" % c for c in warm) + "\n")
             e.append((r["t"], r["diff"]))
             pair = (r["ta"], r["t"])
         n += k
@@ -198,12 +293,10 @@ def link(b, v):
     fit = np.polyfit(t - t[0], d, min(2, len(t) - 1))
     print("   %d measurements: a - b = %.3f ns at the start, a's clock %+.4f ppm against b's, scatter about a parabola %.3f ps rms -> %s"
           % (n, fit[-1] * 1e9, fit[-2] * 1e6, (d - np.polyval(fit, t - t[0])).std() * 1e12, f.name))
-    for ln in (x, y):
-        ln.m.disarm()
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("load", "look", "pattern", "power", "send", "listen", "link"):
+    if len(argv) < 2 or argv[0] not in ("load", "look", "pattern", "power", "send", "listen", "link", "bits", "cable"):
         print(__doc__)
         return 2
     specs = [a for a in argv[1:] if "=" not in a]
@@ -213,9 +306,9 @@ def main(argv):
         if argv[0] == "load":
             act(specs[0], v)
             return 0
-        if len(specs) != (2 if argv[0] == "link" else 1):
-            raise Fault("%s takes %s" % (argv[0], "two lanes" if argv[0] == "link" else "one lane"))
-        b = Boards(specs, {k[4:]: float(x) for k, x in v.items() if k.startswith("sim_")})
+        if len(specs) != (2 if argv[0] in ("link", "cable") else 1) and not (argv[0] == "bits" and len(specs) == 2):
+            raise Fault("%s takes %s" % (argv[0], "two lanes" if argv[0] in ("link", "cable") else "one lane"))
+        b = Boards(specs, {k[4:]: float(x) for k, x in v.items() if k.startswith("sim_")}, argv[0])
         try:
             act(b, v)
         finally:

@@ -3,13 +3,13 @@ import time
 
 import numpy as np
 
-from rabbit import FC, CALL, Host, Module, Sim, follow, join, mark                   # noqa: F401
+from rabbit import FC, CALL, Host, Module, Sim, allow, follow, join, mark                   # noqa: F401
 
 
 def start(a="5", b="5", log=print, att=0, lanes=((0,), (0,)), **scene):
-    """The simulator with the modules up and armed. The radio stays off meanwhile: that is the slow part of the simulation."""
-    t0 = time.time()
-    s = Sim(a, b, air=0, **scene)
+    """The simulator with the modules up and armed. The radio stays off meanwhile: that is the slow part of the simulation. With cable=1 there are no modules."""
+    t0, cable = time.time(), scene.get("cable", 0) > 0
+    s = Sim(a, b, air=int(cable), **scene)
     H = []
     for tag in "AB":
         h = Host(s.host(tag))
@@ -18,8 +18,12 @@ def start(a="5", b="5", log=print, att=0, lanes=((0,), (0,)), **scene):
     s.cmd("! run 1200")
     for h, ls in zip(H, lanes):
         h.feed(500)
-        h.load()
-        h.m = {n: Module(h.lane[n]) for n in ls}
+        h.load(cable)
+        if cable:
+            for n in ls:
+                h.lane[n].slots("-")
+                allow(h.lane[n])
+        h.m = {n: Module(h.lane[n]) for n in ls if not cable}
         for m in h.m.values():
             m.bring_up()
             m.lane.slots("-")

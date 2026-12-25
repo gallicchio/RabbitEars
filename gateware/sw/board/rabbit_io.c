@@ -7,6 +7,8 @@
  *   W OFF VAL VAL ...      write the same register again and again
  *   i LANE ADDR N [B ...]  I2C: write the bytes B, then read N bytes; "nak" if nobody answers
  *   m OFF VAL              write between two readings of the word count: answers with both, high half and low half each
+ *   p LANE N PHI AT DRIFT  put the lane's copy of the code in its place: at word count AT it should have stood at word (AT + PHI) mod N of the code, and it moves
+ *                          by DRIFT words a word against this clock. Done here because a millisecond on the network is 5 words at 20 ppm; PHI, AT, DRIFT decimal
  *   d LANE MAX             up to MAX records of 12 words from the lane's buffer
  *   s US                   wait
  *   a MS                   keep the watchdog fed with MS milliseconds from now on; 0 stops that. It also stops when no command came for 3 seconds
@@ -30,6 +32,7 @@
 #define COUNT 0x14
 #define LANE(n) (0x100u + 0x100u * (unsigned)(n))
 #define L_CTRL 0x00
+#define L_POS 0x30
 #define L_LEVEL 0x38
 #define L_DATA 0x3C
 #define ADC_ADDR 0x10
@@ -186,6 +189,30 @@ void io_line(struct io_state *s, char *line, FILE *out) {
         fprintf(out, "\n");
         return;
     }
+    case 'p': {
+        double phi, at, drift, x;
+        uint32_t wpc = (rd(4) >> 12) & 15;
+        uint64_t now = 0, then, words; /* the gateware takes the new place when its own code begins again, so: where will the sender's code stand then? */
+        int64_t pos;
+        v[0] = DEC(0) & 1; v[1] = DEC(0);
+        phi = NEXT ? strtod(t, 0) : 0; at = NEXT ? strtod(t, 0) : 0; drift = NEXT ? strtod(t, 0) : 0;
+        words = v[1];
+        if (!words || !wpc) { fprintf(out, "bad\n"); return; }
+        for (k = 0; k < 20; k++) {
+            now = rd(COUNT); now |= (uint64_t)rd(COUNT + 4) << 32;
+            then = (now / words + 1) * words;
+            if (then - now < 200u * wpc) { wait_us(8); continue; } /* less than 6.4 us left */
+            x = phi + drift * ((double)then - at);
+            pos = (int64_t)(x < 0 ? x - 0.5 : x + 0.5) + 1 + wpc / 2; /* a clock later, and the early arm is half a chip ahead */
+            pos %= (int64_t)words; if (pos < 0) pos += (int64_t)words;
+            wr(LANE(v[0]) + L_POS, (uint32_t)(pos / wpc) | (uint32_t)(pos % wpc) << 10);
+            now = rd(COUNT); now |= (uint64_t)rd(COUNT + 4) << 32;
+            if (now + 40u * wpc < then) { fprintf(out, "ok %d\n", (int)k); return; } /* in time, 1.3 us or more before */
+            wait_us(40); /* this program was put aside in the middle: whatever was taken, do it again */
+        }
+        fprintf(out, "late\n");
+        return;
+    }
     case 'd': {
         v[0] = DEC(0) & 1; v[1] = DEC(1000000);
         n = rd(LANE(v[0]) + L_LEVEL) & 0xFFFF;
@@ -272,7 +299,7 @@ int main(int argc, char **argv) {
     }
     signal(SIGINT, on_signal); signal(SIGTERM, on_signal); signal(SIGHUP, on_signal); signal(SIGPIPE, on_signal);
     io_leave(&s);
-    printf("rabbit_io 1\n"); fflush(stdout);
+    printf("rabbit_io 2\n"); fflush(stdout);
     clock_gettime(CLOCK_MONOTONIC, &last);
     while (!leaving) {
         int e = poll(&p, 1, 50);

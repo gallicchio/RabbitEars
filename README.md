@@ -42,7 +42,7 @@ measure. [`PLAN.md`](PLAN.md), section 8, lists what else is open.
 | Host | State of its gateware |
 |---|---|
 | Opal Kelly Brain-1 with the SZG-DUALSFP pod, 2.5 Gb/s | built, never loaded |
-| AMD ZCU102, 5.0 Gb/s | its timing is met on a stand-in part; no bitstream yet |
+| AMD ZCU102, 5.0 Gb/s | built, never loaded |
 | ECP5-white-rabbit, an open node on open tools, 5.0 Gb/s | a board of its own, designed; has not run |
 
 The gateware has been run only in simulation, against a model of this board made from its own netlist. [`docs/HOST_REQUIREMENTS.md`](docs/HOST_REQUIREMENTS.md) says what

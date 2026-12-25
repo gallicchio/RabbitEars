@@ -9,6 +9,28 @@ to expect and when to stop. Log what is measured in `bringup/BRINGUP_LOG.md`, wi
 - **Passive antennas only.** The jack is no source of supply, and the filter behind it is not made for DC.
 - **Two modules facing each other over a cable need 60 dB or more between them:** +17 dBm on one side, and a receiver that wants -45 dBm or less on the other.
 
+## 0. Before the modules come: a plain cable
+
+A passive SFP cable between two cages carries the hosts' bits from one to the other. This tests the bitstream, the board program, the transceivers held on their reference, the joining and the
+two-way arithmetic: everything but the radio. Jason's 2 m cable (FS S28-PC02) will do. Nothing is radiated; the commands refuse a cage that holds a RabbitEars.
+
+```bash
+export RABBIT_SUDO=...                                                  # the ZCU102's sudo password
+rabbitears.py load   zcu102:petalinux@ADDRESS
+rabbitears.py bits   zcu102:petalinux@ADDRESS/0                         # no cable: the transceiver's own loopback. Then /1
+rabbitears.py bits   zcu102:petalinux@ADDRESS/0 zcu102:petalinux@ADDRESS/1       # SFP0 to SFP2. Then the other way round
+rabbitears.py cable  zcu102:petalinux@ADDRESS/0 zcu102:petalinux@ADDRESS/1 n=100
+rabbitears.py cable  zcu102:petalinux@ADDRESS/0 brain1:root@ADDRESS/0 n=1000     # the cable from one board to the other: two clocks
+```
+
+| Step | Expect (simulated) | If not |
+|---|---|---|
+| `load` | word clock 250.00 MHz (125.00 on the Brain-1), no lane "not ready" | another reference clock, or a transceiver out of reset too early |
+| `bits` | "right way up", 0 wrong elsewhere; some hundred bits of delay. Wrong bits beside an edge are no fault: the sampling point does not follow the signal | INVERTED: a pair is swapped on the board; set the polarity bit of register GT |
+| `bits`, after each reset | nobody knows whether the delay stays: **write it down.** Each bit that it moves is worth 7 ps with real modules, so it says whether a pair must be calibrated again after every start | |
+| `cable`, one board | a - b constant within 1.5 ps. The phase stands on one of 1024 steps of 5.2 ps, because both ends have one clock | it wanders: the two receivers' delays do |
+| `cable`, two boards | the clocks' difference in ppm; scatter 0.1 to 0.7 ps, which is the one-bit sampling itself. A turn of the "carrier" is 5.3 ns here and 172 ps on the air | **what is above that is the hosts' own clocks and serializers.** Nobody has given a figure for it, and it decides whether 5 ps can be had |
+
 ## 1. Before power
 
 | Measure | Expect |

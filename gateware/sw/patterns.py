@@ -7,6 +7,7 @@ outside 5725 to 5850 MHz; the bins that stand out get more weight and it runs ag
 
     python3 patterns.py study             the figure of merit for every rate the two Xilinx hosts and the ECP5 can make
     python3 patterns.py make <Gb/s> [W]   writes ../patterns/<rate>/: code, lo, quiet (words of W bits, bit 0 is sent first), the receiver's tables, info.json
+    python3 patterns.py cable             writes if.mem beside each code.mem: the code on 187.5 MHz, as it leaves a module's last limiter. For a cable without modules
 
 Carrier 5812.5 MHz and local oscillator 5625 MHz since 2026-12-24 (they were 5787.5 and 5575). At 2.5 Gb/s, the rate that a -1 Zynq-7000's
 transceiver can make, a 5575 MHz pattern has a line 200 MHz from itself, 8 dB down, which beats into the receiver's IF. 5625 is 9/4 of 2.5 Gb/s and
@@ -246,6 +247,13 @@ def ddc_table(R, W, rxw):
     return ifp, rows
 
 
+def cable(R, W, chips):
+    """What a receiving module hands to its host, squared up: the oscillator and the filters are left out, the carrier is the IF itself."""
+    n = np.arange(int(round(NCHIP * R / CHIP)))
+    s = np.cos(2 * np.pi * (((FC - FLO) / R * (n + 0.5)) % 1.0) + msk(chips, R / CHIP, n) + 1e-3)
+    write_mem(os.path.join(HERE, "..", "patterns", "%g" % (R / 1e9) + ("" if W == 20 else "_w%d" % W), "if.mem"), np.where(s >= 0, 1, -1), W)
+
+
 def make(R, W, chips, side, rxw=None):
     """Everything the gateware loads for one line rate. The receiver's tables: re_ddc.v, re_arm.v and re_rx.v say how they are read."""
     d = os.path.join(HERE, "..", "patterns", "%g" % (R / 1e9) + ("" if W == 20 else "_w%d" % W))
@@ -269,6 +277,7 @@ def make(R, W, chips, side, rxw=None):
     write_mem(os.path.join(d, "code.mem"), b, W)
     write_mem(os.path.join(d, "lo.mem"), lo, W)
     write_mem(os.path.join(d, "quiet.mem"), q[:W], W)
+    cable(R, W, chips)
     rxw = rxw or W
     ifp, rows = ddc_table(R, W, rxw)
     open(os.path.join(d, "ddc.mem"), "w").write("\n".join(rows) + "\n")
@@ -306,3 +315,6 @@ if __name__ == "__main__":
             print("%.3f Gb/s | high bits longer than low by 0, 1, 2, 5, 10 ps: squared up %s, designed %s" % (R, *[" ".join("%.1f" % skewed(x, R * 1e9, p) for p in (0, 1, 2, 5, 10)) for x in (b0, b)]), flush=True)
     if what == "make":
         make(float(sys.argv[2]) * 1e9, int(sys.argv[3]) if len(sys.argv) > 3 else 20, chips, side, int(sys.argv[4]) if len(sys.argv) > 4 else None)
+    if what == "cable":
+        for R, W in ((5e9, 20), (2.5e9, 20), (5e9, 40)):
+            cable(R, W, chips)
