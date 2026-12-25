@@ -799,3 +799,37 @@ Sources:
 - [TI's discontinuation notice PDN 20251107003.3A](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8113/PDN20251107003.3A.pdf)
 - [JLCPCB's terms for consigned parts](https://jlcpcb.com/help/article/consignment-part-terms-conditions)
 - [Digi-Key's ONET8501 page](https://www.digikey.com/en/products/base-product/texas-instruments/296/ONET8501/27142) (from search results; stock not confirmed)
+
+## Prompt 26 (2026-12-25, 09:29, with a picture of JLCPCB's table)
+
+Email from JLCPCB, "RE: impedance control with your PCB order": "Regarding your impedance control requirement, based on calculations from our engineers, the trace width and spacing should be adjusted as below shown. Can we proceed with
+the order with these changes?" [The table: L1, coplanar, from 12.6 mil with 7.9 mil spacing to 12 mil with 8.2 mil, 50 ohm +-10 %; recommended stackup JLC06101H-7628, lamination thickness 0.9544 mm.]
+
+## Response 26 2026-12-25 09:29 - 09:32 Claude Opus 5.6
+
+**Say yes to the trace change, but not yet to the whole table.** Their picture also swaps the stackup, which the email doesn't mention. Your order form showed **JLC06101H-7628A**, and their table says **JLC06101H-7628**, without the A.
+
+| | Ordered | Their table |
+|---|---|---|
+| Trace width / gap | 12.6 / 7.9 mil | 12 / 8.2 mil |
+| Stackup | JLC06101H-7628A | JLC06101H-7628 |
+| Laminated thickness (JLCPCB's figures) | 1.008 mm | 0.954 mm |
+| Impedance, by our solver | 49.0 ohm | 50.7 ohm |
+
+- **The new trace is harmless.** It comes out at 50.5 ohm on the stackup you ordered, and 50.7 on theirs.
+- **The stackup matters for fit, not for the radio.** An SFP connector needs 0.90 to 1.10 mm at the gold contacts. Their version leaves only 0.05 mm of room on the thin side, and yours leaves 0.11 mm.
+
+It would still be usable if they insist, so this reply allows it as a fallback and should save you a second round:
+
+> Hi Jenny,
+>
+> The new trace width is fine: 12 mil, with 8.2 mil to the copper beside it. Three points, please:
+>
+> 1. Change only the 12.6 mil (0.32 mm) traces on L1, and keep their center lines. Please leave all other traces, the pads, the ground copper and the gold contacts as they are in the Gerber files.
+> 2. I ordered stackup JLC06101H-7628A, but your table shows JLC06101H-7628, which is thinner. Please build it with JLC06101H-7628A. The trace change is approved for that stackup too. If 7628A is not possible, you may use JLC06101H-7628 at no extra charge. In either case, the finished thickness at the gold contacts must be 0.90 to 1.10 mm, because these boards plug into SFP connectors.
+> 3. Please still send me the production file to confirm before you start.
+>
+> Thank you,
+> Jason
+
+I also found a mistake of mine: the impedance table in your Gerber file gave the gap as 0.25 mm, but the copper has 0.20 mm. JLCPCB measured the real copper, so it did no harm, and I've corrected the table for next time.

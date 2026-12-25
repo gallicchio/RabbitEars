@@ -163,7 +163,9 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 | Bottom | parts, slow signals |
 
 - **The stack is JLCPCB's JLC06101H-7628A,** six layers, 1.016 mm [JLCPCB's own calculator, 2026-12-23]. A 0.32 mm line with
-  0.25 mm gaps is 50.3 ohm and loses 0.026 dB a millimetre at 5.8 GHz [sim, `sim/line_study.py`].
+  the board's 0.20 mm gaps is 49.0 ohm (50.3 with 0.25) and loses 0.026 dB a millimetre at 5.8 GHz [sim, `sim/line_study.py`].
+- **JLCPCB's engineers asked on 2026-12-25 to make those lines 0.305 mm (12 mil) with 0.208 mm beside them:** 50.5 ohm by our solver, so it does no harm. Their picture showed
+  another stack, JLC06101H-7628 (0.954 mm; 50.7 ohm). Jason was given a reply that takes the lines and asks for the stack as ordered (1.008 mm by JLCPCB's list that day).
 - **The jack's pad is 49.4 ohm** with all four inner layers cut away under it, and 44 if the cut stops one layer short
   [sim, `sim/launch_study.py`]. The jack's pin and the step at the end are not in that figure.
 - **Every amplifier's small ground land has three ground vias in it,** the power amplifier's 25. The order must ask for vias

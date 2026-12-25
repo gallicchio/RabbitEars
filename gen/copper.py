@@ -15,7 +15,7 @@ import stack
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROUTES = os.path.join(os.environ["ROUTE_DIR"], "routes.json") if "ROUTE_DIR" in os.environ else os.path.join(HERE, "routes.json")
 LAYER = {"F.Cu": pcbnew.F_Cu, "In1.Cu": pcbnew.In1_Cu, "In2.Cu": pcbnew.In2_Cu, "In3.Cu": pcbnew.In3_Cu, "In4.Cu": pcbnew.In4_Cu, "B.Cu": pcbnew.B_Cu}
-W50 = 0.32                                              # 50.3 ohm beside ground at 0.25 mm (sim/line_study.json)
+W50 = 0.32                                              # 49.0 ohm beside ground at 0.20 mm, as the board has it; 50.3 at 0.25 (sim/line_study.py)
 VIA = (0.4, 0.2)                                        # pad, drill
 GAP = 0.1                                               # the rule (gen/project.py)
 APART = 0.45                                            # centre to centre: 0.25 mm between holes

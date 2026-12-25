@@ -48,7 +48,7 @@ MIN_VIA = {0.3: "0.3mm/(0.4/0.45mm)", 0.25: "0.25mm/(0.35/0.4mm)", 0.2: "0.2mm/(
 IMPEDANCE = """RabbitEars: controlled impedance, both boards of the panel. Stack-up JLC06101H-7628A.
 
 layer              line width    ground beside it, gap    reference layer    impedance
-F.Cu (top, L1)     0.32 mm       0.25 mm on both sides    In1.Cu (L2)        50 ohm +-10 %, single-ended
+F.Cu (top, L1)     0.32 mm       0.20 mm on both sides    In1.Cu (L2)        50 ohm +-10 %, single-ended
 
 These are all the 0.32 mm wide lines on the top layer. No other line is controlled: please build the others as drawn.
 If your calculation wants another width or gap, please ask before changing it."""
