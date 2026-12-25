@@ -508,3 +508,19 @@ I'd pay today, because JLCPCB had exactly the 8 ONET8501P you need when I last l
 
 - **T301:** 4 to 6 hours later, look in Order History under DFM Analysis. Send me the picture of T301 and T1301 before you confirm the placement, because that's where JLCPCB's real drawing should first show.
 - **Not in this order:** the shells (`mech/ORDER.md`), and the parts you fit by hand: 4 SMA jacks, and for each module two M2x5 screws, two thin shims and a soft 1 mm thermal pad.
+
+## Prompt 13 (2026-12-24, 16:11)
+
+[A screenshot of the top side of both boards in JLCPCB's preview, with FL101, FL102, FL301 and their twins selected.]
+
+## Response 13 2026-12-24 16:11 - 16:11 Claude Opus 5.6
+
+**This wide view of the top is right too, on both boards.** I measured it as well, and nothing has changed since the close-ups. The filters you selected (FL101, FL102, FL301 and their twins on the second board) all have pin 1 at pad 1.
+
+T301 and T1301 also show their dot at the upper right and the mark on the part at the right-hand end. That's what TDK's data sheet says and what the assembly remark asks for.
+
+I don't need any more pictures of the preview. What's left before you pay:
+
+1. **PCB tab:** set Assembly remark to Yes and paste the T301 text. The page still says 16:04, so I don't think it's in yet.
+2. **Parts page:** check that it still says Complete File, and ONET8501P 8.
+3. **Quote & Order:** check for 5 panels made and 2 assembled, then pay.
