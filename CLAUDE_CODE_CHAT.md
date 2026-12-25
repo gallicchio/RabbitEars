@@ -443,3 +443,23 @@ You don't need to upload anything again. I added the remark to `FABRICATION_NOTE
 ### Before you pay
 
 Send me the **Bottom** side, and the top again with the notice closed. After you pay, JLCPCB should send a placement file to confirm, because you chose Confirm Parts Placement: Yes. Send me that too, because it's the first place T301's real direction will show.
+
+## Prompt 10 (2026-12-24, 16:07)
+
+[Six screenshots of JLCPCB's placement preview, top side, in 2D, without the notice.]
+
+## Response 10 2026-12-24 16:07 - 16:08 Claude Opus 5.6
+
+**The top side is right.** I measured every pin 1 dot in your six pictures against our pads, and each one is at pad 1. Together with your earlier screenshot, that covers 31 of the 32 filters, transformers and chips on top. The one I couldn't see is FL1201, but its twin FL201 is right.
+
+- **T301 and T1301:** the placeholder is the way round we want, with pin 1 at the upper right. It's still only a placeholder, so the assembly remark is still worth adding.
+- **The two empty pads left of T301 and T1301:** these are meant to be empty. They're C304 and C1304, spare positions for trying values on the bench.
+
+### Before you pay
+
+1. **Bottom side:** click **Bottom** and send me the same kind of pictures. One of the two boards at this zoom is enough, plus one wider view showing both. The chips there are U401, U501 to U505, U901 and U902, and the diode D501, whose stripe should be at pad 1. U501 matters most, because I changed that part this morning.
+2. **Assembly remark:** if you haven't added it yet, go to the PCB tab, set Assembly remark to Yes, and paste the T301 text from my last message.
+
+### After you pay
+
+The small print under the preview says the final placement appears in your Order History, under DFM Analysis, 4 to 6 hours after you order. That's where T301's real drawing should show up, so send me that picture before you confirm the placement.
