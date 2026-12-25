@@ -8,7 +8,7 @@ Your report is `design_reviews/<your directory>/REPORT.md`.
 - **Write each finding into it the moment it is verified,** before the next check. A run can end at any moment, and only what is in the file counts.
 
 You review the whole of it: the idea, the circuit, the 5.8 GHz copper, the shell and the order. The board has **not been ordered**, so anything can still
-change. Written 2026-12-24 for one model working as an agent with a shell and file access, on the machine **bell**, in `~/pcbs/wireless-white-rabbit`.
+change. Written 2026-12-24 for one model working as an agent with a shell and file access, on the machine **bell**, in `~/pcbs/RabbitEars`.
 
 ---
 
@@ -22,7 +22,7 @@ change. Written 2026-12-24 for one model working as an agent with a shell and fi
 4. **Run the project's scripts only in your own clone.** Set up once:
 
    ```
-   M=~/pcbs/wireless-white-rabbit; D=$M/design_reviews/<your directory>
+   M=~/pcbs/RabbitEars; D=$M/design_reviews/<your directory>
    git clone -q --no-hardlinks $M $D/project && cd $D/project
    mkdir -p build $D/work/big/tmp $D/patches
    ln -s $M/datasheets datasheets                     # read only: never write through a link

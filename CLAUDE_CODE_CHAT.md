@@ -1,4 +1,4 @@
-# Chat with Claude about wireless-white-rabbit, a 5.8 GHz radio in an SFP module for picosecond time transfer
+# Chat with Claude about RabbitEars (its folder was first called wireless-white-rabbit), a 5.8 GHz radio in an SFP module for picosecond time transfer
 
 Every prompt is recorded here as it was typed, with minor typos fixed, followed by the response much as it appeared in the chat. Times are US Pacific.
 
@@ -614,3 +614,36 @@ The boards should come around mid-January, going by the times on JLCPCB's pages.
 2. **Order the parts you fit by hand:** 4 SMA jacks (C3172723), and for each module two M2x5 screws, two shims of 0.5 to 0.6 mm, and one soft 1.0 mm thermal pad.
 3. **Plug in the network adapter** that the Vivado licence is tied to, and I can build the ZCU102's bitstream.
 4. **Measure the 3.3 V at an empty cage.** The ZCU102 should give at least 3.23 V, and the Brain-1's SFP pod between 3.23 and 3.45 V. If either is lower, I'd like to know before the boards arrive.
+
+## Prompt 18 (2026-12-24, 16:47)
+
+I changed the name of the directory to RabbitEars. Change the remote to git@github.com:gallicchio/RabbitEars.git . Make sure the README.md makes it clear that this has been ordered, but not tested. Then commit and I'll push.
+
+## Response 18 2026-12-24 16:47 - 16:51 Claude Opus 5.6
+
+**It's committed and ready for you to push.** The remote is `git@github.com:gallicchio/RabbitEars.git`, and there's now a README; the project didn't have one before.
+
+```
+git push -u origin main --follow-tags
+```
+
+`--follow-tags` also sends the tag `RabbitEars-revA`, which marks the design as ordered. I couldn't check that the GitHub repository exists, because I can't use your SSH key from here.
+
+### The README
+
+Right under the title it says: "**rev A is ordered. It is not tested.**" It adds that no board exists yet, that every figure is computed, simulated or from a data sheet, and that nobody should build from these files yet. The table of expected figures has an empty "measured" column to fill in at the bench.
+
+It also says plainly that the module doesn't work in an ordinary White Rabbit switch, and that it's an experimental transmitter without approval.
+
+### The new folder name
+
+- The board check, the circuit check and the link simulation all pass from `RabbitEars`.
+- I corrected the old name in our files and in the shared guide. Finished review reports and old log entries keep it, because they're records.
+- The ECP5 board's script that fetches this radio's gateware still points to the old folder. I've told that session to change it.
+
+### Before it's public
+
+I searched the files and the whole history for keys, network addresses, email addresses and prices you paid. Two things to know:
+
+- Your commits carry the same gallicchio.org address as your BenchRF ones.
+- A review script mentioned what two AI reviews had cost. I took those amounts out, but the older commits still have them. I don't think that's worth rewriting the history for.

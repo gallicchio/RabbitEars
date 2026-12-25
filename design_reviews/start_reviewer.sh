@@ -7,14 +7,14 @@
 #
 # - A model id with a slash is OpenRouter's (tested with Kimi K3.1 Pro, 2026-12-23): same program and sandbox, paid from OpenRouter's prepaid credits with the
 #   key in ~/.config/openrouter/key (mode 600). ":floor" takes the cheapest host. AI credits do not cap it: the key's own limit and the deposit do.
-# - It costs money: a credit is $0.01, and four reviewers at once spent a month's plan in 67 minutes. Cap each run.
+# - It costs money: four reviewers at once used up a month's plan in 67 minutes. Cap each run.
 # - Makes design_reviews/<date>_<Model-Version>/ and tells the model its name and that directory.
 # - With --sandbox it can write only there, and has no network: neither its shell nor Copilot's web tool (tested 2026-12-23).
 # - Copilot makes the project's tree and its .git writable unless each is named, by its real path, in sandbox.userPolicy.filesystem.readonlyPaths of
 #   ~/.copilot/settings.json; a parent (~/pcbs) is not enough. This script refuses to start without them. KiCad, the simulation Python and
 #   /usr/include (the firmware's tests) must be there too.
 # - Runs at nice 19, detached. Its transcript, usage and output go to design_reviews/_runs/, which git ignores.
-# - No helper agents (--excluded-tools task): BenchPower's Kimi run started five and cost $16.77 where BenchRF's cost about $9.
+# - No helper agents (--excluded-tools task): BenchPower's Kimi run started five and cost nearly twice what BenchRF's did.
 # - A run that stops early goes on with: copilot --resume <session id> -p "continue the review" and the same options.
 set -e
 [ $# -ge 2 ] || { sed -n 4,6p "$0"; exit 2; }
