@@ -1,0 +1,28 @@
+RabbitEars rev A: what to look at in JLCPCB's placement preview
+
+Every chip below was laid on our pads by computer from JLCPCB's own drawing, with the numbers of the upload file, pin 1 on pin 1. In the preview of
+2026-12-24 every dot stood at our pad 1, both sides, measured from Jason's screenshots. After a change look again: each dot at the silkscreen's mark. The second board's parts are the same with 1000 added.
+
+  D501                   C8523      D_SOD-523                          bottom
+  FL101 FL102 FL301      C2651072   TDK_DEA165538                      top
+  FL201                  C2835388   TDK_DEA165538_2263                 top
+  T301                   C531385    TDK_HHM17                          top
+  U101 U402              C2058621   VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1. top
+  U102 U103 U302 U303    C210262    SKY65404-31_QFN-6_1.5x1.5mm        top
+  U201                   C470929    pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2. top
+  U202                   C471153    QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5m top
+  U203 U301              C114953    Infineon_TSNP-6                    top
+  U304                   C459909    QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2. top
+  U401                   C2151367   Texas_DSG0008A_WSON-8-1EP_2x2mm_P0 bottom
+  U501                   C548392    SOT-363_SC-70-6                    bottom
+  U502                   C35740     SOT-353_SC-70-5                    bottom
+  U503                   C2867992   VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1. bottom
+  U504                   C565361    SOT-23-5                           bottom
+  U505                   C699536    WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm bottom
+  U901                   C122837    Texas_DSG0008A_WSON-8-1EP_2x2mm_P0 bottom
+  U902                   C963429    SOT-23-5                           bottom
+
+T301 and T1301 (C531385): JLCPCB shows a placeholder, since its assembly library has no drawing yet; its dot proves nothing. The Assembly remark says where pin 1 goes.
+Look at them again 4 to 6 hours after the order, in Order History, DFM Analysis, before confirming the placement: pin 1 at the upper right, the part's mark to the right.
+
+Not asked of JLCPCB's drawings: none

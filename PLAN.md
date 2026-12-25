@@ -6,8 +6,8 @@ antenna each.
 
 **Status (2026-12-24): the schematic is drawn (135 parts, 95 nets) and the board is placed and routed: KiCad's rule check
 finds no violation, no open connection and no difference from the schematic. The 5.8 GHz copper is solved as laid, a milled
-shell is designed, and two outside reviewers have gone through all of it ([`design_reviews/`](design_reviews/README.md)). The order
-files are ready. Nothing is ordered, built or measured.** Marks: [ds] a data
+shell is designed, and two outside reviewers have gone through all of it ([`design_reviews/`](design_reviews/README.md)). The boards
+are ordered (2026-12-24, [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md): four modules and six bare boards); the shells are an order of their own. Nothing is built or measured.** Marks: [ds] a data
 sheet, [INF] the SFP agreement INF-8074i, [sim] a script in `sim/`, [est] an estimate.
 
 ## 1. Decisions
@@ -196,7 +196,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    cuts M2 threads.
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
-7. **The limiter's supply:** four modules need 8 ONET8501P and JLCPCB has 8. If one goes before the order, the order waits. A second source is wanted before a second order.
+7. **The limiter's supply:** the first four modules took the 8 ONET8501P that JLCPCB had; it shows none now (2026-12-24, 16:41). A second source is wanted before a second order.
 8. **Cost:** the parts are $51 a module for four, without the jack, at JLCPCB's catalogue prices. 36 of the 48 order lines
    carry a setup fee of about $3 each, so another $27 a module; the board (gold contacts), the
    assembly, the jack and the shell come on top. **So the first four will cost more than $100 each** [est]; the $100 is for a larger number.

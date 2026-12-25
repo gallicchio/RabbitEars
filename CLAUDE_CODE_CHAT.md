@@ -589,3 +589,28 @@ Sources: [JLCPCB, U.S. Tariff Policy FAQ](https://jlcpcb.com/help/article/us-tar
 This is only my reading of the names, not a customs ruling. JLCPCB says it may change the code to match the product.
 
 Then press **SAVE TO CART** and pay. Tell me when it's placed.
+
+## Prompt 17 (2026-12-24, 16:41)
+
+I went with Development Board. I placed the order just now.
+
+## Response 17 2026-12-24 16:41 - 16:42 Claude Opus 5.6
+
+**Congratulations, the first four RabbitEars modules are on order!** JLCPCB's stock of the ONET8501P went from 8 to 0, which fits them having set those 8 aside for you.
+
+I saved a copy of the order files in `mfg/jlcpcb_order/2026-12-24/`, tagged the design `RabbitEars-revA`, and updated the plan and the bring-up page.
+
+### Tonight, or when JLCPCB writes
+
+1. **T301's placement:** in 4 to 6 hours, open Order History, then DFM Analysis. Send me the picture of T301 and T1301 before you confirm the placement. Pin 1 should be at the upper right and the part's mark on the right.
+2. **Production file:** when they ask you to confirm it, send me the pictures. I'll check that only the contact edge is bevelled and that the contacts are whole.
+3. **Extra charge:** if they ask for more because of the assembly remark, tell me how much before you pay it.
+
+### While you wait
+
+The boards should come around mid-January, going by the times on JLCPCB's pages.
+
+1. **Order the shells now,** so they arrive around the same time. I'd get two pairs, so both ends of the first link can run at power. The files and every setting are in `mech/ORDER.md`. The six bare boards that come with this order are good for trying the fit in a cage first.
+2. **Order the parts you fit by hand:** 4 SMA jacks (C3172723), and for each module two M2x5 screws, two shims of 0.5 to 0.6 mm, and one soft 1.0 mm thermal pad.
+3. **Plug in the network adapter** that the Vivado licence is tied to, and I can build the ZCU102's bitstream.
+4. **Measure the 3.3 V at an empty cage.** The ZCU102 should give at least 3.23 V, and the Brain-1's SFP pod between 3.23 and 3.45 V. If either is lower, I'd like to know before the boards arrive.

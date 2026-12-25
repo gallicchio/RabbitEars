@@ -1,0 +1,108 @@
+RabbitEars rev A: the order at JLCPCB (written 2026-12-24)
+
+1. Upload RabbitEars_gerbers.zip with Add gerber file (or Re-Upload).
+2. Set the form from top to bottom. A line marked >> is not the form's default.
+
+  PCB
+     Base Material ................................. FR-4
+  >> Layers ........................................ 6                               NOT 2. in the row High Precision PCB
+     Dimensions .................................... 70.4 x 70 mm                    if it says 80, Edge Rails below is still "Added by JLCPCB"
+     Panel Qty ..................................... 5                               called PCB Qty until Panel by Customer is chosen
+     Product Type .................................. Industrial/Consumer electronics
+
+  PCB Specifications
+     Different Design .............................. 1
+  >> Delivery Format ............................... Panel by Customer               NOT Single PCB.
+     Panel Format .................................. Column 1, Row 2
+  >> PCB Thickness ................................. 1.0mm                           NOT 1.6mm. the SFP connector takes nothing else
+     PCB Color ..................................... Green
+     Silkscreen .................................... White
+     Material Type ................................. FR4 TG155                       the form selects it by itself with the 0.2 mm vias
+  >> Surface Finish ................................ ENIG                            NOT OSP.
+  >> Gold Thickness ................................ 2 U"                            NOT 1 U". the contacts are plugged in and out
+
+  High-spec Options
+     Outer Copper Weight ........................... 1 oz
+     Inner Copper Weight ........................... 0.5 oz
+     Specify Layer Sequence ........................ No
+  >> Specify Stackup ............................... Yes                             NOT No.
+  >> Layer Stackup ................................. JLC06101H-7628A                 NOT No requirement. with the A at the end
+  >> Impedance Control ............................. +-10%                           NOT No requirement. the table that it asks for is in the Gerber zip
+     Impedance Test Report ......................... No
+     Via Covering .................................. Epoxy Filled & Capped           vias stand in pads
+  >> Min via hole size/diameter .................... 0.2mm/(0.3/0.35mm)              NOT 0.3mm/(0.4/0.45mm). ours are 0.4/0.2 mm
+  >> Board Outline Tolerance ....................... +-0.1mm (Precision)             NOT +-0.2mm (Regular). the SFP agreement allows the contact tongue 9.2 +-0.1 mm
+  >> Confirm Production file ....................... Yes                             NOT No.
+     Mark on PCB ................................... Remove Mark
+     Electrical Test ............................... Flying Probe Fully Test
+  >> Gold Fingers .................................. Yes                             NOT No.
+  >> Beveling ...................................... 45 degrees                      NOT No.
+     Castellated Holes ............................. No
+     Press-Fit Hole ................................ No
+     Edge Plating .................................. No
+     Blind Slots ................................... No
+     UL Marking .................................... No
+     Backdrill ..................................... No
+     Humidity Indicator Card ....................... No
+     (the bar Advanced Options) .................... leave it folded
+  >> PCB Remark .................................... "Gold fingers: the contacts on the LEFT edge, both faces, both boards. Bevel that edge only; trimming the contact tips is OK. Bare copper under the power amplifier (bottom side) is intended."
+                                                       NOT empty. 189 of 200 characters: paste what stands between the quotes
+
+  PCB Assembly
+  >> PCB Assembly .................................. On                              NOT Off.
+  >> PCBA Type ..................................... Standard                        NOT Economic.
+  >> Assembly Side ................................. Both Sides                      NOT Top Side.
+  >> PCBA Qty ...................................... 2                               NOT 5. 2 panels are 4 modules
+  >> Edge Rails/Fiducials .......................... Added by Customer               NOT Added by JLCPCB. rails, fiducials and tooling holes are on the panel already
+  >> Confirm Parts Placement ....................... Yes                             NOT No.
+     Stencil Storage ............................... No
+     Fixture Storage ............................... No
+     Parts Selection ............................... By Customer (Self-Service)
+
+  Advanced Options, row by row, left then right
+     Bake Components ............................... No
+     Photo Confirmation ............................ No
+     Board Cleaning ................................ No
+     Conformal Coating ............................. No
+     Packaging ..................................... Antistatic bubble film
+     Special stencil ............................... No
+     Depanel boards & edge rail before delivery .... No                              the sides are sanded by hand after breaking out
+     Solder Paste .................................. High temp.
+     Flying Probe Test ............................. No
+     Nitrogen reflow soldering ..................... No
+     Function test ................................. No
+  >> Assembly remark ............................... "T301, T1301 (C531385, top): pin 1 is the pad at the upper right with the panel's text upright, toward the wide SMA pads. The mark on the part is at the end of pins 1 and 6, so it goes to the right."
+                                                       NOT No. 197 characters: choose Yes, then paste what stands between the quotes
+
+  Stencil
+     Stencil ....................................... Off
+
+  NEXT: the page Bill of Materials
+     BOM ........................................... RabbitEars_bom.csv
+     CPL ........................................... RabbitEars_cpl_jlcpcb_upload.csv  not the _kicad_native one
+  >> Single Piece / Complete File .................. Complete File                   NOT Single Piece. the menu beside Upload BOM/CPL: our files hold both boards of the panel
+
+3. The parts page must say "47 parts detected", all confirmed, no shortage. These quantities prove that the menu is right:
+      C2058621     ONET8501PRGTR    Qty 8    (16 would mean Single Piece)
+      C470929      PE43711B-Z       Qty 4    (8 would mean Single Piece)
+      C471153      TQP5525          Qty 4    (8 would mean Single Piece)
+      C459909      LTC5510          Qty 4    (8 would mean Single Piece)
+4. The page Component Placements: hold the preview against PLACEMENT_CHECKS.txt, both sides, pin 1 of every chip and the cathode stripe of D501 and
+   D1501 against pad 1. Stop if a part stands off its pads or anything is turned.
+
+BY HAND AFTERWARDS
+  J2: the SMA jack: made for a 1.57 mm board, soldered by hand with 0.57 mm shims under its lower legs.
+  Break the boards out and sand the sides flush: the shell leaves 0.2 mm beside the board. Order the jacks (C3172723) and the shims apart.
+
+PARTS for 4 modules: 216 US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:
+  C2058621   ONET8501PRGTR            Extended  to buy    8   in stock       8   asked 2026-12-24
+  C35740     SN74LVC1G14DCKR          Extended  to buy  185   in stock     688   asked 2026-12-24
+  C459909    LTC5510                  Extended  to buy    4   in stock      33   asked 2026-12-24
+  C471153    TQP5525                  Extended  to buy    4   in stock      99   asked 2026-12-24
+  C1012787   LQW15AW82NG80D           Extended  to buy   10   in stock     469   asked 2026-12-24
+  C210262    SKY65404-31              Extended  to buy   16   in stock    1307   asked 2026-12-24
+  C548392    74LVC1G57GW              Extended  to buy    6   in stock     696   asked 2026-12-24
+  C85872     GJM0335C1E3R3BB01D       Extended  to buy   74   in stock   10768   asked 2026-12-24
+
+CHECKED: these notes against JLCPCB's form of 2026-12-24, line by line; KiCad's check clean on the board and the panel; every code's part number and value; 25 chips laid down from JLCPCB's drawings; no part wants a hole that is not there.
+Files: IMPEDANCE_TABLE.txt, RabbitEars-panel-B_Cu.gbr, RabbitEars-panel-B_Mask.gbr, RabbitEars-panel-B_Paste.gbr, RabbitEars-panel-B_Silkscreen.gbr, RabbitEars-panel-Edge_Cuts.gbr, RabbitEars-panel-F_Cu.gbr, RabbitEars-panel-F_Mask.gbr, RabbitEars-panel-F_Paste.gbr, RabbitEars-panel-F_Silkscreen.gbr, RabbitEars-panel-In1_Cu.gbr, RabbitEars-panel-In2_Cu.gbr, RabbitEars-panel-In3_Cu.gbr, RabbitEars-panel-In4_Cu.gbr, RabbitEars-panel-NPTH-drl_map.gbr, RabbitEars-panel-NPTH.drl, RabbitEars-panel-PTH-drl_map.gbr, RabbitEars-panel-PTH.drl, RabbitEars-panel-job.gbrjob

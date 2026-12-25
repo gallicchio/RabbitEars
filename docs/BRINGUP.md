@@ -16,6 +16,7 @@ to expect and when to stop. Log what is measured in `bringup/BRINGUP_LOG.md`, wi
 | Resistance, contact 15 or 16 to contact 1 | more than 100 ohm once the capacitors are charged |
 | Jack's pin to its body | open or a short, by the filter's make; write it down |
 | D501's stripe, both boards of the panel | toward pad 1 |
+| T301's mark, under a glass | at the end toward the jack. JLCPCB had no drawing of this part when it was ordered |
 | Eight pins of each limiter, under a glass | no bridge |
 
 ## 2. First power, bare board, no host
