@@ -866,3 +866,52 @@ I ran it on the seven other boards that send such a table:
 I've told the ECP5 session and the big-plans session. Each board's own session still has to add the check to its release.
 
 The reply to Jenny that I drafted still stands. Both repositories have new commits for you to push.
+
+## Prompt 28 (2026-12-25, 13:36)
+
+If I go into lab and turn on the one ZCU102 that is on my desk and the two Opal Kelly Brain-1 modules, each with their dual SFP cages, how should I hook them up for you to best write firmware and debug things over the next few days in preparation for receiving and testing the RabbitEars boards? Right now, I think there's a DAC from ZCU102 to itself and a DAC from one Brain-1 to the other Brain-1. You can what another Claude did already in ~/mudd/Quantum-FPGA (mostly in ZCU102_Jason and Brain-1_Jason). I'm going into lab now, so have a configuration ready to go when I get there. I have more DAC cables and some RJ45 modules and some fiber modules (though I'm less certain whether I have the right fiber for them).
+
+(added while the work was going on:) You should also ask the `bell-ECP5-white-rabbit` agent if there would be anything worthwhile for you to test for its work.
+
+## Response 28 2026-12-25 13:37 - 13:46 Claude Opus 5.6
+
+**Use only passive DAC cables, four of them, and fill all eight cages.** Leave the RJ45 and fibre modules out of these links.
+
+### Cables
+
+| Cable | From | To |
+|---|---|---|
+| 1 | ZCU102, one **upper** cage | one Brain-1, either cage |
+| 2 | ZCU102, other **upper** cage | the other Brain-1, either cage |
+| 3 | the first Brain-1's free cage | the second Brain-1's free cage |
+| 4 | ZCU102, one **lower** cage | ZCU102, other **lower** cage |
+
+Any DAC can go in any row, and you needn't note which went where. I can read the ID chip in each cable end from here.
+
+- **Cables 1 to 3** make a triangle of three separate clocks. The three time differences must add up to a constant, so anything left over is our error and not a clock's.
+- **Cable 4** has the same clock at both ends, so it shows the noise of the transceivers alone. It takes turns with cables 1 and 2, because it needs a different bitstream.
+
+### Also, while you're there
+
+1. **Power and network:** switch on all three boards and connect their Ethernet to the same router as before.
+2. **USB to bell:** connect both of the ZCU102's micro-USB ports (serial and JTAG) and the mini-USB on each Brain-1. Bell sees only the ZCU102's serial port now. JTAG lets me reset a hung ZCU102 from here.
+3. **ZCU102 jumpers:** check that J16, J17, J42 and J54, the SFP enable jumpers, are off. If one is on, that cage's transmitter is always enabled.
+4. **A power switch I can reach, if you have one:** a hung Brain-1 may need its power cycled.
+
+### One five-minute test that needs you
+
+Before you plug in cable 4, put any fibre module in a **lower** ZCU102 cage, with its dust cap on, then switch the board on and tell me. The module reports whether its transmitter is being held off. The manual doesn't say whether that holds before the FPGA is loaded, and it matters for RabbitEars. When I say so, swap the module for cable 4.
+
+### What I'll do then
+
+I'll load all three boards, check the wiring, and measure bit errors and whether the delays stay the same after resets. Then come long two-way timing runs on every cable. These tests cover everything except the radio itself. None of it has run on real hardware yet, so expect some debugging.
+
+The bitstreams are ready, including a new one for the lower cages.
+
+### The ECP5 agent
+
+It's happy with this cabling. Its most useful test is one I'm doing anyway: the timing link between the ZCU102 and a Brain-1. I'll send it the results.
+
+It also suggests running CERN's White Rabbit design on the ZCU102, with a Brain-1 as the second node. That is days of its own work and needs turns on the boards, so it will ask you first.
+
+**Tell me when the fibre module is in and the ZCU102 is on.** If you skip that test, tell me when the four cables are in.

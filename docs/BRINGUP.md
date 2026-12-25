@@ -11,6 +11,24 @@ to expect and when to stop. Log what is measured in `bringup/BRINGUP_LOG.md`, wi
 
 ## 0. Before the modules come: a plain cable
 
+**The bench, all eight cages in use, passive copper cables only** (plan of 2026-12-25, not yet run):
+
+| Cable | From | To | What it is for |
+|---|---|---|---|
+| 1 | ZCU102, an upper cage (SFP0 or SFP2) | first Brain-1, either cage | two clocks, unlike hosts |
+| 2 | ZCU102, the other upper cage | second Brain-1, either cage | the same, a second sample |
+| 3 | first Brain-1, the cage that is left | second Brain-1, the cage that is left | two clocks, like hosts |
+| 4 | ZCU102, lower cage SFP1 | ZCU102, lower cage SFP3 | one clock: only the transceivers' own noise |
+
+- Cables 1 to 3 close a triangle. Three differences measured at one time must add up to a constant: whatever is left is our error and not a clock's.
+- Cable 4 needs the other bitstream, `zcu102lower`. A ZCU102 holds one at a time, so cable 4 takes turns with cables 1 and 2.
+- `rabbitears.py cages BOARD BOARD BOARD` reads the identity chips and says which cages each cable joins. Nobody has to note who went where.
+- **No RJ45 modules:** a Gigabit Ethernet chip sits in them and passes only Ethernet's own code, not our bits. **No optical modules in the four links:** 25G ones mostly contain retimers that will not lock at 2.5 or 5 Gb/s.
+- **One optical module, once, with its dust cap on, in a lower cage of the ZCU102:** it reports over I2C what it sees on TX_DISABLE. That answers whether the line stays high before a bitstream is
+  loaded and while one is, which UG1182 leaves open and which H9(c) asks of a host.
+- **If the word clock is 20 % low,** something else has set the ZCU102's Si570: CERN's White Rabbit design does, to 124.98 MHz, and loading ours does not undo it. Switch the board off and on.
+
+
 A passive SFP cable between two cages carries the hosts' bits from one to the other. This tests the bitstream, the board program, the transceivers held on their reference, the joining and the
 two-way arithmetic: everything but the radio. Jason's 2 m cable (FS S28-PC02) will do. Nothing is radiated; the commands refuse a cage that holds a RabbitEars.
 

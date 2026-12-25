@@ -23,6 +23,7 @@ python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # about
 gateware/sw/board/build.sh                                               # rabbit_io for both boards -> build/out
 vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
 vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence; seven minutes
+vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_lower lower          # its two lower cages, SFP1 and SFP3 -> rabbit_zcu102_lower.bin (0.938 ns to spare)
 vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_standin standin      # the same on a part that needs none: timing only
 DEFS=EARLY gateware/tb/xsim/run.sh brain1 3170 3270 3370                 # the top with Vivado's transceiver model, for some cable delays: three minutes
 gateware/tb/xsim/run.sh zcu102 3170 3270                                 # the same; needs the core made by either of the two lines above
@@ -39,6 +40,7 @@ Vivado 2024.1 because Jason's earlier transceiver projects for both boards were 
 
 ```bash
 rabbitears.py load    brain1:root@ADDRESS
+rabbitears.py cages   brain1:root@ADDRESS zcu102:petalinux@ADDRESS       # which cable joins which cages, by their identity chips
 rabbitears.py bits    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1       # no modules, a plain SFP cable: bit for bit
 rabbitears.py cable   zcu102:petalinux@ADDRESS brain1:root@ADDRESS      # no modules, a plain SFP cable: the whole two-way measurement
 rabbitears.py look    brain1:root@ADDRESS/0

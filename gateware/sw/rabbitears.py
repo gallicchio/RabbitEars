@@ -3,14 +3,16 @@
 
     rabbitears.py ACTION BOARD[/LANE] [BOARD[/LANE]] [name=value ...]
 
-BOARD is  brain1:root@ADDRESS   zcu102:petalinux@ADDRESS   or for the simulator  sim5 (a ZCU102)  sim2.5 (a Brain-1).
-LANE is 0 or 1: Brain-1 with the SZG-DUALSFP pod SFP1, SFP2; ZCU102 SFP0, SFP2. Default 0. On a ZCU102 the program needs root: put sudo's password in RABBIT_SUDO.
+BOARD is  brain1:root@ADDRESS   zcu102:petalinux@ADDRESS   zcu102lower:petalinux@ADDRESS (its two lower cages, another bitstream)   or for the simulator  sim5 (a ZCU102)  sim2.5 (a Brain-1).
+LANE is 0 or 1: Brain-1 with the SZG-DUALSFP pod SFP1, SFP2; ZCU102 SFP0, SFP2 (the upper two); zcu102lower SFP1, SFP3. Default 0. On a ZCU102 the program needs root: put sudo's password in RABBIT_SUDO.
 
     load    BOARD                  copies the bitstream and the helper (build/out) and loads it. A module that sits in the cage must be disarmed: it is, after power-up
                                    and after every program below. Fails if the word clock is not what it should be
     bits    BOARD/LANE [BOARD/LANE] resets=5              WITHOUT MODULES. The code from the first cage to the second of the same board through a plain SFP cable, compared bit for
                                    bit; one lane alone: the transceiver's own loopback, no cable. Polarity, wrong bits, and whether the delay is the same after each reset
     cable   BOARD/LANE BOARD/LANE n=100 log=cable.csv     WITHOUT MODULES. As link, over a plain SFP cable: what the hosts' own transceivers and clocks add
+    cages   BOARD [BOARD ...]      what is plugged in where, by the identity chips of modules and cables, and which cages one cable joins. The boards must be loaded.
+                                   Of an optical module also its own view of TX_DISABLE and of the 3.3 V
     look    BOARD/LANE             is there a module, which one, how warm; its lines, its interlock's half that needs no transmission. Sends nothing
     pattern BOARD/LANE what=code|lo|quiet seconds=10      the chain plays it, the module stays disarmed: docs/BRINGUP.md section 4
     power   BOARD/LANE from=31.75 to=0 step=4             INTO A LOAD: arms, checks both halves of the interlock, then the detector against the attenuator
@@ -20,6 +22,7 @@ LANE is 0 or 1: Brain-1 with the SZG-DUALSFP pod SFP1, SFP2; ZCU102 SFP0, SFP2. 
                                    (both lanes may be in one board: then the answer is a constant)
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -30,7 +33,7 @@ import rabbit
 from rabbit import FC, HOLD, Fault, Host, Module, Sim, SshLink, follow, join, mark
 
 ROOT = rabbit.ROOT
-HELPER = {"brain1": ("43C00000", "gpio"), "zcu102": ("80000000", "mux", "75", "7", "5")}      # docs/HOSTS_XILINX.md
+HELPER = {"brain1": ("43C00000", "gpio"), "zcu102": ("80000000", "mux", "75", "7", "5"), "zcu102lower": ("80000000", "mux", "75", "6", "4")}      # docs/HOSTS_XILINX.md
 SCENE = dict(ppmB=20, offB=3.21e-6, prx=-70, distance=50)
 
 
@@ -94,9 +97,9 @@ def up(lane):
 def load(spec, v):
     kind, _, target = spec.split("/")[0].partition(":")
     out = os.path.join(ROOT, "build", "out")
-    bit = os.path.join(out, "rabbit_%s.%s" % (kind, "bit" if kind == "brain1" else "bin"))
+    bit = os.path.join(out, "rabbit_%s.%s" % (kind.replace("lower", "_lower"), "bit" if kind == "brain1" else "bin"))
     ssh = ["ssh", "-o", "BatchMode=yes", target]
-    for src, dst in ((os.path.join(out, "rabbit_io_" + kind), "/tmp/rabbit_io"), (bit, "/tmp/rabbit.bit")):
+    for src, dst in ((os.path.join(out, "rabbit_io_" + kind.replace("lower", "")), "/tmp/rabbit_io"), (bit, "/tmp/rabbit.bit")):
         with open(src, "rb") as f:
             subprocess.run(ssh + ["cat > %s.new && mv %s.new %s" % (dst, dst, dst)], stdin=f, check=True)
         print("copied", os.path.relpath(src, ROOT))
@@ -191,6 +194,44 @@ def cable(b, v):
     finally:
         for ln in (x, y):
             ln.set_ctrl(off=rabbit.SEND)
+
+
+CAGE = {"brain1": ("SFP1", "SFP2"), "zcu102": ("SFP0, upper", "SFP2, upper"), "zcu102lower": ("SFP1, lower", "SFP3, lower")}
+
+
+def cages(specs, v):
+    """The identity chip of every cage; a cable has one at each end, with the cable's serial number. On a ZCU102 the processor reads all four, whichever bitstream is loaded."""
+    ends = {}
+    for s in specs:
+        kind, _, rest = s.partition(":")
+        for k in (("zcu102", "zcu102lower") if kind.startswith("zcu102") else (kind,)):
+            b = Boards([k + (":" + rest if rest else "")], {}, "bits")
+            try:
+                for ln in b.lanes[0].h.lane:
+                    where = "%s %s" % (rest or s, CAGE.get(k, ("lane 0", "lane 1"))[ln.n])
+                    m = Module(ln)
+                    try:
+                        i = m.identity()
+                    except Fault as e:
+                        print("   %-38s nothing to read (%s)" % (where, e))
+                        continue
+                    print("   %-38s %s %s, serial %s" % (where, i["vendor"], i["part"], i["serial"]))
+                    ends.setdefault((i["part"], cable_of(i["serial"])), []).append(where)
+                    if m.i2c(0x50, (92,), 1)[0] & 0x40:                # SFF-8472: this module has diagnostics, at 0x51
+                        d = m.i2c(0x51, (96,), 15)
+                        print("   %-38s says: TX_DISABLE %s, light received %s, supply %.2f V (3 %% at best), %.0f C"
+                              % ("", "high" if d[14] & 0x80 else "low", "no" if d[14] & 2 else "yes", (d[2] << 8 | d[3]) * 1e-4, ((d[0] << 8 | d[1]) ^ 0x8000) / 256 - 128))
+            finally:
+                b.close()
+    print("   joined by one cable:" if any(len(e) == 2 for e in ends.values()) else "   no cable has both its ends in these cages")
+    for (part, serial), e in ends.items():
+        if len(e) == 2:
+            print("      %s  <->  %s   (%s %s)" % (e[0], e[1], part, serial))
+
+
+def cable_of(serial):
+    """The two ends of one cable carry one number, some makers' with -1 and -2 (or -A and -B) behind it."""
+    return re.sub(r"[-_ ]?[12AB]$", "", serial) if re.search(r"[-_ ][12AB]$", serial) else serial
 
 
 def look(b, v):
@@ -296,15 +337,15 @@ def measure(x, y, v, log, warmth=None):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("load", "look", "pattern", "power", "send", "listen", "link", "bits", "cable"):
+    if len(argv) < 2 or argv[0] not in ("load", "look", "pattern", "power", "send", "listen", "link", "bits", "cable", "cages"):
         print(__doc__)
         return 2
     specs = [a for a in argv[1:] if "=" not in a]
     v = dict(a.split("=", 1) for a in argv[1:] if "=" in a)
     act = globals()[argv[0]]
     try:
-        if argv[0] == "load":
-            act(specs[0], v)
+        if argv[0] in ("load", "cages"):
+            act(specs[0] if argv[0] == "load" else specs, v)
             return 0
         if len(specs) != (2 if argv[0] in ("link", "cable") else 1) and not (argv[0] == "bits" and len(specs) == 2):
             raise Fault("%s takes %s" % (argv[0], "two lanes" if argv[0] in ("link", "cable") else "one lane"))

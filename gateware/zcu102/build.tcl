@@ -1,5 +1,6 @@
 # build.tcl - the ZCU102's bitstream from nothing. Vivado 2024.1:
-#   vivado -mode batch -source gateware/zcu102/build.tcl -tclargs [build folder, default build/zcu102] [standin]
+#   vivado -mode batch -source gateware/zcu102/build.tcl -tclargs [build folder, default build/zcu102] [standin | lower]
+# "lower": the same design on the two lower cages, SFP1 and SFP3, as rabbit_zcu102_lower, for a cable that joins them while the upper two serve other boards.
 # The ZCU102's XCZU9EG needs a licence for Vivado's Enterprise edition, issued for the computer that runs this. With "standin" the same design goes through
 # synthesis, placing and routing on an XCZU7EV of the same speed grade and with the same transceivers, which the free edition builds: a check of the wizard's
 # settings, of the size and of the timing, no bitstream.
@@ -9,8 +10,12 @@ set gw   [file dirname $here]
 set root [file dirname $gw]
 set bdir [expr {[llength $argv] > 0 ? [file normalize [lindex $argv 0]] : "$root/build/zcu102"}]
 set standin [expr {[lindex $argv 1] eq "standin"}]
+set lower [expr {[lindex $argv 1] eq "lower"}]
+if {[lindex $argv 1] ni {"" standin lower}} { error "the second word is standin or lower" }
 set part [expr {$standin ? "xczu7ev-ffvc1156-2-e" : "xczu9eg-ffvb1156-2-e"}]
 set col  [expr {$standin ? "X0" : "X1"}]
+set ch0  ${col}Y[expr {$lower ? 13 : 12}]
+set ch1  ${col}Y[expr {$lower ? 15 : 14}]
 set_param general.maxThreads 4
 create_project rabbit_zcu102 $bdir -part $part -force
 if {!$standin} { set_property board_part xilinx.com:zcu102:part0:3.4 [current_project] }
@@ -46,10 +51,10 @@ add_files -norecurse [make_wrapper -files [get_files ps.bd] -top]
 # ---- the transceiver: 5.0 Gb/s raw, 20 bits, both elastic buffers in use, QPLL0 (an LC oscillator, quieter than the channel's own)
 create_ip -name gtwizard_ultrascale -vendor xilinx.com -library ip -module_name gth_core
 set_property -dict [list \
-    CONFIG.CHANNEL_ENABLE "${col}Y12 ${col}Y14" CONFIG.TX_MASTER_CHANNEL ${col}Y12 CONFIG.RX_MASTER_CHANNEL ${col}Y12 \
+    CONFIG.CHANNEL_ENABLE "$ch0 $ch1" CONFIG.TX_MASTER_CHANNEL $ch0 CONFIG.RX_MASTER_CHANNEL $ch0 \
     CONFIG.TX_LINE_RATE 5.0 CONFIG.RX_LINE_RATE 5.0 CONFIG.TX_PLL_TYPE QPLL0 CONFIG.RX_PLL_TYPE QPLL0 \
     CONFIG.TX_REFCLK_FREQUENCY 156.25 CONFIG.RX_REFCLK_FREQUENCY 156.25 \
-    CONFIG.TX_REFCLK_SOURCE "${col}Y12 clk0 ${col}Y14 clk0" CONFIG.RX_REFCLK_SOURCE "${col}Y12 clk0 ${col}Y14 clk0" \
+    CONFIG.TX_REFCLK_SOURCE "$ch0 clk0 $ch1 clk0" CONFIG.RX_REFCLK_SOURCE "$ch0 clk0 $ch1 clk0" \
     CONFIG.TX_DATA_ENCODING RAW CONFIG.RX_DATA_DECODING RAW \
     CONFIG.TX_USER_DATA_WIDTH 20 CONFIG.TX_INT_DATA_WIDTH 20 CONFIG.RX_USER_DATA_WIDTH 20 CONFIG.RX_INT_DATA_WIDTH 20 \
     CONFIG.TX_BUFFER_MODE 1 CONFIG.RX_BUFFER_MODE 1 CONFIG.RX_EQ_MODE LPM CONFIG.FREERUN_FREQUENCY 125 \
@@ -67,9 +72,19 @@ if {$standin} {                         ;# the clocks only; the pins are whereve
     puts $f "set_property IOSTANDARD LVDS_25 \[get_ports {clk125_p clk125_n}\]\nset_false_path -to \[get_ports {led\[*\] sfp_enable\[*\]}\]"
     close $f
     add_files -fileset constrs_1 -norecurse [list $bdir/standin.xdc $here/zcu102_impl.xdc]
+} elseif {$lower} {                     ;# the same pins but for the eight of the two lanes [UG1182 table 3-30]
+    set f [open $here/zcu102.xdc]; set x [read $f]; close $f
+    foreach {p old new} {rxp[0] D2 C4 rxn[0] D1 C3 txp[0] E4 D6 txn[0] E3 D5 rxp[1] B2 A4 rxn[1] B1 A3 txp[1] B6 A8 txn[1] B5 A7} {
+        set a "PACKAGE_PIN $old \[get_ports {gth_$p}\]"
+        if {[string first $a $x] < 0} { error "zcu102.xdc has changed: no $a" }
+        set x [string map [list $a "PACKAGE_PIN $new \[get_ports {gth_$p}\]"] $x]
+    }
+    set f [open $bdir/lower.xdc w]; puts $f $x; close $f
+    add_files -fileset constrs_1 -norecurse [list $bdir/lower.xdc $here/zcu102_impl.xdc]
+    set_property generic LOWER=1 [current_fileset]
 } else { add_files -fileset constrs_1 -norecurse [list $here/zcu102.xdc $here/zcu102_impl.xdc] }
 set_property used_in_synthesis false [get_files zcu102_impl.xdc]
 set_property top zcu102_top [current_fileset]
 update_compile_order -fileset sources_1
 source $gw/common.tcl
-rabbit_build $bdir rabbit_zcu102 zcu102_top $root/build/out/rabbit_zcu102[expr {$standin ? "_standin" : ""}] GTHE4_CHANNEL [expr {!$standin}]
+rabbit_build $bdir rabbit_zcu102 zcu102_top $root/build/out/rabbit_zcu102[expr {$standin ? "_standin" : $lower ? "_lower" : ""}] GTHE4_CHANNEL [expr {!$standin}]

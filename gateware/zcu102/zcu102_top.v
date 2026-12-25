@@ -5,7 +5,8 @@
 // reach the FPGA, and I2C belongs to the processor (bus 1, multiplexer 0x75, channel 7 for SFP0 and 5 for SFP2).
 `default_nettype none
 module zcu102_top #(
-    parameter integer POR = 20                   // the transceiver rests for 2^POR periods of 8 ns after the start
+    parameter integer POR = 20,                  // the transceiver rests for 2^POR periods of 8 ns after the start
+    parameter integer LOWER = 0                  // 1: the two lower cages, lane 0 = SFP1, lane 1 = SFP3 (build.tcl ... lower)
 ) (
     input  wire        clk125_p, clk125_n,
     input  wire        gtrefclk_p, gtrefclk_n,
@@ -48,7 +49,8 @@ module zcu102_top #(
         .tx_dis(tx_dis), .scl_low(), .sda_low(), .rate_sel(), .scl(2'b11), .sda(2'b11), .tx_fault(2'b00), .los(2'b00), .mod_abs(2'b00),
         .gt_reset(gt_reset), .gt_status(gt_status), .gt_ok(ok), .gt_ctrl(gc),
         .clk(clk), .stamp(1'b0), .txdata(txdata), .rxdata(rxdata));
-    assign sfp_enable = {1'b0, ~tx_dis[1], 1'b0, ~tx_dis[0]};
+    // the two cages that this build does not use stay disabled
+    assign sfp_enable = LOWER ? {~tx_dis[1], 1'b0, ~tx_dis[0], 1'b0} : {1'b0, ~tx_dis[1], 1'b0, ~tx_dis[0]};
 
     reg [POR:0] por = 0;
     always @(posedge cfg) if (!por[POR]) por <= por + 1'b1;
