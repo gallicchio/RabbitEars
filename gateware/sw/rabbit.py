@@ -45,8 +45,14 @@ class SshLink:
             raise Fault("the helper does not answer as it should")
 
     def cmd(self, s):
-        self.p.stdin.write(s + "\n")
+        self.send([s])
+        return self.answer()
+
+    def send(self, cmds):
+        self.p.stdin.write("".join(c + "\n" for c in cmds))
         self.p.stdin.flush()
+
+    def answer(self):
         r = self.p.stdout.readline()
         if not r:
             raise Fault("the board's helper has gone")
@@ -106,8 +112,8 @@ class SimLink:
         if self.sim.late:
             self.sim.cmd(late)
         a = self.sim.cmd(self.tag + " " + s)
-        if self.sim.late:
-            self.sim.cmd(late)
+        if self.sim.late:                                              # and 0.45 us a character to send, print and take apart: measured on a Brain-1, 2026-12-25
+            self.sim.cmd("%s s %d" % (self.tag, self.sim.late / 2 + 0.45 * len(a)))
         return a
 
     def think(self, seconds):
@@ -116,6 +122,34 @@ class SimLink:
 
     def wait(self, seconds):
         self.cmd("s %d" % round(seconds * 1e6))
+
+
+def together(jobs):
+    """jobs: [(link, commands)], one entry a board, the lists alike in length. Each board gets its whole list in one go and works through it by itself, all at the same time: the network's delay
+    comes before the first command and after the last, never between two. Returns the answers, one list a board."""
+    if not jobs[0][0].simulated:
+        for ln, c in jobs:
+            ln.send(c)
+        return [[ln.answer() for _ in c] for ln, c in jobs]
+    out, sim = [[] for _ in jobs], jobs[0][0].sim
+    pause = lambda us: sim.cmd("%s s %d" % (jobs[0][0].tag, us)) if sim.late else None      # noqa: E731
+    pause(sim.late / 2)
+    for step in zip(*(c for _, c in jobs)):
+        for k, ((ln, _), c) in enumerate(zip(jobs, step)):
+            out[k].append(sim.cmd(ln.tag + " " + c) if k == 0 or not c.startswith("s ") else "")      # the simulator has one time: it passes once
+    pause(sim.late / 2 + 0.45 * max(sum(map(len, o)) for o in out))
+    return out
+
+
+def gather(a, b, frames, settle=0.0):
+    """What both lanes hear in the same stretch of time, frames long, settle seconds from now."""
+    first, t = "s %d" % round(settle * 1e6), "s %d" % round(frames * len(b.sched) * b.L / b.h.fw * 1e6)
+    work = lambda *x: [first] + ["d %d" % ln.n for ln in x] + [t] + ["d %d 512" % ln.n for ln in x]       # noqa: E731
+    if a.h.link is b.h.link:
+        ans = together([(a.h.link, work(a, b))])[0][-2:]
+    else:
+        ans = [x[-1] for x in together([(ln.h.link, work(ln)) for ln in (a, b)])]
+    return a.parse(ans[0]), b.parse(ans[1])
 
 
 class Host:
@@ -210,6 +244,8 @@ class Lane:
         self.ctrl, self.left = 0, []
         self.sec = lambda us: int(round(us * 1e-6 * host.fw))
         self.f, self.inc, self.nudge, self.centred = 0.0, 0.0, 0.0, False
+        self.seen, self.seen_before = 0, 0                             # the count at the last look of track(), and how long the one before lasted
+        self.full = 0.0                                                # the correlator's sum a word when the code is in its place; track() learns it
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
 
     def rd(self, off):
@@ -282,10 +318,38 @@ class Lane:
         e, l = np.abs(r["E"]), np.abs(r["L"])
         return float(((e - l) / (e + l)).mean()) * self.slope * self.h.wpc
 
-    def centre(self, r, words):
-        """Lets the copy creep to the middle over the next so many words. place() leaves it up to half a word off, by chance; one percent of error in SLOPE is then 40 ps
-        at 2.5 Gb/s, a different figure after every start, and the carrier's step is chosen by it. Acts with the next tune()."""
-        self.nudge = float(np.clip(0.6 * self.offset(r) / words, -3e-6, 3e-6))
+    def track(self, r=None):
+        """Frequency and place of the code from what came in since the last look, and both put right. No lane that hears the other may be left alone for more than some 50 ms: the clocks
+        of two Brain-1s wander by 0.1 ppm in that time (measured 2026-12-25), and the code goes with them, 32 ns a chip. It also brings the copy to the middle: place() leaves it up to half a word off, by
+        chance; one percent of error in SLOPE is then 40 ps at 2.5 Gb/s, a different figure after every start, and the carrier's step is chosen by it. False if there was too little to judge by."""
+        r = self.records(4096) if r is None else r
+        r = r[r["words"] == self.piece][-64:]
+        if len(r) < 4:
+            return False
+        s = np.abs(r["P"])
+        q = r[s > 0.5 * s.max()]
+        if self.full and np.median(np.abs(q["P"])) < 0.3 * self.full * self.piece:
+            raise Fault("lane %d has lost the other one's code" % self.n)
+        self.full = max(self.full * 0.99, float(np.median(np.abs(q["P"]))) / self.piece)
+        if len(q) < 4:
+            return False
+        t, ph, code, amp = phases(self, q)
+        # The copy creeps until the next look, whenever that is: the longer of the last two intervals. Too short a guess and it creeps off the code (4 ms assumed, 39 real, 2026-12-25)
+        took, self.seen = q["count"][-1] - self.seen, q["count"][-1]
+        span = min(max(took, self.seen_before, 3e-3 * self.h.fw), 0.1 * self.h.fw)
+        self.seen_before = took
+        k = t > t[-1] - 5e-3                                           # the newest 5 ms say where the frequency is now
+        if k.sum() >= 4:
+            f = np.polyfit(t[k] - t[-1], ph[k], 1)[0]
+            off = self.offset(q[k])
+            now = np.mean(code[k]) * self.h.fw, q["count"][k].mean()
+            # with one clock at both ends nothing creeps, and the copy only stands on whole words: pushed to and fro over a word's edge, the code reads 170 ps differently each time
+            still = abs(f / self.h.fc) * span < 0.25
+            self.nudge = 0.0 if abs(off) > 0.6 or still else float(np.clip(0.6 * off / span, -3e-6, 3e-6))
+            self.tune(f)
+            if abs(off) > 0.6:
+                self.place(*now)
+        return True
 
     def place(self, phi, at):
         """The prompt correlator to stand at code word (count + phi) from the next start of this host's own code on. phi was true at the count `at`; the
@@ -297,7 +361,10 @@ class Lane:
 
     def records(self, limit=512):
         """What the correlators have finished, as a structured array."""
-        v = self.h.link.cmd("d %d %d" % (self.n, limit)).split()
+        return self.parse(self.h.link.cmd("d %d %d" % (self.n, limit)))
+
+    def parse(self, answer):
+        v = answer.split()
         a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 12)
         r = np.zeros(len(a), dtype=[("slot", int), ("piece", int), ("words", int), ("count", int), ("nco", float), ("place", float), ("frac", float), ("ones", int), ("P", complex), ("E", complex), ("L", complex)])
         s = lambda x: (x ^ 0x80000000) - 0x80000000                    # noqa: E731
@@ -373,13 +440,15 @@ class Lane:
         # z[n] ~ ref[n - k]: at count c the sender's code stands at word c - at - k
         return dict(f=best[1], phi=(-at - best[2]) % h.N, snr=10 * np.log10(best[0] * len(fs) / total), at=at + h.N // 2)
 
-    def pull_in(self, frames=1, log=None):
+    def pull_in(self, frames=1, log=None, mind=lambda: None):
         """From the search's few kilohertz to a few hertz: phase from piece to piece, then from slot to slot."""
         h = self.h
         gap = 2 * self.L / h.fw
         # the copy of the code stands on whole words: with one clock for both ends it stays up to half a word off its place. d is of powers, twice the d of phases()
         near = 1.3 / (self.slope * h.wpc)
-        for rounds in range(8):
+        calm = max(0.05 / gap / 4 * max(h.fc / FC, 0.1), 0.2e-6 * h.fc)       # what the clocks themselves wander between two looks is no reason for another
+        for rounds in range(12):
+            mind()
             self.run_for(frames)
             r = self.records()
             r = r[r["words"] == self.piece]
@@ -403,7 +472,7 @@ class Lane:
             d = (np.abs(q["E"]) ** 2 - np.abs(q["L"]) ** 2).sum() / (np.abs(q["E"]) ** 2 + np.abs(q["L"]) ** 2).sum()
             if log:
                 log("   lane %d: %+.1f Hz, moved %+.1f, code early-late %+.3f, |P| %.0f" % (self.n, f, f - self.f, d, np.abs(q["P"]).mean()))
-            done = abs(f - self.f) < 0.05 / gap / 4 * max(h.fc / FC, 0.1) and abs(d) < near
+            done = abs(f - self.f) < calm and abs(d) < near
             self.tune(f)
             if done:
                 return f
@@ -627,12 +696,13 @@ def frame(lane, r, phi):
     return zero + int(o[0]) * h.N, fit[o[1]] / fit[o[0]]
 
 
-def acquire(lane, span, centre=0.0, now=False):
+def acquire(lane, span, centre=0.0, now=False, mind=lambda: None):
     """Finds the code twice. One look knows the frequency to a few kilohertz; meanwhile the PC's sums and the network take tens of milliseconds, in which the code runs away by
     5 words a millisecond at 20 ppm. How far it went between two looks gives the clocks' rate, to 0.4 ppm in 10 ms, and the second look is quick."""
     def look(span, centre):
         for tries in range(12):                                        # it does not know the slots yet: a look may fall into a gap
             m = lane.search(span=span, centre=centre, now=now)
+            mind()
             if m["snr"] > 13:
                 return m
             lane.h.link.wait(37e-6 * (1 + tries % 4))                  # not in step with the caller's slots
@@ -652,7 +722,7 @@ def join(a, b, log=print, quick=False):
     slope, wide = (SLOPE, 1.0) if a.h.fc == FC else (SLOPE_CABLE, a.h.fc / FC)
     a.slope, b.slope = slope[b.h.rate], slope[a.h.rate]
     for x in (a, b):
-        x.nudge, x.centred = 0.0, False
+        x.nudge, x.centred, x.full = 0.0, False, 0.0
     a.slots(CALL, piece_us=code / 4)                                   # from here on a's slots never stop: b lines up with them
     b.slots("R", piece_us=code, listen=True)
     a.run()
@@ -666,11 +736,12 @@ def join(a, b, log=print, quick=False):
     b.h.link.wait(0.1e-3)
     b.slots("R", piece_us=code / 4, listen=True)
     b.run()
-    f = b.pull_in(frames=16, log=log)
+    b.pull_in(frames=16, log=log)
     b.slots("R", piece_us=code, listen=True)
     b.run()
     b.run_for(40)
     r = b.records()
+    b.track(r)
     on = r[np.abs(r["P"]) > 0.7 * np.abs(r["P"]).max()]
     phi = (on["place"] - on["count"])[-1] % b.h.N
     begin, sure = frame(b, r, int(round(phi)))
@@ -679,17 +750,19 @@ def join(a, b, log=print, quick=False):
     b.run()
     b.run_for(1.2)
     align(b, begin, log)
+    b.run_for(1.2)
+    b.track()
     b.set_ctrl(SEND)
     a.h.link.wait(0.3e-3)
-    centre = -f * a.h.fw / b.h.fw if a.h.fw == b.h.fw else -f
-    m = acquire(a, 40e3 * wide, centre)
+    m = acquire(a, 40e3 * wide, -b.f, mind=b.track)
     log("a hears b: %+.0f Hz, code at word %d, %.1f dB" % (m["f"], m["phi"], m["snr"]))
     a.tune(m["f"])
     a.place(m["phi"], m["at"])
-    a.pull_in(frames=2, log=log)
+    a.pull_in(frames=2, log=log, mind=b.track)
+    a.run_for(1.2)
     for x in (a, b):
-        x.records()
-    return f
+        x.track()
+    return b.f
 
 
 def slot_start(lane, r=None):
@@ -746,6 +819,9 @@ def mark(a, b, tries=5):
     assert a.sched[k] == "T" and b.sched[k] == "R"
     word = sum({"T": 1, "R": 2, "-": 0}[c] << 2 * n for n, c in enumerate(a.sched))
     for _ in range(tries):
+        a.track()
+        b.track()
+        b.run_for(1.2)
         b.keep()
         b.run_for(1.2)
         b.records()
@@ -754,7 +830,7 @@ def mark(a, b, tries=5):
         c0, c1 = v[0] << 32 | v[1], v[2] << 32 | v[3]
         b.h.link.wait(3.2 * size / a.h.fw)
         r = b.records()
-        a.records()
+        a.track()
         a.wr(SCHED, word)
         a.h.link.wait(1.2 * size / a.h.fw)
         begin = slot_start(a) + k * a.L                                # one of a's slots k
@@ -797,6 +873,17 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
         k = np.polyfit(t - t0, y, n, w=w)
         return k, y - np.polyval(k, t - t0)
 
+    # Only the stretch that both heard. Over a network the two are read one after the other, 10 to 20 ms apart, and a curve fitted to one side's was asked for a moment that lay
+    # milliseconds outside of it: 0.7 ps with quiet clocks in the simulator, far more with real ones (found 2026-12-25)
+    rate = np.polyfit(tb - tb[0], pb, 1, w=wb)[0] / fc
+    tba = pair[0] + (tb - pair[1]) * (1 + rate)                        # b's moments on a's clock, to a microsecond: enough for this
+    lo, hi = max(ta[0], tba[0]) - 1e-6, min(ta[-1], tba[-1]) + 1e-6
+    ka, kb = (ta >= lo) & (ta <= hi), (tba >= lo) & (tba <= hi)
+    if min(ka.sum(), kb.sum()) < order + 2:
+        raise Fault("the two lanes heard each other at different times: %.1f ms in common" % ((hi - lo) * 1e3))
+    ta, pa, ca, wa = (x[ka] for x in (ta, pa, ca, wa))
+    tb, pb, cb, wb = (x[kb] for x in (tb, pb, cb, wb))
+    out["common"] = hi - lo
     # b's middle moment; the same moment on a's clock is found with the code
     t0 = (tb[0] + tb[-1]) / 2
     kb, resb = at(tb, pb, wb, t0, order)
@@ -822,34 +909,42 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     return out
 
 
+def steps(out, step, cal=0.0):
+    """Which of the carrier's steps each measurement of a row stands on. The code alone is not enough: its noise is 17 ps (a ZCU102 with itself, 2026-12-25) and it may stand 40 ps beside the
+    carrier, half a step being 43. Nor is the carrier alone: two Brain-1s wander by a nanosecond between two measurements. So the carrier is asked first whether it foretells the next
+    measurement, by its rate; steps that mean nothing would miss by 25 ps rms. If it does, one choice serves the row, made by all its codes. Returns whether it did."""
+    d, c, t, f = (np.array([m[k] for m in out]) for k in ("diff", "code", "t", "rate"))
+    if len(out) > 3:
+        miss = d[1:] - d[:-1] - (f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1])
+        miss -= np.round(miss / step) * step
+        x = d[0] + np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1]) + miss)])
+        x += round(np.mean(c - cal - x) / step) * step
+        if miss.std() < step / 8 and (c - cal - x).std() < 0.6 * step:
+            for m, v in zip(out, x):
+                m["diff"] = float(v)
+            return True
+    return False
+
+
 def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
-    """n two-way measurements one after the other, each lane's frequency kept on the carrier. The carrier is followed from one to the next; which of its 86 ps
-    steps is the right one is settled at the end, from the mean of the code's differences."""
-    out, near, was = [], None, None
+    """n two-way measurements one after the other, both lanes tracked. Which of the carrier's 86 ps steps is the right one is asked of the code each time: from one measurement to
+    the next, 40 ms later over a network, the clocks wander by nanoseconds, so the carrier cannot be carried over (2026-12-25; the simulated clocks had stood still)."""
+    out = []
     for x in (a, b):
-        x.records(4096)
+        x.run_for(1.2)
+        x.track()
     skip = 0 if a.centred and b.centred else 6                         # until both copies of the code stand in the middle
     for k in range(skip + n):
-        b.run_for(frames)
-        ra, rb = a.records(), b.records()
-        m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal, near=near)
-        pair, near = (m["ta"], m["t"]), (m["diff"], m["rate"], m["t"])
+        ra, rb = gather(a, b, frames, 1.5 * b.L / b.h.fw)              # the pause: what track() ordered acts at the next start of the code, and no record may hold the old place and the new
+        m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal)
+        pair = (m["ta"], m["t"])
         if k >= skip:
             out.append(m)
             if log:
                 log(m)
-        took = m["t"] - was if was else 1.5 * frames * len(b.sched) * b.L / b.h.fw
-        was = m["t"]
-        a.centre(ra, took * a.h.fw)
-        b.centre(rb, took * b.h.fw)
+        a.track(ra)
+        b.track(rb)
         a.centred = b.centred = True
-        a.tune(m["fa"])
-        b.tune(m["fb"])
         b.keep(rb)
-        for x in (a, b):
-            x.records()
-    step = 1 / 2 / a.h.fc
-    k = round(np.mean([m["code"] - cal - m["diff"] for m in out]) / step)
-    for m in out:
-        m["diff"] += k * step
+    steps(out, 1 / 2 / a.h.fc, cal)
     return out

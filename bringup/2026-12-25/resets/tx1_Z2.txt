@@ -1,0 +1,7 @@
+Z2 start lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 401..419, 9 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 389..407, 10 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 401..419, 10 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 401..417, 9 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 9 places, 0 odd, 0 unread | lane 1: 401..419, 10 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 401..419, 10 places, 30 odd, 0 unread
+Z2 1     lane 0: 400..418, 10 places, 0 odd, 0 unread | lane 1: 389..407, 10 places, 30 odd, 0 unread

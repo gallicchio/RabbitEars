@@ -45,17 +45,21 @@ def main():
         print("the module does not claim to report TX_DISABLE (byte 93, bit 6): do not trust the line below unless it follows the pin once")
     v = read(fd, 0x51, 98, 2)
     print("supply by the module: %.3f V (3 %% at best)" % ((v[0] << 8 | v[1]) * 1e-4))
-    t0, last, n = time.time(), None, 0
+    t0, last, n, odd = time.time(), None, 0, 0
     while time.time() - t0 < seconds:
         try:
-            s = read(fd, 0x51, 110, 1)[0] >> 7
+            v = read(fd, 0x51, 98, 13)                                  # in one go with the supply: when another program reads the same module between our two transfers,
+            if not 30000 < (v[0] << 8 | v[1]) < 36000:                  # its byte arrives here, and looked like a pin that fell (2026-12-25). Then the supply is nonsense too
+                odd += 1
+                continue
+            s = v[12] >> 7
         except OSError as e:
             s = "no answer (%s)" % e
         n += 1
         if s != last:
             print("%8.3f s  TX_DISABLE %s" % (time.time() - t0, {1: "HIGH, the module is silent", 0: "LOW, the module may send"}.get(s, s)), flush=True)
             last = s
-    print("%8.3f s  end, %d readings" % (time.time() - t0, n))
+    print("%8.3f s  end, %d readings, %d more thrown away because another program was reading the module" % (time.time() - t0, n, odd))
 
 
 main()

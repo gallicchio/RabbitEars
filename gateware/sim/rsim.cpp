@@ -27,6 +27,7 @@ static std::map<std::string, double> P = {
     {"distance", 30}, {"speed", 0}, {"accel", 0},                         // m, m/s, m/s2 at time 0
     {"prx", -60}, {"nf", 5},                                              // dBm at each jack with the other sending at full gain and 0 dB of attenuation; noise figure, dB
     {"ppmA", 0}, {"ppmB", 0}, {"offA", 0}, {"offB", 0}, {"rampA", 0}, {"rampB", 0},   // the clocks: ppm, s, ppm/s
+    {"wanderA", 0}, {"wanderB", 0},                                       // their noise: 1 for a clock like one of Jason's two Brain-1 pods, measured 2026-12-25 (bringup/)
     {"delay", 60e-9},                                                     // s in each direction's electronics at radio frequency
     {"offset", 0},                                                        // the last limiter's offset, in units of the noise at its input
     {"jitter", 0},                                                        // rms, s, white, on every sample the receiver takes
@@ -46,9 +47,18 @@ static void refresh() {
 }
 
 struct Clock { // the reading T at true time t, and back
-    double x = 0, o = 0, r = 0;
-    double T(double t) const { return t + o + x * t + 0.5 * r * t * t; }
-    double t(double T_) const { double u = T_ - o; for (int k = 0; k < 3; k++) u = (T_ - o - 0.5 * r * u * u) / (1 + x); return u; }
+    double x = 0, o = 0, r = 0, w = 0;
+    // Noise: rate with a one-sided spectrum H0 + H2 / f^2, half of what two Brain-1s showed against each other from 15 Hz to 4 kHz. Made on a grid as time goes on.
+    static constexpr double DT = 16e-6, H0 = 0.75e-18, H2 = 0.6e-14;
+    mutable std::vector<double> g = {0.0}; mutable double rate = 0; mutable std::mt19937_64 rng{1}; mutable std::normal_distribution<double> d;
+    double noise(double t) const {
+        if (w == 0 || t <= 0) return 0;
+        double k = t / DT; size_t i = (size_t)k;
+        while (g.size() < i + 2) { rate += M_PI * std::sqrt(2 * H2 * DT) * d(rng); g.push_back(g.back() + rate * DT + std::sqrt(H0 / 2 * DT) * d(rng)); }
+        return w * (g[i] + (k - (double)i) * (g[i + 1] - g[i]));
+    }
+    double T(double t) const { return t + o + x * t + 0.5 * r * t * t + noise(t); }
+    double t(double T_) const { double u = T_ - o; for (int k = 0; k < 3; k++) u = (T_ - o - 0.5 * r * u * u - noise(u)) / (1 + x); return u; }
 };
 
 struct Host;
@@ -286,7 +296,7 @@ int main(int argc, char **argv) {
     for (int k = 4; k < argc; k++) { std::string s = argv[k]; size_t e = s.find('='); if (e != std::string::npos) P[s.substr(0, e)] = atof(s.c_str() + e + 1); }
     { std::mt19937_64 g((uint64_t)P["seed"]); std::normal_distribution<float> d; noise_table.resize(1 << 20); for (auto &z : noise_table) z = cf(d(g), d(g)); }
     Host h[2];
-    auto clocks = [&] { for (int k = 0; k < 2; k++) { std::string c(1, h[k].tag); h[k].ck.x = P["ppm" + c] * 1e-6; h[k].ck.o = P["off" + c]; h[k].ck.r = P["ramp" + c] * 1e-6; } };
+    auto clocks = [&] { for (int k = 0; k < 2; k++) { std::string c(1, h[k].tag); h[k].ck.x = P["ppm" + c] * 1e-6; h[k].ck.o = P["off" + c]; h[k].ck.r = P["ramp" + c] * 1e-6; h[k].ck.w = P["wander" + c]; } };
     for (int k = 0; k < 2; k++) {
         host[k] = &h[k]; h[k].tag = (char)('A' + k); h[k].R = atof(argv[2 + k]) > 4 ? 5 : 2; h[k].W = strstr(argv[2 + k], "w40") ? 40 : 20; h[k].rng.seed((uint64_t)P["seed"] * 77 + (uint64_t)k);
         h[k].load(dir);
@@ -296,6 +306,7 @@ int main(int argc, char **argv) {
         std::vector<char> b((std::istreambuf_iterator<char>(f)), {});
         for (int l = 0; l < 2; l++) for (size_t j = 0; j < b.size() && j < 256; j++) h[k].r[l].m.ee[j] = (uint8_t)b[j];
     }
+    for (int k = 0; k < 2; k++) h[k].ck.rng.seed((uint64_t)P["seed"] * 1009 + (uint64_t)k);
     clocks(); refresh();
     // a clock that starts late or early: the hosts' word counts begin at the reading 0 or later
     for (auto &x : h) { x.n = x.base = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
@@ -319,6 +330,7 @@ int main(int argc, char **argv) {
             else if (c == "clocks") printf("%.17g %.17g %.17g %.17g %.17g %.17g\n", h[0].ck.x, h[0].ck.o, h[0].ck.r, h[1].ck.x, h[1].ck.o, h[1].ck.r);
             else printf("%.17g\n", P[c]);
         }
+        else if (b == "at") { double u = h[1].ck.t(atof(c.c_str())); printf("%.17g\n", h[0].ck.T(u)); }      // A's clock when B's reads c
         else if (b == "run") { cur = host[0]; wait_us((unsigned)atoi(c.c_str())); printf("ok\n"); }
         else if (b == "leave") { cur = host[c == "B"]; io_leave(&cur->io); printf("ok\n"); }
         else if (b == "stats") {

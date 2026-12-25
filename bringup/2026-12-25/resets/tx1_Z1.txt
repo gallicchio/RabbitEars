@@ -1,0 +1,7 @@
+Z1 start lane 0: 399..417, 10 places, 30 odd, 0 unread | lane 1: 398..414, 9 places, 0 odd, 0 unread
+Z1 1     lane 0: 399..417, 10 places, 30 odd, 0 unread | lane 1: 398..414, 9 places, 0 odd, 0 unread
+Z1 1     lane 0: 398..417, 14 places, 11 odd, 0 unread | lane 1: 398..416, 10 places, 0 odd, 0 unread
+Z1 1     lane 0: 399..417, 10 places, 30 odd, 0 unread | lane 1: 398..416, 10 places, 0 odd, 0 unread
+Z1 1     lane 0: 398..417, 14 places, 6 odd, 0 unread | lane 1: 398..416, 9 places, 0 odd, 0 unread
+Z1 1     lane 0: 399..417, 10 places, 30 odd, 0 unread | lane 1: 390..408, 10 places, 0 odd, 0 unread
+Z1 1     lane 0: 399..417, 9 places, 30 odd, 0 unread | lane 1: 398..416, 9 places, 0 odd, 0 unread

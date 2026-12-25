@@ -29,6 +29,8 @@ CASES = {   # name: (arguments, largest rms ps, why)
     "ssh":          (dict(a="5", b="5", late=500, n=5, **B), 0.05, "every command takes 0.5 ms on the network and the PC's sums take their time"),
     "ssh-ecp5":     (dict(a="5w40", b="5", late=500, n=5, **B), 0.05, "the same, the ECP5 host calls a ZCU102"),
     "ssh-cable":    (dict(a="5", b="2.5", cable=1, late=500, n=5, ppmB=-30, offB=3.21e-6, distance=2, delay=30e-9), 1.0, "the same on a cable between ZCU102 and Brain-1"),
+    "noisy-cable":  (dict(a="2.5", b="2.5", cable=1, wanderA=1, wanderB=1, ppmB=-9.8, offB=3.21e-6, distance=2, delay=30e-9), 25, "two Brain-1s with the clock noise measured on 2026-12-25"),
+    "noisy-air":    (dict(a="2.5", b="2.5", wanderA=1, wanderB=1, **B), 25, "the same clocks with modules"),
     "drifting":     (dict(a="5", b="5", rampB=0.5, **B), 0.2, "0.5 ppm a second, five times what 3 g does. At 5 ppm a second the joining fails"),
 }
 

@@ -1,0 +1,7 @@
+B start lane 0: 495..513, 10 places, 30 odd, 0 unread | lane 1: 504..522, 9 places, 0 odd, 0 unread
+B 1     lane 0: 495..513, 10 places, 30 odd, 0 unread | lane 1: 501..519, 10 places, 30 odd, 0 unread
+B 1     lane 0: 496..514, 9 places, 0 odd, 0 unread | lane 1: 508..526, 10 places, 0 odd, 0 unread
+B 1     lane 0: 496..514, 9 places, 0 odd, 0 unread | lane 1: 503..521, 9 places, 30 odd, 0 unread
+B 1     lane 0: 496..514, 9 places, 0 odd, 0 unread | lane 1: 505..523, 10 places, 30 odd, 0 unread
+B 1     lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 502..520, 10 places, 0 odd, 0 unread
+B 1     lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 498..516, 9 places, 0 odd, 0 unread

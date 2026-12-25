@@ -915,3 +915,108 @@ It's happy with this cabling. Its most useful test is one I'm doing anyway: the 
 It also suggests running CERN's White Rabbit design on the ZCU102, with a Brain-1 as the second node. That is days of its own work and needs turns on the boards, so it will ask you first.
 
 **Tell me when the fibre module is in and the ZCU102 is on.** If you skip that test, tell me when the four cables are in.
+
+## Prompt 29 (2026-12-25, 14:29 to 14:53, a row of short messages from the bench)
+
+Even better. I have the 2nd ZCU102 set up and booting. Feel free to wipe and write anything to their SD cards or the microSD cards of either Brain-1.
+
+I have these modules (a photograph: two FS SFP-10/25GSR-85, one TRENDnet TEG-MGBSX, two Mellanox MFM1T02A-SR, two FS SFP-GB-GE-T, two QSFPTEK QT-SFP+-T-1P)
+
+I have one OM4 50/124 Multimode 5 meter cable and 4 direct attach cables.
+
+Given the 2 ZCU102s, the 2 Brain-1's, and the cabling and modules that I shared, what would be the most useful configuration to leave it in starting now and going for 2 weeks?
+
+Also, let me know when I can unplug and rearrange the cables.
+
+I cabled the 4 DAC's as suggested. The 2nd ZCU102 has no SFP cables in it. I can put the fiber modules and the fiber cables in it if you'd like, or a pair of the RJ45 modules. Or both.
+
+Sorry. I only saw one table. / I am still happy to change things around. / Give the table that you want, with one row per cable.
+
+If you tell me that I can shut down all of the FPGAs, I can put them all on a network power switch. In fact, I'd like you to do this and try the networked power switch no matter what. See ~/lab-instrument-control
+
+It'll be NP-05B (its address left out here)
+
+The network power switch is as intended, but the order of which Brain-1 is on outlet 3 and which is on 4 might be swapped. Safely shut down the two Brain-1's. Then turn all 4 outlets off. Then I'll turn on the switches on the ZCU102's themselves. Then you can turn things on one at a time to verify..
+
+## Response 29 2026-12-25 14:29 - 14:54 Claude Opus 5.6
+
+**Yes, you can switch everything off now and move any cable.** Three boards are shut down; the second ZCU102 is stuck partway through starting and needs its power switched off anyway.
+
+| # | Cable | One end | Other end |
+|---|---|---|---|
+| 1 | FS SFPP-PC01, 1 m | First ZCU102, upper right | Brain-1 B |
+| 2 | FS S28-PC02, 2 m | Second ZCU102, upper right | Brain-1 A |
+| 3 | FS SFPP-PC02, 2 m | Brain-1 A | Brain-1 B |
+| 4 | SFP-H25G-CU3M, 3 m | First ZCU102, upper left | Second ZCU102, upper left |
+| 5 | OM4 fibre, 5 m, with a **Mellanox** module on each end | First ZCU102, lower left | Second ZCU102, lower left |
+
+- **Why this layout:** cables 1 to 4 join all four clocks in a ring, so I can find which clock is noisy and check the timing against itself. The fibre gives a second path between the two ZCU102s, and its modules have a real transmitter to switch off, as RabbitEars does.
+- **Leave in the box:** the RJ45 modules, because they only pass Ethernet and our signal isn't Ethernet. The FS 25G and TRENDnet modules aren't needed either.
+- **Power strip:** outlet 1 first ZCU102, 2 second ZCU102, 3 and 4 the Brain-1s, 5 free. Leave the ZCU102s' own switches on, and keep the Ethernet switch and bell off the strip.
+
+Then, as asked: both Brain-1s shut down cleanly, outlets 1 to 4 off, confirmed by the strip.
+
+## Prompt 30 (2026-12-25, 14:59)
+
+I believe that everything is wired up, both the plugs (other than maybe the swap of which Brain-1 is outlet 3 and which is 4) and the cabling. The ZCU102 switches are on. Turn each outlet on one by one to identify which thing is on which switch. Then do whatever you need to do to check if the cabling is as intended.
+
+## Response 30 2026-12-25 14:59 - 15:04 Claude Opus 5.6
+
+**Everything is wired as intended, and you can leave the bench.** All four boards are up, and I can restart each one remotely.
+
+- **Outlets:** 1 first ZCU102, 2 second ZCU102, 3 Brain-1 B, 4 Brain-1 A. The Brain-1s were swapped; recorded so, no need to move plugs. The second ZCU102 needed my help the first time; repaired, it came back by itself 29 seconds after its outlet.
+- **Cables:** the serial numbers match the plan, and a signal passes both ways on all four copper links. On the fibre, light arrives both ways.
+- **Good news for RabbitEars:** both fibre modules saw "transmitter off" with the boards' standard design, and it stayed off through repeated loads of ours. The lasers came on only when I commanded them.
+- **Second ZCU102's card:** it now starts a copy of the first board's Linux. The Analog Devices system that was on it is still there, in its own partition, with a note on how to go back.
+
+(Also said, and wrong: that the link between the Brain-1s was noisier than earlier. See Response 31.)
+
+## Prompt 31 (2026-12-25, 15:06)
+
+Show me a drawing of where jumpers J16, J17, J42 and J54 on both ZCU102s are and in what configuration they should currently be in. If I need to reboot the boards, you need to shut them down properly.
+
+## Response 31 2026-12-25 15:06 - 15:10 Claude Opus 5.6
+
+(A marked-up photograph from AMD's UG1182; not in this repository, the photograph is AMD's.) **All four should be OFF on both boards: two bare metal pins with no cap joining them.** That's also the factory setting.
+
+| Jumper | Where, the cage openings pointing away from you | Cage it controls | State |
+|---|---|---|---|
+| J17 | Left side, nearer the openings | Lower right | Please look |
+| J16 | Left side, nearer the fan | Upper right | Please look |
+| J54 | Right side, nearer the openings | Lower left | Already known to be off on both boards |
+| J42 | Right side, nearer the fan | Upper left | Please look |
+
+You don't need to reboot anything just to look. If you find a cap, leave it on and tell me which board: I'll shut it down properly, switch its outlet off, and tell you when to pull the cap.
+
+**A correction:** the link between the two Brain-1s is not noisier than before. I had compared two different quantities. The cause of its scatter is the Brain-1s' own clocks: over a few milliseconds they wander at least 20 times more than the ZCU102s' do.
+
+(added at 15:24, after more measurements:) **The delay that changes at every start is now explained, and it can be removed in software.**
+
+| Part of the delay | What happens at a start | Remedy |
+|---|---|---|
+| Receivers | Land on a random bit position | Read it through the internal loopback and subtract it; tested to 2 ps |
+| First transmitter on each board | Stays put, within the one-bit resolution of the test | None needed |
+| Second transmitter on each board | Moves | My design's fault: it runs on the first one's clock. I'll fix that |
+
+Until then, modules that must keep their calibration go into SFP0 of a ZCU102 (upper right) or SFP1 of a Brain-1's pod. Part of the scatter seen earlier was the program's fault too: the two boards were read one after the other and shared only 0.2 to 2 ms. Now they share 6 ms, and the flight time scatters 3 ps between the ZCU102s and 19 ps between the Brain-1s (489 before).
+
+## Prompt 32 (2026-12-25, about 15:27)
+
+I have no jumpers on those places near the SFP cages. However, my boards do not have a J17. Are mine different versions than what is shown? How can I identify the board revision? Let's record that for both boards now.
+
+(then:) Both ZCU102 are both "HW-Z1-ZCU102" and "REVISION 1.1 " / I have plugged in the FS SFP-10/25GSR-85 modules
+
+## Response 32 2026-12-25 15:27 - 15:41 Claude Opus 5.6
+
+**Yes, yours are newer.** The board in the manual's photo is a revision C; yours are printed 1.1. Their ID chips say 1.0, so the chip can't tell those two apart. Both boards, with their serial numbers, are recorded in `bringup/BRINGUP_LOG.md`.
+
+**The lower right cages are fine, even without J17**, the jumper that belongs to them. Both modules you plugged in gave the same result:
+
+| Situation | Transmitter-off pin |
+|---|---|
+| Board just restarted, nothing of ours loaded | Off |
+| While our designs load, three times in a row | Stays off |
+| When I command it to send | Comes on, in short bursts |
+| Afterwards | Off again |
+
+The modules report this pin up to 0.1 s late, so a very short pulse could go unseen. Only an oscilloscope would settle that, and it can wait until the RabbitEars boards arrive.

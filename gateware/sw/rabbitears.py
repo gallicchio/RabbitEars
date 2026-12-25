@@ -33,6 +33,8 @@ import rabbit
 from rabbit import FC, HOLD, Fault, Host, Module, Sim, SshLink, follow, join, mark
 
 ROOT = rabbit.ROOT
+KEY = os.path.join(ROOT, "build", "bench_key")                          # a key for the bench's boards alone, if there is one (git ignores build/)
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"] + (["-i", KEY] if os.path.exists(KEY) else [])
 HELPER = {"brain1": ("43C00000", "gpio"), "zcu102": ("80000000", "mux", "75", "7", "5"), "zcu102lower": ("80000000", "mux", "75", "6", "4")}      # docs/HOSTS_XILINX.md
 SCENE = dict(ppmB=20, offB=3.21e-6, prx=-70, distance=50)
 
@@ -65,10 +67,10 @@ class Boards:
         else:
             kind, _, target = b.partition(":")
             cmd = ("/tmp/rabbit_io",) + HELPER[kind]
-            pw = os.environ.get("RABBIT_SUDO")
+            pw = os.environ.get("RABBIT_SUDO") if not target.startswith("root@") else None
             if pw is not None:
                 cmd = ("sudo", "-S", "-p", "''") + cmd
-            link = SshLink(["ssh", "-o", "BatchMode=yes", target, " ".join(cmd)], first=pw)
+            link = SshLink(SSH + [target, " ".join(cmd)], first=pw)
             h = Host(link)
         f = h.wait_clock()
         print("%s: %g Gb/s, word clock %.4f MHz by the board's register clock" % (b, h.rate / 1e9, f / 1e6))
@@ -98,12 +100,12 @@ def load(spec, v):
     kind, _, target = spec.split("/")[0].partition(":")
     out = os.path.join(ROOT, "build", "out")
     bit = os.path.join(out, "rabbit_%s.%s" % (kind.replace("lower", "_lower"), "bit" if kind == "brain1" else "bin"))
-    ssh = ["ssh", "-o", "BatchMode=yes", target]
+    ssh = SSH + [target]
     for src, dst in ((os.path.join(out, "rabbit_io_" + kind.replace("lower", "")), "/tmp/rabbit_io"), (bit, "/tmp/rabbit.bit")):
         with open(src, "rb") as f:
             subprocess.run(ssh + ["cat > %s.new && mv %s.new %s" % (dst, dst, dst)], stdin=f, check=True)
         print("copied", os.path.relpath(src, ROOT))
-    pw = os.environ.get("RABBIT_SUDO")
+    pw = os.environ.get("RABBIT_SUDO") if not target.startswith("root@") else None
     if kind == "brain1":
         cmd = "chmod +x /tmp/rabbit_io && cat /tmp/rabbit.bit > /dev/xdevcfg"
     else:

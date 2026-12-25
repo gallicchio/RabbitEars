@@ -1,0 +1,17 @@
+zcu102:petalinux@ZCU102-1: 5 Gb/s, word clock 250.0014 MHz by the board's register clock
+zcu102:petalinux@ZCU102-1/1: holds FS S28-PC02, serial G2320004489-2
+zcu102:petalinux@ZCU102-1/0: holds FS S28-PC02, serial G2320004489-1
+   as it is              delay    462 bits =    92.40 ns, right way up, 157440 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    464 bits =    92.80 ns, right way up, 131840 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    458 bits =    91.60 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    460 bits =    92.00 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    456 bits =    91.20 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    462 bits =    92.40 ns, right way up, 133120 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    494 bits =    98.80 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    492 bits =    98.40 ns, right way up, 133120 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    484 bits =    96.80 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    490 bits =    98.00 ns, right way up, 149760 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    504 bits =   100.80 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   1688320 bits: 0 wrong beside an edge (no fault: the sampling point is wherever the cable's length puts it), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 460 to 492 bits: it MOVES, by up to 6.40 ns
+   delays after resetting everything: from 456 to 504 bits: it MOVES, by up to 9.60 ns

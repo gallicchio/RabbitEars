@@ -1,0 +1,5 @@
+B start lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 498..516, 10 places, 0 odd, 0 unread
+B load  lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 493..511, 10 places, 24 odd, 0 unread
+B load  lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 508..524, 9 places, 0 odd, 0 unread
+B load  lane 0: 495..513, 10 places, 24 odd, 0 unread | lane 1: 507..525, 9 places, 24 odd, 0 unread
+B load  lane 0: 496..514, 10 places, 0 odd, 0 unread | lane 1: 502..520, 10 places, 0 odd, 0 unread

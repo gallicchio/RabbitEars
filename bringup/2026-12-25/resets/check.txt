@@ -1,0 +1,4 @@
+a 413, b 420 bits: flight time 100.198 ns (scatter 0.003), less the two positions 16.898
+a 399, b 418 bits: flight time 98.601 ns (scatter 0.003), less the two positions 16.901
+a 413, b 412 bits: flight time 99.402 ns (scatter 0.002), less the two positions 16.902
+flight time as measured: spread 1.597 ns; less the positions: spread 0.004 ns, sd 1.6 ps

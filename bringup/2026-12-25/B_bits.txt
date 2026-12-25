@@ -1,0 +1,19 @@
+brain1:root@BRAIN1-B: 2.5 Gb/s, word clock 124.9984 MHz by the board's register clock
+brain1:root@BRAIN1-B/0: holds FS SFPP-PC01, serial F2230503708-2
+   as it is              delay    500 bits =   200.00 ns, right way up, 69120 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    514 bits =   205.60 ns, right way up, 65280 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    504 bits =   201.60 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    506 bits =   202.40 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    506 bits =   202.40 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    508 bits =   203.20 ns, right way up, 76800 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    511 bits =   204.40 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    499 bits =   199.60 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    510 bits =   204.00 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   receivers reset       delay    498 bits =   199.20 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   everything reset      delay    495 bits =   198.00 ns, right way up, 81920 bits compared, wrong beside an edge 0, elsewhere 0
+   866560 bits: 0 wrong beside an edge (no fault: the sampling point is wherever the cable's length puts it), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 498 to 514 bits: it MOVES, by up to 6.40 ns
+   delays after resetting everything: from 495 to 511 bits: it MOVES, by up to 6.40 ns
+brain1:root@BRAIN1-B: 2.5 Gb/s, word clock 124.9983 MHz by the board's register clock
+brain1:root@BRAIN1-B/1: no identity to be read (lane 1: nobody answers at I2C address 50)
+STOPPED: the code does not arrive. Is there a cable? The guard says: TX_DISABLE high, word clock runs, slot times legal, transceiver ready

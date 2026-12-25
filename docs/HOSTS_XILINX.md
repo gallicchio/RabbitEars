@@ -30,7 +30,7 @@ two rates speak the same signal on the air.
 ## ZCU102
 
 - **TX_DISABLE** [UG1182 figure 3-27]: an NDS331N pulls the line down when the FPGA's pin is high, 4.7 k pulls it up to UTIL_3V3. So the pin is inverted: high sends. The jumpers J16, J17, J42
-  and J54 must be **off**; each one ties a cage's line to ground.
+  and J54 must be **off**; each one ties a cage's line to ground. (Two boards of revision 1.1 have no J17: see `bringup/BRINGUP_LOG.md`.)
 - **It falls fast and rises slowly:** the module sees "stop" 0.15 to 0.6 us late [computed, 100 to 250 pF est.]. The slot timer keeps the quiet pattern that much longer and uses the receiver
   from 4.5 us, not 4.
 - **Nothing holds the transistor off while the FPGA has no configuration.** The figure shows no resistor at its gate. H9(c) cannot be promised by the board, so software disarms over I2C before
