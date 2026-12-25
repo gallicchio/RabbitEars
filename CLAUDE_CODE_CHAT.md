@@ -396,3 +396,22 @@ Compare both sides with `PLACEMENT_CHECKS.txt` before paying: pin 1 on every chi
 ### The other agents
 
 Since the form matched, I've told the other agents to fix their files. Six boards' order notes already pass; five of those still need the newer copy of the check. ECP5-2ADC-2DAC still has three small faults. Four boards have no session open, so nobody has fixed theirs: GPiBridge, GPSDO-PYNQ-Z2, OWLternatingCurrent and DroneChirp-TXR.
+
+## Prompt 8 (2026-12-24, 16:03)
+
+[Two screenshots of JLCPCB's parts page, set to "Complete File": 47 parts detected, 47 confirmed.]
+
+## Response 8 2026-12-24 16:03 - 16:03 Claude Opus 5.6
+
+**The parts page is right, so press NEXT.** The shortage is gone: ONET8501P now says 8. All 47 parts are ours, and every quantity covers the 4 modules.
+
+Next is the placement preview, the last check before you pay. It should show 262 parts: 140 on top and 122 on the bottom. Send me a screenshot of each side, zoomed in enough to read the pin 1 dots, and I'll compare them with our files. One board of the panel is enough if the other looks the same.
+
+If you check it yourself, look for these:
+
+- **Every chip:** its pin 1 dot should be at the mark on the board. `PLACEMENT_CHECKS.txt` lists the chips on each side.
+- **D501 and D1501 (bottom):** the stripe should be at pad 1.
+- **U501 and U1501 (bottom):** look closely at these, because I changed that part this morning.
+- **The SMA jacks, J2 and J1002:** these should be missing. You solder them by hand.
+
+If anything is turned or sits off its pads, don't pay yet; send me the picture.
