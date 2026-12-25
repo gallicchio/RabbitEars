@@ -551,13 +551,15 @@ I won't touch the release folder until you tell me the order is placed.
 
 [A screenshot of JLCPCB's page Quote & Order. Its prices are left out here.]
 
+[Added while Claude worked: the same page with the menu Product Description open, at "Electronic Clock - HS Code 911490".]
+
 ## Response 15 2026-12-24 16:20 - 16:21 Claude Opus 5.6
 
 **The quote is right, so you can save it to the cart and pay.** The parts total matches to the cent the 47 lines I checked earlier. That means Complete File is set, and the parts are for 2 assembled panels. The board price hasn't changed either.
 
 Before you press SAVE TO CART:
 
-1. **Product Description:** pick the entry closest to research or education, because that's what these boards are for. JLCPCB says this choice should follow the actual use, and that it may change the customs code to match the product. I can't see the list from here, so send me a picture if nothing fits.
+1. **Product Description:** don't take Electronic Clock. Code 911490 is for clock and watch parts, and RabbitEars is a radio with no clock on it. Open **Reserch\Education\DIY\Entertainment** instead and pick a development board, or the entry closest to a lab or teaching board. I can't see that list yet, so send me a picture if nothing fits. JLCPCB says the choice should follow the actual use, and that it may change the customs code to match the product.
 2. **Remark:** leave it empty. Both of our remarks are already on the form.
 3. **Assembly time:** 4 to 5 days is fine. The faster choice costs extra.
 
