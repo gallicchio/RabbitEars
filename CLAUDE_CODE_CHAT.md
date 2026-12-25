@@ -415,3 +415,31 @@ If you check it yourself, look for these:
 - **The SMA jacks, J2 and J1002:** these should be missing. You solder them by hand.
 
 If anything is turned or sits off its pads, don't pay yet; send me the picture.
+
+## Prompt 9 (2026-12-24, 16:04)
+
+[A screenshot of JLCPCB's placement preview, top side, with a notice: "Footprints and models of C531385 will be completed after the order paid. Note: The preview shown by the placeholder, for reference only. Note: The PCBA build time adds one more day to design the footprints and models."]
+
+## Response 9 2026-12-24 16:04 - 16:06 Claude Opus 5.6
+
+**The top side is right so far, and that notice doesn't stop the order.** On the upper board, all 16 pin 1 dots are at our pad 1. On the lower board, the 7 I can see are too; the notice hides the rest.
+
+The notice is about T301 and T1301, the small receive transformers (HHM1752A2). JLCPCB has no assembly drawing of that part yet, so it shows a placeholder and will draw the part after you pay. That adds a day to the build.
+
+Our rotation does agree with TDK's data sheet and the parts library's pad drawing. But JLCPCB's own drawing will be new, and nothing printed on our board marks pin 1 there. Fitted backwards, the module would still power up but receive badly. So I'd tell them which way it goes:
+
+1. Close the notice and go back to the **PCB** tab.
+2. Under PCB Assembly, Advanced Options, set **Assembly remark** to Yes.
+3. Paste this (197 characters; I haven't seen that box, so check that it isn't cut off):
+
+```
+T301, T1301 (C531385, top): pin 1 is the pad at the upper right with the panel's text upright, toward the wide SMA pads. The mark on the part is at the end of pins 1 and 6, so it goes to the right.
+```
+
+4. Come back through the parts page, and check that it still says **Complete File** and ONET8501P 8.
+
+You don't need to upload anything again. I added the remark to `FABRICATION_NOTES.txt`, and the board, BOM and placement data are unchanged.
+
+### Before you pay
+
+Send me the **Bottom** side, and the top again with the notice closed. After you pay, JLCPCB should send a placement file to confirm, because you chose Confirm Parts Placement: Yes. Send me that too, because it's the first place T301's real direction will show.

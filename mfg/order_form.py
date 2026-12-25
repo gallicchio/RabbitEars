@@ -7,6 +7,10 @@ import textwrap
 
 REMARK = ("Gold fingers: the contacts on the LEFT edge, both faces, both boards. Bevel that edge only; trimming the contact tips is OK. "
           "Bare copper under the power amplifier (bottom side) is intended.")
+# JLCPCB's preview has no drawing of the balun (its own notice, 2026-12-24: "will be completed after the order paid"), and no mark on the board shows its pin 1.
+# Pads 1 and 6 are the right ones (gen/place.py: T301 at 180 degrees); the mark is at their end in TDK's top view.
+ASSEMBLY = ("T301, T1301 (C531385, top): pin 1 is the pad at the upper right with the panel's text upright, toward the wide SMA pads. "
+            "The mark on the part is at the end of pins 1 and 6, so it goes to the right.")
 
 
 def form(b):
@@ -64,7 +68,7 @@ def form(b):
             ("Packaging", "Antistatic bubble film", None, ""), ("Special stencil", "No", None, ""),
             ("Depanel boards & edge rail before delivery", "No", None, "the sides are sanded by hand after breaking out"), ("Solder Paste", "High temp.", None, ""),
             ("Flying Probe Test", "No", None, ""), ("Nitrogen reflow soldering", "No", None, ""),
-            ("Function test", "No", None, ""), ("Assembly remark", "No", None, "")]),
+            ("Function test", "No", None, ""), ("Assembly remark", '"%s"' % ASSEMBLY, "No", "%d characters: choose Yes, then paste what stands between the quotes" % len(ASSEMBLY))]),
         ("Stencil", [("Stencil", "Off", None, "")]),
         ("NEXT: the page Bill of Materials", [
             ("BOM", b["bom"], None, ""),
