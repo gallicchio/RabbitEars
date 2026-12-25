@@ -210,7 +210,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     11.625 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
     10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
 11. **The gateware** ([`gateware/`](gateware/README.md)) for the Brain-1 and the ZCU102 is written and simulated, against a model of this board made from its netlist. Both boards'
-    bitstreams exist; neither has been loaded. **A plain SFP cable between two cages tests the hosts before the modules come** ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 0). No simulation has the transceivers' jitter, the reflections or the temperature in it. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+    bitstreams exist; neither has been loaded. **To do when Jason is next in the office and the ZCU102 is on:** a session loads it and runs `bits` and `cable`. **A plain SFP cable between two cages tests the hosts before the modules come** ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 0). No simulation has the transceivers' jitter, the reflections or the temperature in it. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
 13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line

@@ -721,3 +721,22 @@ The receiver's copy of the code sat up to half a word off centre, by a different
 - **Two different boards:** the difference is now a steady constant: +26 ps for ZCU102 to Brain-1, and -45 ps for ECP5 to ZCU102. You measure it once on the bench and give it to `link` as `cal_ps`.
 
 All 18 simulated links and all 109 fault cases pass. The bitstreams and the ordered boards aren't affected. It's committed, so the same push will include it.
+
+## Prompt 22 (2026-12-24, 22:59)
+
+In the rendering on README.md, put SMA connectors into the rendering. I do eventually want you to load the new bitstream onto the ZCU102, but it is not on at the moment. Mark this as something to do when I'm in the office.
+
+## Response 22 2026-12-24 22:59 - 23:00 Claude Opus 5.6
+
+**The SMA jack is now in both README pictures.** It's KiCad's own 3D model of the jack we use, the Amphenol 132289, with its legs on the board's pads. The nut isn't drawn. I added the jack only to a copy used for the pictures, so the board file you ordered from is unchanged.
+
+**Loading the ZCU102 is marked as a task for when you're in the office.** It's in `PLAN.md`, at the top of `QUESTIONS.md`, and in my notes for later sessions. I won't try the board until you tell me it's on.
+
+When you're there:
+
+1. Switch the ZCU102 on, with no RabbitEars in its cages.
+2. Plug your 2 m cable in between SFP0 and SFP2.
+3. Tell me it's on. I'll load the bitstream and run `bits` and `cable`.
+4. If you have a meter handy, measure the 3.3 V supply at an empty cage on the ZCU102 (it should be at least 3.23 V) and on the Brain-1's SFP pod (3.23 to 3.45 V).
+
+This is committed but not pushed.

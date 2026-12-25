@@ -9,9 +9,9 @@ and the hosts measure the time between them by sending in turn both ways, while 
 
 | top | underside |
 |---|---|
-| <img src="docs/images/board_top.png" alt="Drawing of the board's top: contacts at the left, antenna jack's pads at the right"> | <img src="docs/images/board_bottom.png" alt="Drawing of the board's underside"> |
+| <img src="docs/images/board_top.png" alt="Drawing of the board's top: contacts at the left, SMA antenna jack at the right"> | <img src="docs/images/board_bottom.png" alt="Drawing of the board's underside: SMA antenna jack at the left, contacts at the right"> |
 
-KiCad's drawings, not photographs. Parts without a 3D model show their bare pads, and the SMA jack is left out.
+KiCad's drawings, not photographs. Parts without a 3D model show their bare pads. The SMA jack is soldered on by hand; its nut, which holds it to the shell, is not drawn.
 
 ## What it is
 
