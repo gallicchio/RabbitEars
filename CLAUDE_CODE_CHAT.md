@@ -574,3 +574,18 @@ The order form showed two coupons, so see whether one applies at checkout.
 - If JLCPCB asks you to confirm the production file, send me that too. I'll check the bevel edge and the contacts.
 
 Sources: [JLCPCB, U.S. Tariff Policy FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq)
+
+## Prompt 16 (2026-12-24, 16:22)
+
+[A screenshot of the menu Product Description, open at Reserch\Education\DIY\Entertainment: DIY Hobby Circuit Board 902300, Development Board 847330, Programmable Controller 853890, Video/TV Game Player 950450, Others.]
+
+## Response 16 2026-12-24 16:22 - 16:22 Claude Opus 5.6
+
+**Pick Development Board - HS Code 847330.** It's the closest entry in this list: RabbitEars is an experimental module that plugs into FPGA development boards. The box still shows your earlier choice, Sensor\Controller\Precision Instrument / Ele…, so check that it changes.
+
+- **Not DIY Hobby Circuit Board (902300):** that code is for models that only demonstrate something, and yours is a working radio.
+- **One better match, if it exists:** the list of categories goes on below Household Appliance. If there's a communication or wireless module entry there, it describes the board more exactly, so take that instead.
+
+This is only my reading of the names, not a customs ruling. JLCPCB says it may change the code to match the product.
+
+Then press **SAVE TO CART** and pay. Tell me when it's placed.
