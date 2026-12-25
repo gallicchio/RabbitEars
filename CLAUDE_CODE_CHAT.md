@@ -833,3 +833,36 @@ It would still be usable if they insist, so this reply allows it as a fallback a
 > Jason
 
 I also found a mistake of mine: the impedance table in your Gerber file gave the gap as 0.25 mm, but the copper has 0.20 mm. JLCPCB measured the real copper, so it did no harm, and I've corrected the table for next time.
+
+## Prompt 27 (2026-12-25, 09:33)
+
+If this was our mistake, let's make sure that there's enough in ai-pcb-design that we get it right next time.
+
+## Response 27 2026-12-25 09:33 - 09:38 Claude Opus 5.6
+
+**The trace question was our mistake, and the guide now has a check that catches it.** I told you earlier that the wrong gap in the table did no harm. That was wrong: the gap is almost certainly why they wrote.
+
+I chose the 0.32 mm trace for ground 0.25 mm away, which gives 50.3 ohm. The board was then filled with ground at 0.20 mm, which gives 49.0. RabbitEars even had a check for this, but it had 0.25 written into its code, so it passed. The stackup swap doesn't look like our mistake, because your order form had the right one.
+
+### What's now in ai-pcb-design
+
+- **A check that stops the release:** `tools/impedance/check_impedance_table.py` measures the trace width and gap on the finished copper. It compares them with the table we send, and compares the stackup name with the order notes. Run on the files you ordered, it finds the 0.25 / 0.20 fault.
+- **Designing:** choose width and gap together, then enter the drawn values into JLCPCB's own calculator for the stackup being ordered. That calculator only works in a browser, so you or a browser session would have to do that step.
+- **Writing checks:** list what a check takes for granted, and read each of those values from the board.
+- **When JLCPCB writes back:** compare the stackup in their picture with the one ordered.
+
+RabbitEars' release now runs the check, and I fixed its old one.
+
+### Your other boards
+
+I ran it on the seven other boards that send such a table:
+
+| Board | Result |
+|---|---|
+| BenchPower, BenchRF, DroneChirp-TXR, both DroneSAR boards | pass |
+| CostasLink-FMC | passes, except that one row can't be judged until its controlled nets are named |
+| ECP5-white-rabbit | one USB row should be corrected before you order |
+
+I've told the ECP5 session and the big-plans session. Each board's own session still has to add the check to its release.
+
+The reply to Jenny that I drafted still stands. Both repositories have new commits for you to push.
