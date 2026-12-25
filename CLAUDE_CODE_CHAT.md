@@ -696,3 +696,17 @@ All 17 simulated links and all 109 fault cases now pass. The link test also chec
 If the ZCU102 is switched on, I can do the first test from here. With no cable, `bits` uses the transceiver's internal loopback. If your cable is still between SFP0 and SFP2, I can run both commands over it.
 
 Do you want me to load the new bitstream onto the ZCU102 over ssh and run the `bits` and `cable` tests?
+
+## Prompt 21 (2026-12-24, 21:31)
+
+Set the remote to git@github.com:gallicchio/RabbitEars.git
+
+## Response 21 2026-12-24 21:31 - 21:32 Claude Opus 5.6
+
+The remote was already set to `git@github.com:gallicchio/RabbitEars.git`, for both fetch and push, so nothing changed.
+
+This copy has no record of a push to GitHub yet. To send everything, including the tag for the ordered design, run this in `~/pcbs/RabbitEars`:
+
+`git push -u origin main --follow-tags`
+
+If that gives an error, paste it here. I can't test the push myself, because I can't use your SSH key from here.
