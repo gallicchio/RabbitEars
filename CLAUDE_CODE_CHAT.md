@@ -463,3 +463,20 @@ Send me the **Bottom** side, and the top again with the notice closed. After you
 ### After you pay
 
 The small print under the preview says the final placement appears in your Order History, under DFM Analysis, 4 to 6 hours after you order. That's where T301's real drawing should show up, so send me that picture before you confirm the placement.
+
+## Prompt 11 (2026-12-24, 16:09)
+
+[Three more screenshots of the top side: T1301, FL1201, and FL1101, FL1102 and FL1301 selected.]
+
+## Response 11 2026-12-24 16:09 - 16:09 Claude Opus 5.6
+
+**The top side is completely checked now.** FL1201 was the only one missing, and it's right. All 32 filters, transformers and chips on top have pin 1 at pad 1, so you don't need to send any more pictures of the top.
+
+T1301 also looks right here, but it's still JLCPCB's placeholder, as before.
+
+**The bottom side is what's left.** These three pictures are still of the top. Press the grey **Bottom** button, just right of the black **Top** one above the picture. Then send me:
+
+1. One wide view showing both boards.
+2. One board up close, in two or three pictures: U401, U501 to U505, U901, U902 and D501.
+
+JLCPCB's page still says it was last saved at 16:04, so I don't think the assembly remark for T301 is in yet. Add it on the PCB tab before you pay.
