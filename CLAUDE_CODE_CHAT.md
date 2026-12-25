@@ -752,3 +752,15 @@ Your push worked, and GitHub is now serving the new pictures. I downloaded the t
 Your browser is most likely showing its saved copy of the old pictures. The file names didn't change, and GitHub tells browsers to keep a picture for 5 minutes. Reload the page with **Ctrl+Shift+R**, or wait a few minutes and reload normally.
 
 If the old pictures are still there after that, open the README in a private window and tell me what you see.
+
+## Prompt 24 (2026-12-24, 23:07)
+
+Ctrl+Shift+R gives the same pictures. That's what I was doing. I'll wait.
+
+## Response 24 2026-12-24 23:07 - 23:07 Claude Opus 5.6
+
+Waiting is right, and it should be fixed by now. I just fetched both pictures from the exact addresses GitHub's README page uses, and both are the new ones with the SMA jack.
+
+I was probably wrong to blame your browser. GitHub's own delivery servers also keep a copy of each picture for 5 minutes, and Ctrl+Shift+R can't clear that. The old copies were most likely still there when you reloaded.
+
+There's nothing to fix in the repository. If you still see the old pictures after 23:15, tell me and I'll give the files new names, which gets around any saved copy.
