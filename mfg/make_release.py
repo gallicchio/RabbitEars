@@ -284,15 +284,15 @@ def main():
                 r = cpl[ref][which]
                 w.writerow([ref, "%.3fmm" % r["X"], "%.3fmm" % r["Y"], r["side"].capitalize(), "%g" % r["R"]])
     L = ["%s rev %s: what to look at in JLCPCB's placement preview" % (N, BI.REV), "",
-         "Every chip below was laid on our pads by computer from JLCPCB's own drawing, with the numbers of the upload file, pin 1 on pin 1. No preview of this board",
-         "has been seen. Look that each dot stands at the silkscreen's mark. The second board's parts are the same with 1000 added.", ""]
+         "Every chip below was laid on our pads by computer from JLCPCB's own drawing, with the numbers of the upload file, pin 1 on pin 1. In the preview of",
+         "2026-12-24 every dot stood at our pad 1, both sides, measured from Jason's screenshots. After a change look again: each dot at the silkscreen's mark. The second board's parts are the same with 1000 added.", ""]
     for c, refs in sorted(look.items(), key=lambda t: key(sorted(t[1], key=key)[0])):
         refs = [r for r in sorted(refs, key=key) if key(r)[1] < 1000]
         f, mv = parts[refs[0]][0], cpl[refs[0]]["moved"]
         L.append("  %-22s %-10s %-34s %s%s" % (" ".join(refs), c, f["short"][:34], cpl[refs[0]]["jlc"]["side"], "" if refs[0] in proven else "   LOOK: NOT PROVEN by pin number")
                  + ("   moved (%+.2f, %+.2f) mm to their zero" % mv if mv != (0.0, 0.0) else ""))
     L += ["", "T301 and T1301 (C531385): JLCPCB shows a placeholder, since its assembly library has no drawing yet; its dot proves nothing. The Assembly remark says where pin 1 goes.",
-          "Look at them again in the placement file that JLCPCB sends after the payment (Confirm Parts Placement): pin 1 at the upper right, the part's mark to the right."]
+          "Look at them again 4 to 6 hours after the order, in Order History, DFM Analysis, before confirming the placement: pin 1 at the upper right, the part's mark to the right."]
     L += ["", "Not asked of JLCPCB's drawings: " + ("; ".join(unread) or "none")]
     write("PLACEMENT_CHECKS.txt", L)
     files = gerbers()

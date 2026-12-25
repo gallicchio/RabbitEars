@@ -480,3 +480,31 @@ T1301 also looks right here, but it's still JLCPCB's placeholder, as before.
 2. One board up close, in two or three pictures: U401, U501 to U505, U901, U902 and D501.
 
 JLCPCB's page still says it was last saved at 16:04, so I don't think the assembly remark for T301 is in yet. Add it on the PCB tab before you pay.
+
+## Prompt 12 (2026-12-24, 16:10)
+
+[Six screenshots of the bottom side in JLCPCB's preview.] now the bottom
+
+[Added while Claude worked: a close-up of D501.]
+
+## Response 12 2026-12-24 16:10 - 16:11 Claude Opus 5.6
+
+**The bottom side is right too, so the whole placement is checked.** All 16 chips on the bottom have pin 1 at pad 1, including U501 and U1501, the part I changed this morning. Both diodes, D501 and D1501, have their cathode (−) on pad 1, as they should. Your last close-up of D501 shows it well: the − is at the closed end of the white bracket.
+
+### Before you pay
+
+1. **Add the assembly remark.** The page still says it was last saved at 16:04, so I don't think it's in yet. On the **PCB** tab, under PCB Assembly, Advanced Options, set Assembly remark to Yes and paste:
+
+```
+T301, T1301 (C531385, top): pin 1 is the pad at the upper right with the panel's text upright, toward the wide SMA pads. The mark on the part is at the end of pins 1 and 6, so it goes to the right.
+```
+
+2. **Check the parts page again** on the way back: Complete File, and ONET8501P 8 with no shortage.
+3. **On Quote & Order,** check for 5 panels made and 2 assembled. Then it's ready to order from my side.
+
+I'd pay today, because JLCPCB had exactly the 8 ONET8501P you need when I last looked, at 16:02.
+
+### After you pay
+
+- **T301:** 4 to 6 hours later, look in Order History under DFM Analysis. Send me the picture of T301 and T1301 before you confirm the placement, because that's where JLCPCB's real drawing should first show.
+- **Not in this order:** the shells (`mech/ORDER.md`), and the parts you fit by hand: 4 SMA jacks, and for each module two M2x5 screws, two thin shims and a soft 1 mm thermal pad.
