@@ -196,7 +196,10 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    cuts M2 threads.
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
-7. **The limiter's supply:** the first four modules took the 8 ONET8501P that JLCPCB had; it shows none now (2026-12-24, 16:41). A second source is wanted before a second order.
+7. **The limiter is being discontinued.** TI's notice PDN 20251107003.3A (10 November 2025) names the ONET8501PRGTR: last orders at TI on 7 December 2025, last shipments on 7 December 2026, no
+   replacement named. The first four modules took the 8 that JLCPCB had; it has none now. Leftovers for a second order must be bought and sent in (`tools/consign_check.py` says how many). A later
+   revision wants another chip. The nearest found is TI's ONET1151P: the same package and pins, except that 13 and 14 must stay open, which are RATE1 and RATE0 here and wired; 30 ps edges instead
+   of 25; other registers; JLCPCB has none of it either. A search result shows it as active at TI; not confirmed.
 8. **Cost:** the parts are $51 a module for four, without the jack, at JLCPCB's catalogue prices. 36 of the 48 order lines
    carry a setup fee of about $3 each, so another $27 a module; the board (gold contacts), the
    assembly, the jack and the shell come on top. **So the first four will cost more than $100 each** [est]; the $100 is for a larger number.
