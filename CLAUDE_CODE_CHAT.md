@@ -710,3 +710,14 @@ This copy has no record of a push to GitHub yet. To send everything, including t
 `git push -u origin main --follow-tags`
 
 If that gives an error, paste it here. I can't test the push myself, because I can't use your SSH key from here.
+
+## Response 21, continued 2026-12-24 21:43 - 21:51 Claude Opus 5.6 (after a message from the ECP5 node's session)
+
+I fixed a fifth fault in the bench program. The ECP5 session saw simulated links land on different 86 ps steps from one start to the next, and I found the same between two Brain-1s.
+
+The receiver's copy of the code sat up to half a word off centre, by a different amount after every start. That shifted the code's time by up to about 40 ps, and 43 ps is enough to pick the wrong step. The program now steers the copy to the centre:
+
+- **Two boards of the same kind:** code and carrier now agree to within about 10 ps, so no calibration figure is needed.
+- **Two different boards:** the difference is now a steady constant: +26 ps for ZCU102 to Brain-1, and -45 ps for ECP5 to ZCU102. You measure it once on the bench and give it to `link` as `cal_ps`.
+
+All 18 simulated links and all 109 fault cases pass. The bitstreams and the ordered boards aren't affected. It's committed, so the same push will include it.

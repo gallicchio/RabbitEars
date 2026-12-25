@@ -27,11 +27,15 @@ CASES = {   # name: (arguments, largest rms ps, why)
     "cable-zb":     (dict(a="5", b="2.5", cable=1, ppmB=20, offB=3.21e-6, distance=2, delay=30e-9, jitter=3e-12), 1.0, "the same, ZCU102 and Brain-1"),
     "cable-one":    (dict(a="5", b="5", cable=1, distance=2, delay=30e-9, one="A"), 1.5, "one ZCU102, a cable from cage to cage. One clock: the phase stands still between two of the oscillator table's 1024 steps, 5.2 ps each"),
     "ssh":          (dict(a="5", b="5", late=500, n=5, **B), 0.05, "every command takes 0.5 ms on the network and the PC's sums take their time"),
+    "ssh-ecp5":     (dict(a="5w40", b="5", late=500, n=5, **B), 0.05, "the same, the ECP5 host calls a ZCU102"),
     "ssh-cable":    (dict(a="5", b="2.5", cable=1, late=500, n=5, ppmB=-30, offB=3.21e-6, distance=2, delay=30e-9), 1.0, "the same on a cable between ZCU102 and Brain-1"),
     "drifting":     (dict(a="5", b="5", rampB=0.5, **B), 0.2, "0.5 ppm a second, five times what 3 g does. At 5 ppm a second the joining fails"),
 }
 
 CONSTANT = {("5", "2.5", 0): 4346.6, ("2.5", "5", 0): -4346.6, ("5w40", "5", 0): -4001.6, ("5", "2.5", 1): 4000.0}      # ps, as simulated; like hosts: 0
+# ps, what the code says less what the carrier says, as simulated: the filters treat unlike patterns unlike. It must stay the same from start to start: 43 ps more and the
+# carrier's step is wrong. Given to follow() as cal
+CODE = {("5", "2.5", 0): 26, ("2.5", "5", 0): -26, ("5w40", "5", 0): -45}
 
 
 def one(name):
@@ -39,13 +43,14 @@ def one(name):
     import bench
     kw, most, why = CASES[name]
     lines = []
-    s, H, out, err, code = bench.run(**{"n": 10, "log": lines.append, **kw})
+    unlike = 0 if kw.get("one") else CODE.get((kw["a"], kw["b"], kw.get("cable", 0)), 0)
+    s, H, out, err, code = bench.run(**{"n": 10, "cal": unlike * 1e-12, "log": lines.append, **kw})
     st = s.stats()
     e = err * 1e12
     slope = np.polyfit(np.arange(len(e)), e, 1)[0]
     worst = max(float(v["longest_on"][:-2]) for v in st.values())
     known = 0.0 if kw.get("one") else CONSTANT.get((kw["a"], kw["b"], kw.get("cable", 0)), 0.0)
-    ok = e.std() <= most and worst < 127 and abs(e.mean() - known) < 20
+    ok = e.std() <= most and worst < 127 and abs(e.mean() - known) < 20 and abs((code - err).mean() * 1e12 - unlike) < 20
     print("%-13s %s  carrier %+9.2f ps, rms %.3f (%.2f allowed), %+.3f a step | code - carrier %+7.1f ps, rms %.1f | path %.2f ns | longest sending %.1f us | %s"
           % (name, "ok  " if ok else "FAIL", e.mean(), e.std(), most, slope, (code - err).mean() * 1e12, (code - err).std() * 1e12, np.mean([m["path"] for m in out]) * 1e9, worst, why))
     if not ok:

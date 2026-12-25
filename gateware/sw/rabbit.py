@@ -209,7 +209,7 @@ class Lane:
         self.h, self.n, self.base = host, n, 0x100 * (n + 1)
         self.ctrl, self.left = 0, []
         self.sec = lambda us: int(round(us * 1e-6 * host.fw))
-        self.f = 0.0
+        self.f, self.inc, self.nudge, self.centred = 0.0, 0.0, 0.0, False
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
 
     def rd(self, off):
@@ -272,7 +272,20 @@ class Lane:
         """The baseband frequency to turn back, Hz of this host's clock, and with it the rate of the code."""
         self.f = f
         self.wr(NCO, int(round(f / self.h.fw * 2 ** 32)))
-        self.wr(CODE_INC, int(round(f / self.h.fc * 2 ** 32)))
+        n = int(round((f / self.h.fc + self.nudge) * 2 ** 32))
+        self.inc = n / 2 ** 32                                         # what the copy of the code really does
+        self.wr(CODE_INC, n)
+
+    def offset(self, r):
+        """How far, in words, the sender's code stands ahead of the copy, from early and late."""
+        r = r[np.abs(r["P"]) > 0.5 * np.abs(r["P"]).max()]
+        e, l = np.abs(r["E"]), np.abs(r["L"])
+        return float(((e - l) / (e + l)).mean()) * self.slope * self.h.wpc
+
+    def centre(self, r, words):
+        """Lets the copy creep to the middle over the next so many words. place() leaves it up to half a word off, by chance; one percent of error in SLOPE is then 40 ps
+        at 2.5 Gb/s, a different figure after every start, and the carrier's step is chosen by it. Acts with the next tune()."""
+        self.nudge = float(np.clip(0.6 * self.offset(r) / words, -3e-6, 3e-6))
 
     def place(self, phi, at):
         """The prompt correlator to stand at code word (count + phi) from the next start of this host's own code on. phi was true at the count `at`; the
@@ -638,6 +651,8 @@ def join(a, b, log=print, quick=False):
     code = a.h.N / a.h.fw * 1e6                                        # one code period, us
     slope, wide = (SLOPE, 1.0) if a.h.fc == FC else (SLOPE_CABLE, a.h.fc / FC)
     a.slope, b.slope = slope[b.h.rate], slope[a.h.rate]
+    for x in (a, b):
+        x.nudge, x.centred = 0.0, False
     a.slots(CALL, piece_us=code / 4)                                   # from here on a's slots never stop: b lines up with them
     b.slots("R", piece_us=code, listen=True)
     a.run()
@@ -716,7 +731,7 @@ def phases(lane, r):
     amp = np.abs(r["P"])
     d = (e - l) / (e + l) * lane.slope * h.wpc
     # the replica stands still in whole words and steps by one when frac runs over: its mean place in the piece, and the peak beside it
-    drift = lane.f / h.fc
+    drift = lane.inc
     before = np.clip(((1 - r["frac"]) if drift > 0 else r["frac"]) / max(abs(drift), 1e-15), 0, r["words"])
     code = (r["place"] - r["count"] + np.sign(drift) * (1 - before / r["words"]) + d) / h.fw
     T = h.N / h.fw
@@ -810,17 +825,24 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
 def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
     """n two-way measurements one after the other, each lane's frequency kept on the carrier. The carrier is followed from one to the next; which of its 86 ps
     steps is the right one is settled at the end, from the mean of the code's differences."""
-    out, near = [], None
+    out, near, was = [], None, None
     for x in (a, b):
         x.records(4096)
-    for _ in range(n):
+    skip = 0 if a.centred and b.centred else 6                         # until both copies of the code stand in the middle
+    for k in range(skip + n):
         b.run_for(frames)
         ra, rb = a.records(), b.records()
         m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal, near=near)
         pair, near = (m["ta"], m["t"]), (m["diff"], m["rate"], m["t"])
-        out.append(m)
-        if log:
-            log(m)
+        if k >= skip:
+            out.append(m)
+            if log:
+                log(m)
+        took = m["t"] - was if was else 1.5 * frames * len(b.sched) * b.L / b.h.fw
+        was = m["t"]
+        a.centre(ra, took * a.h.fw)
+        b.centre(rb, took * b.h.fw)
+        a.centred = b.centred = True
         a.tune(m["fa"])
         b.tune(m["fb"])
         b.keep(rb)

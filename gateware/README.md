@@ -59,14 +59,17 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the simulations say (2026-12-24)
 
-- **Links** (`test_link.py`): seventeen cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network. Ten measurements of
+- **Links** (`test_link.py`): eighteen cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network. Ten measurements of
   4 ms each scatter by 0.004 to 0.04 ps rms with modules, and the result is within 20 ps of the truth, which a wrong one of the carrier's 86 ps steps would not be.
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
-- **Four faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances
+- **Five faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances
   were swept. All are mended: joining failed on any real network, because at 20 ppm the code runs away by 5 words a millisecond while the PC thinks (`p` in `rabbit_io.c`, `acquire()`); two modules on
-  one clock joined or not by the length of the path; the slots were lined up once and never again, enough for 0.2 s (`keep()`); at 1 km the carrier's step was wrong by one.
-- **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too, up to 40 ps here with
-  43 allowed: give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is trusted.
+  one clock joined or not by the length of the path; the slots were lined up once and never again, enough for 0.2 s (`keep()`); at 1 km the carrier's step was wrong by one;
+  the receiver's copy of the code stood up to half a word off its middle, by chance, which moved the code's time by up to 40 ps from start to start and with it the carrier's step (`centre()`; found
+  after the ECP5 node's session saw the step change between runs).
+- **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
+  between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
+  trusted. Two like hosts: within 10 ps, no figure needed.
 - **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
 
 - **The transceivers** (`tb/xsim/`), with Vivado's own models: each board's whole top, one lane's transmitter wired to the other's receiver. Out of reset with the clock recovery and the equalizer
