@@ -14,7 +14,7 @@ two-way time transfer while one of them moves at drone speeds. The hosts then gi
 When boards exist: [`docs/BRINGUP.md`](docs/BRINGUP.md).**
 After any change in `gateware/`: `gateware/sim/build.sh`, `gateware/tb/test_link.py`, `gateware/tb/test_faults.py` (its netlist is the board's, so also after a change of the circuit).
 After any change of placement or copper: `gen/board.py`, `tools/drc.py`, `tools/board_pictures.sh` (the README's pictures), `mech/shell.py` (FreeCAD, `~/.local/bin/freecadcmd`),
-`tools/check_shell.py`, `mfg/make_release.py` (which refuses order notes that do not follow JLCPCB's form line by line, `mfg/order_form.py`, or a remark over 200 characters); and solve again the windows of `sim/field/` that the change touches. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
+`tools/check_shell.py`, `mfg/make_release.py` (which refuses an impedance table that is not what the copper is, `tools/check_impedance_table.py`, order notes that do not follow JLCPCB's form line by line, `mfg/order_form.py`, or a remark over 200 characters); and solve again the windows of `sim/field/` that the change touches. Rev A is a radio head: no FPGA and no oscillator, the host's transceiver is the
 modem. Start with [`PLAN.md`](PLAN.md), whose section 8 lists what is open, then
 [`docs/HOST_REQUIREMENTS.md`](docs/HOST_REQUIREMENTS.md), which the ECP5 node's agent works from:
 if it changes, raise its version and tell that session.

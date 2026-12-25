@@ -34,6 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "gen")]
 import board_info as BI                                                 # noqa: E402
+import check_impedance_table                                            # noqa: E402
 import check_order_notes                                                # noqa: E402
 import footprint_check as FC                                            # noqa: E402
 import jlc_api                                                          # noqa: E402
@@ -316,6 +317,10 @@ def main():
     faults, notes = check_order_notes.check("\n".join(F), files)
     if check_order_notes.self_test() or faults or notes:                # this board's form shows every field: a note is a fault too
         stop("FABRICATION_NOTES.txt against JLCPCB's order form:\n  " + "\n  ".join(faults + notes))
+    faults, measured = check_impedance_table.check(open(os.path.join(BI.HW, BI.NAME + ".kicad_pcb"), encoding="utf-8").read(), IMPEDANCE, "\n".join(F))
+    if check_impedance_table.self_test() or faults:
+        stop("the impedance table against the copper:\n  " + "\n  ".join(faults))
+    print("\n".join(measured))
     print("\n".join(L[5:]))
     print("\n".join(F[4:]))
     print("release in " + os.path.relpath(OUT, ROOT))

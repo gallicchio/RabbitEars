@@ -223,7 +223,11 @@ def main():
     print("input capacitors, centre to pin, mm: " + ", ".join("%s %.2f" % kv for kv in sorted(shunt.items())))
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
     # the 5.8 GHz lines as laid: only short pieces at the parts may leave 50 ohm (an outside reviewer narrowed them all to 0.2 mm and no check saw it)
-    study = [(l["w"], l["z0"]) for l in json.load(open(os.path.join(ROOT, "sim", "line_study.json")))["lines"] if l["gap"] == 0.25]
+    # The gap is the pour's own: this line said 0.25 while the pour stood at 0.20, and JLCPCB's engineers stopped the order to ask (2026-12-25)
+    gap = max(pcbnew.ToMM(z.GetLocalClearance() or 0) for z in b.Zones() if z.GetNetname().lstrip("/") == "GND" and z.IsOnLayer(pcbnew.F_Cu) and not z.GetIsRuleArea())
+    study = [(l["w"], l["z0"]) for l in json.load(open(os.path.join(ROOT, "sim", "line_study.json")))["lines"] if abs(l["gap"] - gap) < 0.001]
+    if not study:
+        raise SystemExit("sim/line_study.json has no line beside ground at %.3f mm, where the pour stands: solve it" % gap)
     off = {}
     for t in b.GetTracks():
         net = t.GetNetname().lstrip("/")
