@@ -764,3 +764,38 @@ Waiting is right, and it should be fixed by now. I just fetched both pictures fr
 I was probably wrong to blame your browser. GitHub's own delivery servers also keep a copy of each picture for 5 minutes, and Ctrl+Shift+R can't clear that. The old copies were most likely still there when you reloaded.
 
 There's nothing to fix in the repository. If you still see the old pictures after 23:15, tell me and I'll give the files new names, which gets around any saved copy.
+
+## Prompt 25 (2026-12-24, 23:18)
+
+Add everything you know that we need to consign in ~/pcbs/CONSIGNMENT.md with a reference to your project and a way for an agent to verify that this part is, in fact, still needed in your project if ~/pcbs/CONSIGNMENT.md gets stale.
+
+## Response 25 2026-12-24 23:18 - 23:25 Claude Opus 5.6
+
+**RabbitEars needs nothing consigned now.** The four modules you ordered use only JLCPCB's own stock. I added a RabbitEars section to `~/pcbs/CONSIGNMENT.md` saying so, with the one part you'd have to send in for another order:
+
+| Part | Used for | Per module | Send for 4 more modules |
+|---|---|---|---|
+| ONET8501PRGTR (C2058621) | the two limiting amplifiers | 2 | 10, including 2 spares |
+
+**TI is discontinuing that chip, and I should have caught it before choosing it.** TI's notice is from November 2025. It took last orders on 2025-12-07, set the last shipments for 2026-12-07, and names no replacement. JLCPCB has none left.
+
+Your four modules aren't affected. Search results show about 41,000 left at Rochester Electronics, with a minimum of 152 through Digi-Key at about $2 each, but I couldn't open either page to confirm that.
+
+My pick is to buy none now and test the four modules first. If you then want more, change the board to a current chip. The closest I found is TI's ONET1151P, which needs two pins rewired and new register settings.
+
+### How an agent checks whether it's still needed
+
+`python3 ~/pcbs/RabbitEars/tools/consign_check.py`
+
+It reads the circuit itself, asks JLCPCB for today's stock, and says whether anything has to be sent in. Right now it answers "NOT NEEDED NOW". It can't see what you've decided, bought or sent, so an agent has to record that at the top of the script. The section also gives a command that lists any design changes since it was written.
+
+### One thing to watch on the order you placed
+
+JLCPCB has promised out more of a small logic chip, C35740 (SN74LVC1G14DCKR), than it has on the shelf. If they email you that it's short, choose **C354450**, which is the same TI chip on a smaller reel.
+
+I haven't checked the other chips on the board for discontinuation notices.
+
+Sources:
+- [TI's discontinuation notice PDN 20251107003.3A](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8113/PDN20251107003.3A.pdf)
+- [JLCPCB's terms for consigned parts](https://jlcpcb.com/help/article/consignment-part-terms-conditions)
+- [Digi-Key's ONET8501 page](https://www.digikey.com/en/products/base-product/texas-instruments/296/ONET8501/27142) (from search results; stock not confirmed)
