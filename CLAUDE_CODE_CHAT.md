@@ -546,3 +546,29 @@ You're right that you don't need to check the rotations again. They come from th
 From here on, don't go back to the PCB tab. If something looks wrong on a later page, send me a picture first.
 
 I won't touch the release folder until you tell me the order is placed.
+
+## Prompt 15 (2026-12-24, 16:20)
+
+[A screenshot of JLCPCB's page Quote & Order. Its prices are left out here.]
+
+## Response 15 2026-12-24 16:20 - 16:21 Claude Opus 5.6
+
+**The quote is right, so you can save it to the cart and pay.** The parts total matches to the cent the 47 lines I checked earlier. That means Complete File is set, and the parts are for 2 assembled panels. The board price hasn't changed either.
+
+Before you press SAVE TO CART:
+
+1. **Product Description:** pick the entry closest to research or education, because that's what these boards are for. JLCPCB says this choice should follow the actual use, and that it may change the customs code to match the product. I can't see the list from here, so send me a picture if nothing fits.
+2. **Remark:** leave it empty. Both of our remarks are already on the form.
+3. **Assembly time:** 4 to 5 days is fine. The faster choice costs extra.
+
+**The assembly remark may cost a little more.** The page says "Quote after review", so JLCPCB will set that charge after looking at the order. I don't know how much it will be. I'd still keep the remark, but if the charge looks unreasonable, ask me before you pay it.
+
+The order form showed two coupons, so see whether one applies at checkout.
+
+### After you pay
+
+- Tell me it's placed. I'll then update the notes in the release folder, which I'm leaving alone until then.
+- 4 to 6 hours later, open DFM Analysis in your Order History and send me the picture of T301 and T1301 before you confirm the placement.
+- If JLCPCB asks you to confirm the production file, send me that too. I'll check the bevel edge and the contacts.
+
+Sources: [JLCPCB, U.S. Tariff Policy FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq)
