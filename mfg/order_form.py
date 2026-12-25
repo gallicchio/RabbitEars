@@ -78,7 +78,8 @@ def form(b):
 
 
 def lines(b):
-    out = ["1. Upload %s with Add gerber file (or Re-Upload)." % b["zip"], "2. Set the form from top to bottom. A line marked >> is not the form's default.", ""]
+    out = ["1. Upload %s with Add gerber file (or Re-Upload)." % b["zip"], "2. Set the form from top to bottom. A line marked >> is not the form's default.",
+           "   Finish all of it, both remarks too, before NEXT: going back to the tab PCB from a later page cleared the whole form (2026-12-24).", ""]
     for section, rows in form(b):
         out.append("  " + section)
         for field, value, default, why in rows:

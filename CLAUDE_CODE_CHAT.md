@@ -524,3 +524,25 @@ I don't need any more pictures of the preview. What's left before you pay:
 1. **PCB tab:** set Assembly remark to Yes and paste the T301 text. The page still says 16:04, so I don't think it's in yet.
 2. **Parts page:** check that it still says Complete File, and ONET8501P 8.
 3. **Quote & Order:** check for 5 panels made and 2 assembled, then pay.
+
+## Prompt 14 (2026-12-24, 16:18)
+
+[Three screenshots of JLCPCB's order form, set again.] When I went back, it deleted everything I did. I'll paste in the selected options again and you check them. I didn't rotate parts myself, so I won't check those.
+
+## Response 14 2026-12-24 16:18 - 16:18 Claude Opus 5.6
+
+**Everything in the three screenshots matches the notes, so press NEXT.** The gold finger remark is complete at 189 of 200 characters, and the assembly remark is in. JLCPCB's page only shows its beginning, so press **Edit** once to check that it ends with "so it goes to the right."
+
+I'm sorry you had to do it all twice. I sent you back to that tab without knowing it would clear the form. Our order notes and the shared guide now say to finish both remarks before the first NEXT.
+
+You're right that you don't need to check the rotations again. They come from the placement file, and you didn't change any by hand. Just make sure it's the same files:
+
+1. **Gerbers:** `RabbitEars_gerbers.zip`. The one in the folder now has the impedance table.
+2. **Parts page:** upload `RabbitEars_bom.csv` and `RabbitEars_cpl_jlcpcb_upload.csv`, not the `_kicad_native` one.
+3. **Set the menu to Complete File again,** because its default is Single Piece. Then check for 47 parts confirmed and ONET8501P 8.
+4. **Preview:** the T301 notice will probably come up again. Close it and press NEXT.
+5. **Quote & Order:** check for 5 panels made and 2 assembled, then pay.
+
+From here on, don't go back to the PCB tab. If something looks wrong on a later page, send me a picture first.
+
+I won't touch the release folder until you tell me the order is placed.
