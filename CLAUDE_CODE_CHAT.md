@@ -366,3 +366,33 @@ I've told the nine other board sessions about the rule and the check, with a lis
 Once you've been through the form with the new notes, tell me if anything didn't match. If it all did, I'll tell them to fix their files.
 
 Sources: [JLCPCB: BOM and CPL matching](https://jlcpcb.com/help/article/common-bom-and-cpl-matching-issues-and-explanations), [JLCPCB: Instructions for ordering](https://jlcpcb.com/help/article/instructions-for-ordering), [JLCPCB: assembly capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities)
+
+## Between the prompts (2026-12-24, 15:16 - 15:50), at messages from other boards' sessions
+
+The full ECP5 design confirms the multiplier fix: the placement that failed at 114 MHz reaches 142, the other one tested 154, where 125 are needed. Both Vivado designs were built again and meet their clocks. DroneSAR and BenchRF found that they had chosen impedance control of ±10% without a table in the Gerber zip; the shared check now fails on that too.
+
+## Prompt 7 (2026-12-24, 16:01)
+
+[Three screenshots of JLCPCB's order form, set by the new notes.] Now it looks like this.
+
+## Response 7 2026-12-24 16:01 - 16:02 Claude Opus 5.6
+
+**Every setting in the three screenshots matches the notes, so press NEXT.** The size is back to 70.4 x 70, and the remark fits at 189 of 200 characters.
+
+One thing the screenshots can't show is which Gerber zip you uploaded. If you haven't used Re-Upload since about 15:15, do that first, because the new zip has the impedance table.
+
+### Next: the parts page
+
+1. Upload `RabbitEars_bom.csv` and `RabbitEars_cpl_jlcpcb_upload.csv`.
+2. Set the menu beside "Upload BOM/CPL" to **Complete File**.
+3. Check that all 47 parts are confirmed with no shortage. ONET8501P should say 8, and LTC5510, TQP5525 and PE43711 should each say 4. If they're double that, it's still on "Single Piece".
+
+JLCPCB still had exactly 8 of the ONET8501P just now, so finish this today if you can.
+
+### Then: the placement preview
+
+Compare both sides with `PLACEMENT_CHECKS.txt` before paying: pin 1 on every chip, and the stripe on D501 and D1501. Nobody has seen this preview yet, so send me screenshots of the top and bottom and I'll check them too.
+
+### The other agents
+
+Since the form matched, I've told the other agents to fix their files. Six boards' order notes already pass; five of those still need the newer copy of the check. ECP5-2ADC-2DAC still has three small faults. Four boards have no session open, so nobody has fixed theirs: GPiBridge, GPSDO-PYNQ-Z2, OWLternatingCurrent and DroneChirp-TXR.
