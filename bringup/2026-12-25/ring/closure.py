@@ -15,13 +15,21 @@ def reset(h,v):
     for _ in range(40):
         if not h.transceivers(): return
         h.link.wait(5e-3)
+def where(ln):
+    "a lane that hears nothing: where the other one's code really is, against the lane's own copy of it"
+    try:
+        r=ln.records(512); h=ln.h; copy=(r["place"][-1]-r["count"][-1])%h.N; f=float(r["turn"][-1])*h.fw; done=ln.take_back(); m=ln.search(span=16e3,centre=f); copy+=f/h.fc*(m["at"]-r["count"][-1])
+        return "%s lane %d: its copy at %+.2f kHz, the code %+.1f kHz from there and %+.0f words of %d off it (%.0f dB); board's loop: %s steps, %s without code"%(
+            "ZCU102" if h.rate==5e9 else "Brain-1",ln.n,f/1e3,(m["f"]-f)/1e3,(m["phi"]-copy+h.N/2)%h.N-h.N/2,h.N,m["snr"],*(done or ("-","-")))
+    except Exception as e: return "lane %d: not found out: %r"%(ln.n,e)
 def work(i,out,ready,together,bad,here):
     x,y=open_[i].lanes
     try:
         for ln in (x,y): ln.slots("-"); rabbit.allow(ln)
         for again in range(3):
             try: rabbit.join(x,y,log=lambda *z:None); break
-            except rabbit.Fault:
+            except rabbit.Fault as e:
+                print("   joining %s to %s failed: %s"%(*[q.split(":")[0]+q[-2:] for q in LINKS[i]],e),flush=True)
                 if again==2: raise
         pair=rabbit.mark(x,y); ready[i].set()
         while not all(r.is_set() for r in ready) and not bad: o=rabbit.follow(x,y,1,pair)[0]; pair=o["ta"],o["t"]      # the others are still joining: this link must not be left alone
@@ -33,6 +41,8 @@ def work(i,out,ready,together,bad,here):
             together.wait(20); ra,rb=rabbit.gather(x,y,4,1.5*y.L/y.h.fw)                                    # all four links record from here on: a ZCU102 keeps 8 ms, and the Brain-1s' clocks wander 1 ns in 10 ms
             ra,rb=ra[ra["words"]==x.piece],rb[rb["words"]==y.piece]
             try: m=rabbit.two_way(x,y,ra,rb,pair); pair=m["ta"],m["t"]; out[i].append((x,y,ra,rb,pair,m["diff"],m["path"],round(x.late*x.h.rate),round(y.late*y.h.rate)))
+            except rabbit.Unheard as e:                                                                      # the start is repeated, as before a fade was let pass
+                raise rabbit.Fault("round %d: %s; levels %.2f %.2f; %s"%(k,e,rabbit.level(x,ra),rabbit.level(y,rb),"; ".join(where(ln) for ln,r in ((x,ra),(y,rb)) if rabbit.level(ln,r)<.4)))
             except rabbit.Missed: out[i].append(None)
             x.track(ra); y.track(rb); y.keep(rb)
     except Exception as e: bad.append("%s to %s: %r"%(*[s.split(":")[0]+s[-2:] for s in LINKS[i]],e)); ready[i].set(); together.abort()

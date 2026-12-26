@@ -388,3 +388,15 @@ Simulated clocks here are noisier than the real ones: over 0.2 s they run apart 
 
 On the boards both senders were told to send nothing for that time (`2026-12-26/fade.py`); a cable has no weak signal, only one or none. The flight time was the same before and after within 2 to 7 ps rms. All 31 simulated links and the 109 faults pass.
 
+
+### A flight time that was only noise, and no word about it (2026-12-26, 08:10 to 11:32)
+
+**The ring for 3.4 hours** (`2026-12-26/ring/day.csv`): 747 starts of all four links. In 742 of them the sum is -16.75 ps, sd 0.97 ps, its sixths between -17.0 and -16.5. **In the other 5 it was wrong by 32 ns to 2.2 us, and the program reported no fault.**
+Each time the link between the two Brain-1s, once also the two others that end in a Brain-1.
+
+- **The cause was made that same morning.** Since a lane lets a fade of up to 2 s pass, `track()` no longer stops when the code is gone. `follow()` looks for itself; the ring's program asks `two_way()` directly, and that measured the noise. Before, such a start was reported and repeated:
+  2 of 307, now 5 of 747, the same share.
+- **Mended:** `two_way()` refuses (`Unheard`) when a lane hears less than 0.4 of the level it is used to, whoever asks. New cases deaf-cable and deaf-air in `test_link.py`; on the two Brain-1s with the senders stopped it refused three times of three. The ring's program repeats such a start and writes down where the code
+  really is.
+- **A lost code no longer moves the ring's sum.** The 20 starts before and the 20 after each of the five agree within 0.6 ps; in `long.csv` the sum jumped by 7 and 15 ps at such moments. So asking for the receivers' places only once after a reset is right.
+- Open: why a Brain-1's lane loses the code in one start of 150.

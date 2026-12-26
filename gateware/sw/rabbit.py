@@ -31,6 +31,10 @@ class Missed(Fault):
     """The two boards recorded different stretches: one's answer was late on the network. Ask again."""
 
 
+class Unheard(Missed):
+    """A lane does not hear the other one's code: there is nothing to measure. It may be a fade."""
+
+
 class SshLink:
     """The helper on a real board. argv is the whole command, for example ssh root@board /home/root/rabbit_io 43C00000 gpio"""
     simulated = False
@@ -971,6 +975,14 @@ def mark(a, b, tries=5):
     raise Fault("no mark was seen")
 
 
+def level(lane, r):
+    """The code's strength against what this lane is used to: the median of the stronger half of the records, so that empty slots do not count. 1 before track() has learnt it."""
+    if not lane.full or not len(r):
+        return 1.0
+    s = np.sort(np.abs(r["P"]) / r["words"])
+    return float(np.median(s[-(len(s) + 1) // 2:])) / lane.full
+
+
 def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     """Both directions at one moment (H11): a's clock less b's. ra, rb: what the two lanes received over the same stretch. Returns a dictionary:
     t, ta   the moment on b's clock and on a's, s (word count / word clock). Hand (ta, t) in as the next pair
@@ -984,6 +996,10 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     wrap = lambda x: (x + T / 2) % T - T / 2                           # noqa: E731
     out, sides, whole = {}, [], []
     for ln, r in ((a, ra), (b, rb)):
+        # track() lets a fade pass for two seconds. Whoever asks meanwhile must not get the noise's time: 5 of 731 starts of the ring were wrong by 22 ns to 2.2 us, without a word (2026-12-26)
+        loud = level(ln, r)
+        if loud < 0.4:
+            raise Unheard("lane %d does not hear the other one's code: %.2f of its usual level" % (ln.n, loud))
         r = r[np.abs(r["P"]) > 0.35 * np.median(np.sort(np.abs(r["P"]))[-len(r) // 2:])]
         if len(r) < order + 2:
             raise Fault("lane %d: %d records are too few" % (ln.n, len(r)))

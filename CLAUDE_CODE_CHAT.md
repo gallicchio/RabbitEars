@@ -1213,3 +1213,13 @@ In the same stretch the ECP5-white-rabbit session passed on Jason's wish that ev
 - Known before: the jack is made for a 1.57 mm board, so its lower legs need shims on our 1.0 mm board.
 
 The table is `gen/lands.json`; `tools/lands_placed.py` checks the sides, nets and board edge, which the shared check does not see.
+
+### The ring run measured noise five times, and said nothing (2026-12-26, 11:28 - 11:41)
+
+(Not prompted. Passed on by bell-kid-pcb-big-plans at about 11:26, Jason's words: "I'll be away for a few hours. All Claude sessions will need to use their best judgements to keep making progress.")
+
+- **Correction:** the ring run was reported as fine twice, because no start had failed. 5 of its 747 starts gave a flight time that was wrong by 22 ns to 2.2 us, without an error message.
+- **Cause:** this morning's change that lets a link outlive a fade of 2 s. The ring's program asked for a measurement meanwhile and got the noise's.
+- **Mended:** the measurement itself refuses when a side does not hear the code. Tried in the simulator and on the two Brain-1s; all 33 links and 110 faults pass. Host requirements version 13 say so to every host.
+- **The other 742 starts:** -16.75 ps, sd 0.97 ps over 3.4 hours, and the same within 0.6 ps before and after each of the five. A lost code no longer moves the sum.
+- **Open:** why a Brain-1 loses the code in one start of 150. The ring runs again with a start every 2.5 s and writes down where the code was.

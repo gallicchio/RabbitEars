@@ -3,7 +3,7 @@ import time
 
 import numpy as np
 
-from rabbit import FC, CALL, Host, Module, Sim, allow, follow, join, mark                   # noqa: F401
+from rabbit import FC, CALL, Host, Module, Sim, Unheard, allow, follow, gather, join, mark, two_way                   # noqa: F401
 
 
 def start(a="5", b="5", log=print, att=0, lanes=((0,), (0,)), **scene):
@@ -41,9 +41,28 @@ def truth(sim, t_b):
     return float(sim.cmd("! at %.17g" % x)) - x + (bb - ba)
 
 
-def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, **kw):
+def unheard(s, a, b, pair, span):
+    """Nothing arrives for a while, and two_way() is asked directly, as the ring's program does: it must refuse each time, not measure the noise."""
+    s.set("fadeto", s.get("time") + span)
+    s.set("fadefrom", s.get("time"))
+    end, asked = s.get("time") + 0.7 * span, 0
+    while s.get("time") < end:
+        for x in (a, b):
+            x.run_for(1.2)
+            x.track()
+        ra, rb = gather(a, b, 4, 1.5 * b.L / b.h.fw)
+        try:
+            m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair)
+        except Unheard:
+            asked += 1
+            continue
+        raise AssertionError("without a signal a flight time of %.2f ns was given" % (m["path"] * 1e9))
+    assert asked, "the time without a signal was too short to ask"
+
+
+def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf=0.0, **kw):
     """n two-way measurements between A's and B's modules, or with one = "A" or "B" between the two modules in that host. silent: ms for which the PC says nothing before them. fade: ms for which
-    nothing arrives on either side, from 45 ms after that on, when some are made."""
+    nothing arrives on either side, from 45 ms after that on, when some are made. deaf: ms without a signal before them, in which two_way() has to refuse."""
     if one:
         kw.update(link=1, lanes=((0, 1), ()) if one == "A" else ((), (0, 1)), modA0=one == "A", modA1=one == "A", modB0=one == "B", modB1=one == "B")
     else:
@@ -58,6 +77,8 @@ def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, **kw
     if fade:
         s.set("fadeto", s.get("time") + 45e-3 + fade * 1e-3)
         s.set("fadefrom", s.get("time") + 45e-3)
+    if deaf:
+        unheard(s, a, b, pair, deaf * 1e-3)
     out = follow(a, b, n, pair, frames, cal=cal)
     true = [0.0 if one else truth(s, m["t"]) for m in out]
     err = np.array([m["diff"] - x for m, x in zip(out, true)])
