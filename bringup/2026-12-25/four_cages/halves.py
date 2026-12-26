@@ -40,7 +40,7 @@ try:
         for v in ((4, 2) if k % 4 > 1 else (2,)): h.wr(8, v); h.link.wait(2e-3); h.wr(8, 0); h.link.wait(.3 if v == 4 else .02)
         for x in H: x.wait_clock()
         if any(x.transceivers() for x in H): raise SystemExit("a transceiver is not ready")
-        for ln, n in cage: ln.lateness(); places[n].append(round(ln.late * ln.h.rate))
+        for ln, n in cage: ln.lateness(True); places[n].append(round(ln.late * ln.h.rate))
         a, b = stamps(); same += a == b
     print("3  after %d resets, by turns of the receivers and of everything, asked for by either half:\n   both halves count alike after %d of them" % (resets, same)); bad += same != resets
     for n, p in places.items(): print("   %s's receiver stands at %s" % (n, " ".join("%+d" % x for x in p)))

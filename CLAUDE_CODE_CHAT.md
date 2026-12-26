@@ -1100,3 +1100,11 @@ You asked the BenchRF session for a list of parts to buy and have sent to the la
 - **Urgent: 6 SMA antenna jacks, Amphenol 132289** (4 modules, 2 spares). The modules come from JLCPCB without them, and we can't measure anything at radio frequency until they're soldered on. BenchRF's jack doesn't fit our module.
 - **Two milled shells,** cover and tray. You said one or two; I chose two so that both ends of a link have one. The first measurements don't need them.
 - **Look in the lab first:** brass or copper sheet 0.5 to 0.6 mm thick (shims under the jacks), M2 x 5 screws, a soft 1.0 mm thermal pad, attenuators adding up to about 70 dB, two 50 ohm loads, two SMA cables of different lengths.
+
+### The night's result, and links that survive a silent PC (2026-12-26, 05:12 - 05:50)
+
+- **The counter fix holds.** Six counter restarts passed in the night without a loss or a step, and three fresh starts afterwards worked.
+- **But the link dropped 18 times,** each time after this PC had been silent for about a quarter of a second, which is what one lost network packet costs. Meanwhile the two boards' clocks drift apart, and the receiver loses the code. Real modules would have dropped the link the same way.
+- **Fixed:** each board now follows the other's clock by itself, every 4 ms. Between the two ZCU102s, none of 71 silences of up to 1 s lost the link. All 29 simulated links and 109 fault tests pass; two of the links are new and cover a silent PC.
+- **Flight times now repeat from start to start.** They moved by up to 17 ps in the night. The cause was a check of ours at every start, which shifted the receiver's sampling point. It is now done once after a reset, and 12 starts agree within 0.4 ps.
+- **ZCU102 1 is back** with our design in it. The copper cable against the fibre didn't work: at the start of each of our short bursts, the optical modules lose about a third of it. The radio modules have no laser, so I left it there.

@@ -3,7 +3,7 @@
 import csv, sys; sys.path.insert(0,"gateware/sw")
 import rabbit, rabbitears as R
 b=R.Boards(sys.argv[1:3],{},"cable"); a,y=b.lanes; n=int(sys.argv[3]); rows=[]
-def place(x): x.lateness(); return round(x.late*x.h.rate)
+def place(x): x.lateness(True); return round(x.late*x.h.rate)
 def reset(h):
     h.wr(8,2); h.link.wait(1e-3); h.wr(8,0); h.link.wait(.01)
     for _ in range(40):

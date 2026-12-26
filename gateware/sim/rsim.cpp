@@ -92,7 +92,7 @@ struct Host {
     int per_env; double Tw, Rb;
     std::vector<cf> rf_lut; std::vector<float> iff; int nrf, ntap;
     uint64_t n = 0; int64_t base = 0; // words done; the word at which the gateware began to count
-    Clock ck; Radio r[2]; io_state io = {0, 0, {0, 0}};
+    Clock ck; Radio r[2]; std::unique_ptr<io_state> iop{new io_state()}; io_state &io = *iop;
     double cfg_t = 0;
     std::mt19937_64 rng{1};
 
@@ -297,10 +297,12 @@ void wr(uint32_t off, uint32_t val) {
 }
 void wait_us(unsigned us) {
     Host *h = cur;
-    double end = h->now() + us * 1e-6, feed = h->now() + 10e-3;
+    static double feed = 0, tick = 0;                                  // the boards' programs work every 10 and every 4 ms, whoever waits
+    double end = h->now() + us * 1e-6;
     while (h->now() < end) {
         both(h);
-        if (h->now() > feed) { for (auto *x : {host[0], host[1]}) { cur = x; io_feed(&x->io); } cur = h; feed += 10e-3; }
+        if (h->now() > feed) { for (auto *x : {host[0], host[1]}) { cur = x; io_feed(&x->io); } cur = h; feed = h->now() + 10e-3; }
+        if (h->now() > tick) { tick = h->now() + 4e-3; for (auto *x : {host[0], host[1]}) { cur = x; io_tick(&x->io); } cur = h; }
     }
 }
 int i2c_dev(int, int, const uint8_t *, int, uint8_t *, int) { return -2; }

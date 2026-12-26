@@ -51,6 +51,7 @@ try:
         for b in open_:
             for ln in b.lanes: ln.set_ctrl(off=rabbit.SEND|rabbit.RUN)
         if what:
+            for ln in open_[1].lanes: ln.asked=False
             for ln in open_[0].lanes: reset(ln.h,what)                                                      # reaches all four cages of the board
         out=[[],[]]; ready=[threading.Event() for _ in LINKS]; together=threading.Barrier(2); bad=[]; here=[-1]*2
         th=[threading.Thread(target=work,args=(i,out,ready,together,bad,here)) for i in range(2)]; [t.start() for t in th]; [t.join() for t in th]

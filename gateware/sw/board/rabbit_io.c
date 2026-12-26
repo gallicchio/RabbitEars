@@ -10,7 +10,14 @@
  *   p LANE N PHI AT DRIFT  put the lane's copy of the code in its place: at word count AT it should have stood at word (AT + PHI) mod N of the code, and it moves
  *                          by DRIFT words a word against this clock. Done here because a millisecond on the network is 5 words at 20 ppm; PHI, AT, DRIFT decimal.
  *                          The word count begins again at 0 after the last whole code below 2^40 (re_core.v), and any of the moments here may lie behind that
- *   d LANE MAX             up to MAX records of 12 words from the lane's buffer
+ *   d LANE MAX             the newest records since the last d, MAX of them at most (0: none, all are forgotten): 12 words from the lane's buffer, then the carrier's
+ *                          and the code's rate (L_NCO, L_INC) that held while the record was made. A record during which one of them changed has 0 words
+ *   n LANE NCO INC         both rates at once
+ *   t LANE PIECE N FC FW SLOPE FULL ...   from now on this program follows the sender's clock by itself, every 4 ms, from the rates that stand: records of PIECE words
+ *                          count, N words are a code, FC the carrier and FW the word clock in Hz, SLOPE words of the code's place for one of (E - L) / (E + L), FULL the
+ *                          correlator's sum for one word; all decimal. With AIM RX0 LEN SLOTS behind them the lane's slots are kept in line as well: a frame of SLOTS
+ *                          slots of LEN words should begin at word count AIM, RX0 is where a slot's first record begins
+ *   t LANE                 no longer. Answers with how often it corrected, and how often there was no code
  *   s US                   wait
  *   a MS                   keep the watchdog fed with MS milliseconds from now on; 0 stops that. It also stops when no command came for 3 seconds
  *   x LANE 0|1             on the way out, raise ARM_N in this lane's module (or not)
@@ -23,6 +30,7 @@
  *                                   upper two cages, 80008000 mux 75 6 4 for the lower two; both may run at once)
  * The same file is compiled into the simulator (gateware/sim/rsim.cpp), which supplies the four functions of the platform.
  */
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +42,9 @@
 #define COUNT 0x14
 #define LANE(n) (0x100u + 0x100u * (unsigned)(n))
 #define L_CTRL 0x00
+#define L_SLIP 0x24
+#define L_NCO 0x28
+#define L_INC 0x2C
 #define L_POS 0x30
 #define L_LEVEL 0x38
 #define L_DATA 0x3C
@@ -45,7 +56,20 @@ void wr(uint32_t off, uint32_t val);
 void wait_us(unsigned us);
 int i2c_dev(int lane, int addr, const uint8_t *w, int nw, uint8_t *r, int nr); /* -2: use the gateware's pins */
 
-struct io_state { unsigned feed_ms; uint32_t side; int disarm[2]; };
+/* what the program keeps of a lane: its last records, which outlive the gateware's 512 (8 ms at 5 Gb/s), and how it follows the sender */
+#define RING 4096u
+#define REC 14
+struct lane {
+    uint32_t ring[RING][REC];
+    uint64_t made, given;             /* records so far, and how many of them d has dealt with */
+    uint32_t nco, inc, nco_was, inc_was, changed; /* the rates; those before the last change, and the word count of that change */
+    int change;                       /* records of before the change may still come */
+    int on, keep, slots;
+    uint32_t piece, words, rx0, len;
+    double fc, fw, slope, full, nudge, aim, slipped;
+    unsigned done, dark;
+};
+struct io_state { unsigned feed_ms; uint32_t side; int disarm[2]; struct lane lane[2]; };
 
 /* ---- I2C on the gateware's pins: open drain, the pull-ups are the host's. Half a bit is 5 us: 100 kHz at most */
 #ifdef SIMULATED
@@ -140,11 +164,105 @@ void io_leave(struct io_state *s) {
     static const uint8_t up[3] = {0x18, 0x0B, 0x02};
     int n;
     s->feed_ms = 0;
+    s->lane[0].on = s->lane[1].on = 0;
     for (n = 0; n < 2; n++) wr(LANE(n) + L_CTRL, rd(LANE(n) + L_CTRL) & ~4u);
     for (n = 0; n < 2; n++)
         if (s->disarm[n]) { i2c(s, n, ADC_ADDR, up, 3, 0, 0); s->disarm[n] = 0; }
 }
 void io_feed(struct io_state *s) { if (s->feed_ms) wr(WATCHDOG, s->feed_ms); }
+
+/* ---- the lane's records, and following the sender's clock. Two free crystals run apart by a third of a chip in 200 ms (measured 2026-12-26), and a PC on a network is
+ * sometimes silent for longer: a packet lost is 200 ms. So the loop is closed here. */
+static void drain(struct lane *l, int n) { /* from the gateware's buffer into ours */
+    unsigned k, j, have = rd(LANE(n) + L_LEVEL) & 0xFFFF;
+    for (k = 0; k < have; k++) {
+        uint32_t *r = l->ring[l->made++ % RING];
+        for (j = 0; j < 12; j++) r[j] = rd(LANE(n) + L_DATA);
+        r[12] = l->nco; r[13] = l->inc;
+        if (l->change) {
+            uint32_t ago = l->changed - r[1]; /* words from the record's beginning to the change; the low 32 bits of the count do */
+            if (ago > 1u << 31) l->change = 0; /* it began afterwards */
+            else if (ago >= (r[0] & 0xFFFF)) { r[12] = l->nco_was; r[13] = l->inc_was; }
+            else r[0] &= 0xFFFF0000u; /* a bit of both */
+        }
+    }
+}
+static void steer(struct lane *l, int n, uint32_t nco, uint32_t inc) {
+    drain(l, n);
+    l->nco_was = l->nco; l->inc_was = l->inc;
+    if (nco != l->nco) wr(LANE(n) + L_NCO, nco);
+    if (inc != l->inc) wr(LANE(n) + L_INC, inc);
+    l->changed = rd(COUNT); l->change = 1; /* a word or two after it: read behind the write */
+    l->nco = nco; l->inc = inc;
+}
+static uint64_t begins(const uint32_t *r) { return r[1] | (uint64_t)((r[0] >> 16) & 255) << 32; }
+static double size_of(uint32_t re, uint32_t im) { return hypot((double)(int32_t)re, (double)(int32_t)im); }
+#define TWO32 4294967296.0
+#define WINDOW 5e-3 /* s: the newest records that say where the clocks are now */
+#define SPAN 10e-3  /* s: in which the copy of the code is brought back to its middle */
+static void follow(struct io_state *s, int n) {
+    struct lane *l = &s->lane[n];
+    const double turn = 1099511627776.0 - fmod(1099511627776.0, l->words), f = (double)(int32_t)l->nco / TWO32 * l->fw;
+    double big = 0, before = 0, sw = 0, st = 0, sx = 0, stt = 0, stx = 0, off = 0, level = 0, now, slope;
+    unsigned k, got = 0, used = 0, wpc = (rd(4) >> 12) & 15;
+    const uint32_t *newest;
+    drain(l, n);
+    if (!l->made) return;
+    newest = l->ring[(l->made - 1) % RING]; now = (double)begins(newest);
+    for (k = 1; k <= RING && k <= l->made; k++) { /* backwards, until they are too old */
+        const uint32_t *r = l->ring[(l->made - k) % RING];
+        double ago = now - (double)begins(r);
+        if (ago < 0) ago += turn;
+        if (ago > WINDOW * l->fw) break;
+        got = k;
+        if ((r[0] & 0xFFFF) == l->piece) { double a = size_of(r[5], r[6]); if (a > big) big = a; }
+    }
+    if (got < 4 || big < 0.3 * l->full * l->piece) { l->dark++; if (l->nudge != 0) { l->nudge = 0; steer(l, n, l->nco, (uint32_t)(int32_t)lrint(f / l->fc * TWO32)); } return; }
+    for (k = got; k >= 1; k--) {
+        const uint32_t *r = l->ring[(l->made - k) % RING];
+        double a = size_of(r[5], r[6]), t, x, e, late;
+        if ((r[0] & 0xFFFF) != l->piece || a < 0.5 * big) continue;
+        t = (double)begins(r) - now;
+        if (t > 0) t -= turn;
+        t = (t + 0.5 * (l->piece - 1)) / l->fw;
+        /* the phase of what came, less that of a carrier at f */
+        x = atan2((double)(int32_t)r[6], (double)(int32_t)r[5]) / (2 * M_PI) + r[2] / TWO32 + 0.5 * (l->piece - 1) * (double)(int32_t)r[12] / TWO32 - f * t;
+        x = used ? x - rint(x - before) : x - rint(x);
+        before = x;
+        e = size_of(r[7], r[8]); late = size_of(r[9], r[10]);
+        sw += 1; st += t; sx += x; stt += t * t; stx += t * x; off += (e - late) / (e + late); level += a;
+        used++;
+    }
+    if (used < 4 || sw * stt - st * st <= 0) { l->dark++; return; }
+    slope = f + (sw * stx - st * sx) / (sw * stt - st * st); /* the frequency now */
+    off = off / used * l->slope * wpc;
+    level = level / used / l->piece;
+    l->full = level > 0.999 * l->full ? level : 0.999 * l->full;
+    /* with one clock at both ends nothing creeps: the copy then stands on whole words and is left alone, or the code would read differently each time */
+    l->nudge = fabs(slope / l->fc) * SPAN * l->fw < 0.25 && fabs(off) < 0.6 ? 0 : 0.6 * off / (SPAN * l->fw);
+    if (l->nudge > 3e-6) l->nudge = 3e-6;
+    if (l->nudge < -3e-6) l->nudge = -3e-6;
+    steer(l, n, (uint32_t)(int32_t)lrint(slope / l->fw * TWO32), (uint32_t)(int32_t)lrint((slope / l->fc + l->nudge) * TWO32));
+    l->done++;
+    if (l->keep) { /* the slots: 20 ppm move them by their margin in 0.2 s */
+        double at = now - l->rx0 - (double)((newest[0] >> 24) & 15) * l->piece - (double)(newest[0] >> 28) * l->len, period = (double)l->slots * l->len / (1 + slope / l->fc), by;
+        if (l->slipped >= 0) { double since = now - l->slipped; if (since < 0) since += turn; if (since < 2.2 * period) return; l->slipped = -1; }
+        if (at < l->aim - 0.5 * turn) l->aim -= turn;
+        l->aim += floor((at - l->aim) / period) * period;
+        by = l->aim - at;
+        if (by < -500) by += period;
+        if (fabs(by) > 25) {
+            if (by < -0.8 * l->rx0) by = -0.8 * l->rx0;
+            wr(LANE(n) + L_SLIP, (uint32_t)(int32_t)lrint(by) & 0xFFFFF);
+            l->slipped = now;
+        }
+    }
+}
+int io_busy(const struct io_state *s) { return s->lane[0].on || s->lane[1].on; }
+void io_tick(struct io_state *s) { /* the platform calls it every 4 ms or so while io_busy() */
+    int n;
+    for (n = 0; n < 2; n++) if (s->lane[n].on) follow(s, n);
+}
 
 /* ---- one command */
 void io_line(struct io_state *s, char *line, FILE *out) {
@@ -164,8 +282,31 @@ void io_line(struct io_state *s, char *line, FILE *out) {
         return;
     case 'w':
         v[0] = HEX; v[1] = HEX;
-        wr((uint32_t)v[0], (uint32_t)v[1]);
+        for (k = 0; k < 2; k++) {
+            struct lane *l = &s->lane[k];
+            if (v[0] == LANE(k) + L_NCO) { l->on = 0; steer(l, (int)k, (uint32_t)v[1], l->inc); break; }
+            if (v[0] == LANE(k) + L_INC) { l->on = 0; steer(l, (int)k, l->nco, (uint32_t)v[1]); break; }
+        }
+        if (k == 2) wr((uint32_t)v[0], (uint32_t)v[1]);
         break;
+    case 'n':
+        v[0] = DEC(0) & 1; v[1] = HEX; v[2] = HEX;
+        s->lane[v[0]].on = 0;
+        steer(&s->lane[v[0]], (int)v[0], (uint32_t)v[1], (uint32_t)v[2]);
+        break;
+    case 't': {
+        struct lane *l;
+        double x[10];
+        v[0] = DEC(0) & 1; l = &s->lane[v[0]];
+        while (n < 10 && NEXT) x[n++] = strtod(t, 0);
+        if (n == 0) { fprintf(out, "ok %u %u\n", l->done, l->dark); l->on = 0; return; }
+        if ((n != 6 && n != 10) || x[0] < 1 || x[1] < 1 || x[2] <= 0 || x[3] <= 0) { fprintf(out, "bad\n"); return; }
+        l->piece = (uint32_t)x[0]; l->words = (uint32_t)x[1]; l->fc = x[2]; l->fw = x[3]; l->slope = x[4]; l->full = x[5];
+        l->keep = n == 10; l->slipped = -1; l->done = l->dark = 0; l->nudge = 0;
+        if (l->keep) { l->aim = x[6]; l->rx0 = (uint32_t)x[7]; l->len = (uint32_t)x[8]; l->slots = (int)x[9]; }
+        l->on = 1;
+        break;
+    }
     case 'm': {
         uint32_t c[4];
         v[0] = HEX; v[1] = HEX;
@@ -220,15 +361,26 @@ void io_line(struct io_state *s, char *line, FILE *out) {
         return;
     }
     case 'd': {
-        v[0] = DEC(0) & 1; v[1] = DEC(1000000);
-        n = rd(LANE(v[0]) + L_LEVEL) & 0xFFFF;
-        if (n > v[1]) n = (unsigned)v[1];
-        fprintf(out, "%u", n);
-        for (k = 0; k < 12 * n; k++) fprintf(out, " %x", rd(LANE(v[0]) + L_DATA));
+        struct lane *l;
+        uint64_t from;
+        v[0] = DEC(0) & 1; v[1] = DEC(RING);
+        l = &s->lane[v[0]];
+        drain(l, (int)v[0]);
+        if (v[1] > RING) v[1] = RING;
+        from = l->made - l->given > v[1] ? l->made - v[1] : l->given;
+        fprintf(out, "%u", (unsigned)(l->made - from));
+        for (; from < l->made; from++) for (k = 0; k < REC; k++) fprintf(out, " %x", l->ring[from % RING][k]);
+        l->given = l->made;
         fprintf(out, "\n");
         return;
     }
-    case 's': wait_us((unsigned)DEC(0)); break;
+    case 's':
+        v[0] = DEC(0);
+#ifndef SIMULATED /* there wait_us() itself keeps both boards going */
+        for (; io_busy(s) && v[0] > 5000; v[0] -= 4000) { wait_us(4000); io_tick(s); }
+#endif
+        wait_us((unsigned)v[0]);
+        break;
     case 'a': s->feed_ms = (unsigned)DEC(0); if (!s->feed_ms) wr(WATCHDOG, 0); io_feed(s); break;
     case 'x': v[0] = DEC(0); v[1] = DEC(0); if (v[0] < 2) s->disarm[v[0]] = (int)v[1]; break;
     default: fprintf(out, "bad\n"); return;
@@ -288,9 +440,9 @@ static void on_signal(int s) { (void)s; leaving = 1; }
 
 int main(int argc, char **argv) {
     static char buf[1 << 16];
-    struct io_state s = {0, 0, {0, 0}};
+    static struct io_state s;
     struct pollfd p = {0, POLLIN, 0};
-    struct timespec t, last;
+    struct timespec t, last, tick;
     size_t have = 0;
     int fd;
     if (argc < 3 || (!strcmp(argv[2], "mux") && argc < 6)) { fprintf(stderr, "usage: rabbit_io BASE gpio | mux ADDR CH CH\n"); return 2; }
@@ -305,10 +457,10 @@ int main(int argc, char **argv) {
     }
     signal(SIGINT, on_signal); signal(SIGTERM, on_signal); signal(SIGHUP, on_signal); signal(SIGPIPE, on_signal);
     io_leave(&s);
-    printf("rabbit_io 3\n"); fflush(stdout);
-    clock_gettime(CLOCK_MONOTONIC, &last);
+    printf("rabbit_io 4\n"); fflush(stdout);
+    clock_gettime(CLOCK_MONOTONIC, &last); tick = last;
     while (!leaving) {
-        int e = poll(&p, 1, 50);
+        int e = poll(&p, 1, io_busy(&s) ? 4 : 50);
         clock_gettime(CLOCK_MONOTONIC, &t);
         if (e > 0) {
             ssize_t n = read(0, buf + have, sizeof buf - 1 - have);
@@ -327,6 +479,8 @@ int main(int argc, char **argv) {
             last = t;
         }
         if (t.tv_sec - last.tv_sec < 3) io_feed(&s);
+        clock_gettime(CLOCK_MONOTONIC, &t);
+        if ((t.tv_sec - tick.tv_sec) * 1000000000LL + (t.tv_nsec - tick.tv_nsec) > 3500000) { io_tick(&s); tick = t; }
     }
     io_leave(&s);
     return 0;

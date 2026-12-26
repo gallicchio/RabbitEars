@@ -98,7 +98,7 @@ def sine(ln, model):
     h, b = ln.h, ln.base
     at, w, (r,) = grab(ln, ["w %x %x" % (b + CTRL, PLAY), "w %x %x" % (b + CTRL, PLAY | RUN), "s 70"], ["d %d 512" % ln.n])
     v = r.split()
-    a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 12)
+    a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 14)
     bad, n, used = [], 0, [np.zeros(1024, bool) for _ in range(3)]
     for x in a:
         first, words = int(x[1] | (x[0] >> 16 & 255) << 32), int(x[0] & 0xFFFF)

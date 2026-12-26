@@ -31,6 +31,8 @@ CASES = {   # name: (arguments, largest rms ps, why)
     "ssh-cable":    (dict(a="5", b="2.5", cable=1, late=500, n=5, ppmB=-30, offB=3.21e-6, distance=2, delay=30e-9), 1.0, "the same on a cable between ZCU102 and Brain-1"),
     "noisy-cable":  (dict(a="2.5", b="2.5", cable=1, wanderA=1, wanderB=1, ppmB=-9.8, offB=3.21e-6, distance=2, delay=30e-9), 25, "two Brain-1s with the clock noise measured on 2026-12-25"),
     "noisy-air":    (dict(a="2.5", b="2.5", wanderA=1, wanderB=1, **B), 25, "the same clocks with modules"),
+    "silent-cable": (dict(a="2.5", b="2.5", cable=1, silent=300, seed=3, wanderA=2, wanderB=2, ppmB=-9.8, offB=3.21e-6, distance=2, delay=30e-9), 50, "the PC says nothing for 0.3 s, clocks twice as noisy: the board's own program follows"),
+    "silent-air":   (dict(a="5", b="2.5", silent=300, wanderA=2, wanderB=2, **B), 50, "the same with modules, ZCU102 and Brain-1"),
     "places-cable": (dict(a="5", b="2.5", cable=1, ppmB=20, offB=3.21e-6, distance=2, delay=30e-9, jitter=3e-12, placeA0=12, placeB0=5), 1.0, "cable-zb after another reset: the receivers stand 12 and 5 bits later in their words"),
     "places-air":   (dict(a="5", b="2.5", placeA0=3, placeB0=13, **B), 0.05, "zcu-brain after another reset, 3 and 13 bits later"),
     "places-zz":    (dict(a="5", b="5", placeA0=13, placeB0=0, **B), 0.05, "zcu-zcu after another reset, 13 and 0 bits later"),

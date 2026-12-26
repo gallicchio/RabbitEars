@@ -42,7 +42,7 @@ class SshLink:
         hello = self.p.stdout.readline()
         if not hello.startswith("rabbit_io"):
             raise Fault("the helper did not start: %r" % hello)
-        if hello.split()[1] != "3":
+        if hello.split()[1] != "4":
             raise Fault("the helper on the board is an old one: build it (sw/board/build.sh) and load again")
         # a sudo that asks for no password leaves it to the helper, which answers it like a command: read on until our own first answer comes
         self.p.stdin.write("r 0 2\n")
@@ -150,7 +150,7 @@ def together(jobs):
 def gather(a, b, frames, settle=0.0):
     """What both lanes hear in the same stretch of time, frames long, settle seconds from now."""
     first, t = "s %d" % round(settle * 1e6), "s %d" % round(frames * len(b.sched) * b.L / b.h.fw * 1e6)
-    work = lambda *x: [first] + ["d %d" % ln.n for ln in x] + [t] + ["d %d 512" % ln.n for ln in x]       # noqa: E731
+    work = lambda *x: [first] + ["d %d 0" % ln.n for ln in x] + [t] + ["d %d 512" % ln.n for ln in x]       # noqa: E731
     if a.h.link is b.h.link:
         ans = together([(a.h.link, work(a, b))])[0][-2:]
     else:
@@ -196,6 +196,9 @@ class Host:
 
     def wr(self, off, val):
         self.link.cmd("w %x %x" % (off, val & 0xFFFFFFFF))
+        if off == 0x08 and val:                                        # a reset of the transceivers: the receivers' places have to be asked again
+            for ln in self.lane:
+                ln.asked = False
 
     def feed(self, ms):
         self.link.cmd("a %d" % ms)
@@ -269,8 +272,9 @@ class Lane:
         self.f, self.inc, self.nudge, self.centred = 0.0, 0.0, 0.0, False
         self.seen, self.seen_before = 0, 0                             # the count at the last look of track(), and how long the one before lasted
         self.full = 0.0                                                # the correlator's sum a word when the code is in its place; track() learns it
+        self.by_board = False                                          # the board's own program follows the other's clock: hand_over()
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
-        self.late = 0.0                                                # s, what lateness() found last
+        self.late, self.asked = 0.0, False                             # s, what lateness() found, and whether it did since the receiver's last reset
 
     def rd(self, off):
         return self.h.rd(self.base + off)
@@ -289,6 +293,7 @@ class Lane:
     def slots(self, sched, piece_us=None, chips=4000, listen=False):
         """Slot times by H9. A host that drives TX_DISABLE through an open-drain transistor (board 2, the ZCU102) lifts it 0.2 to 0.35 us late: more quiet after it.
         sched: one character a slot, T transmit, R receive, - neither."""
+        self.take_back()
         us, L = self.sec, chips * self.h.wpc
         slow = self.h.board == 2
         fall, code = us(1.2), us(2.4)
@@ -305,7 +310,7 @@ class Lane:
             self.wr(off, v)
 
     def run(self):
-        self.h.link.cmd("d %d" % self.n)
+        self.h.link.cmd("d %d 0" % self.n)
         self.left = []
         self.set_ctrl(PLAY | RUN)
 
@@ -323,6 +328,8 @@ class Lane:
 
     def keep(self, r=None):
         """Moves the slots back into line. Earlier only by what the receive slot has in front of its window."""
+        if self.by_board:
+            return
         off = int(round(self.astray(r)))
         if abs(off) > 25:
             self.slip(max(off, -int(0.8 * self.rx0)))
@@ -330,11 +337,25 @@ class Lane:
     # ---- the receiver
     def tune(self, f):
         """The baseband frequency to turn back, Hz of this host's clock, and with it the rate of the code."""
+        self.take_back()
         self.f = f
-        self.wr(NCO, int(round(f / self.h.fw * 2 ** 32)))
         n = int(round((f / self.h.fc + self.nudge) * 2 ** 32))
         self.inc = n / 2 ** 32                                         # what the copy of the code really does
-        self.wr(CODE_INC, n)
+        self.h.link.cmd("n %d %x %x" % (self.n, int(round(f / self.h.fw * 2 ** 32)) & 0xFFFFFFFF, n & 0xFFFFFFFF))
+
+    def hand_over(self, aim=False):
+        """From now on the board's own program follows the other one's clock, every 4 ms, and with aim keeps the slots in line. A PC on a network is sometimes silent for a quarter of a
+        second, and in that time two free crystals can run apart by a chip: 18 losses in a night (2026-12-26). track() then only looks, until slots() or tune() takes the lane back."""
+        keep = " %.1f %d %d %d" % (self.aim % TURN, self.rx0, self.L, len(self.sched)) if aim else ""
+        self.h.link.cmd("t %d %d %d %.1f %.1f %.6f %.3f%s" % (self.n, self.piece, self.h.N, self.h.fc, self.h.fw, self.slope, self.full, keep))
+        self.by_board = True
+
+    def take_back(self):
+        """The PC steers again. Returns how often the board's program corrected the lane, and how often it heard no code."""
+        if not self.by_board:
+            return None
+        self.by_board = False
+        return tuple(int(x) for x in self.h.link.cmd("t %d" % self.n).split()[1:])
 
     def offset(self, r):
         """How far, in words, the sender's code stands ahead of the copy, from early and late."""
@@ -353,8 +374,12 @@ class Lane:
         s = np.abs(r["P"])
         q = r[s > 0.5 * s.max()]
         if self.full and np.median(np.abs(q["P"])) < 0.3 * self.full * self.piece:
+            self.asked = False                                         # another program may have reset the receivers: lateness() asks again
             raise Fault("lane %d has lost the other one's code" % self.n)
         self.full = max(self.full * 0.99, float(np.median(np.abs(q["P"]))) / self.piece)
+        if self.by_board:
+            self.f, self.inc = float(r["turn"][-1]) * self.h.fw, float(r["inc"][-1])
+            return True
         if len(q) < 4:
             return False
         t, ph, code, amp = phases(self, q)
@@ -389,13 +414,14 @@ class Lane:
 
     def parse(self, answer):
         v = answer.split()
-        a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 12)
-        r = np.zeros(len(a), dtype=[("slot", int), ("piece", int), ("words", int), ("count", int), ("nco", float), ("place", float), ("frac", float), ("ones", int), ("P", complex), ("E", complex), ("L", complex)])
+        a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 14)
+        r = np.zeros(len(a), dtype=[("slot", int), ("piece", int), ("words", int), ("count", int), ("nco", float), ("place", float), ("frac", float), ("ones", int), ("turn", float), ("inc", float), ("P", complex), ("E", complex), ("L", complex)])
         s = lambda x: (x ^ 0x80000000) - 0x80000000                    # noqa: E731
         r["slot"], r["piece"], r["words"], r["count"] = a[:, 0] >> 28, (a[:, 0] >> 24) & 15, a[:, 0] & 0xFFFF, self.h.grow(a[:, 1] | ((a[:, 0] >> 16) & 255) << 32)
         r["nco"], r["ones"] = a[:, 2] / 2 ** 32, a[:, 4]
         r["place"] = (a[:, 3] >> 22) * self.h.wpc + ((a[:, 3] >> 19) & 7) - self.h.D       # the prompt arm's place at the first word, whole words
         r["frac"] = (a[:, 3] & 0x7FFFF) / 2 ** 19                      # and how far it is on its way to the next step
+        r["turn"], r["inc"] = s(a[:, 12]) / 2 ** 32, s(a[:, 13]) / 2 ** 32       # the carrier's turns and the code's words a word, while this record was made
         for k, n in enumerate("PEL"):
             r[n] = s(a[:, 5 + 2 * k]) + 1j * s(a[:, 6 + 2 * k])
         return r
@@ -440,12 +466,16 @@ class Lane:
         edge = (want != np.roll(want, 1)) | (want != np.roll(want, -1))
         return dict(delay=(k + at * h.W) % n, inverted=inverted, bits=int(use.sum()), beside=int((bad & use & edge).sum()), wrong=int((bad & use & ~edge).sum()))
 
-    def lateness(self):
+    def lateness(self, again=False):
         """Where the receiver came out of its last reset, s, against the middle of its places (OWN): it stops at any second one of the 20 bits of a word, so the delay of everything received
         changes by up to 4 ns (ZCU102) or 8 ns (Brain-1) from start to start. two_way() takes it off. Read in the transceiver's own loopback, which leaves the place as it is
         (48 of 48 resets, 2026-12-25), with a mark of two words in place of the oscillator's pattern: a held pattern keeps TX_DISABLE high, so a module stays silent and permission
         is not needed. It agreed with the code's own delay in 192 of 192 resets. The sender's share is in it too: were it to move, the clocks'
-        difference would be wrong (the flight time would not). It does not: a ring of four links added up within 107 ps over 20 starts. A receiver without a transceiver (the ECP5 host's) has no such places."""
+        difference would be wrong (the flight time would not). It does not: a ring of four links added up within 107 ps over 20 starts. A receiver without a transceiver (the ECP5 host's) has no such places.
+        Asked once after a reset and then remembered: each visit to the loopback lets the clock recovery run and stop at another place within a bit, and that moves the flight time, by 1.3 ps rms
+        between two ZCU102s; with the answer kept, 10 starts repeated the one before within the measurement's 0.8 ps (2026-12-26)."""
+        if self.asked and not again:
+            return self.late
         h, self.late = self.h, 0.0
         if h.W != 20:
             return 0.0
@@ -481,7 +511,7 @@ class Lane:
         place = (k + at * 20 - OWN[h.rate] + 20) % 40 - 20
         if abs(place) > 13:                                            # 20 places, and a bit or two that the sender moves
             raise Fault("lane %d: its receiver stands %+d bits from the middle of its places, more than it can: a bitstream of another version? Load the board again" % (self.n, place))
-        self.late = place / h.rate
+        self.late, self.asked = place / h.rate, True
         return self.late
 
     def search(self, span=600e3, centre=0.0, now=False):
@@ -551,7 +581,7 @@ class Lane:
         raise Fault("lane %d did not pull in" % self.n)
 
     def run_for(self, frames):
-        self.h.link.cmd("d %d" % self.n)
+        self.h.link.cmd("d %d 0" % self.n)
         self.h.link.wait(frames * len(self.sched) * self.L / self.h.fw)
 
 
@@ -832,6 +862,7 @@ def join(a, b, log=print, quick=False):
     a.run_for(1.2)
     for x in (a, b):
         x.track()
+        x.hand_over(aim=x is b)
     return b.f
 
 
@@ -867,7 +898,7 @@ SLOPE_CABLE = {5.0e9: 0.94, 2.5e9: 0.90}                                # the sa
 def phases(lane, r, start=0):
     """Each record's middle (s of this host's clock, from the word count start on), carrier phase (turns, unwrapped along the tuned frequency), code place (s of the sender's clock less
     this one's, within one code period), and amplitude."""
-    h, inc = lane.h, lane.f / lane.h.fw
+    h, inc = lane.h, r["turn"]
     half = (r["words"] - 1) / 2
     t = (r["count"] - start + half) / h.fw
     ph = np.angle(r["P"]) / 2 / np.pi + r["nco"] + half * inc - lane.f * t
@@ -876,8 +907,8 @@ def phases(lane, r, start=0):
     amp = np.abs(r["P"])
     d = (e - l) / (e + l) * lane.slope * h.wpc
     # the replica stands still in whole words and steps by one when frac runs over: its mean place in the piece, and the peak beside it
-    drift = lane.inc
-    before = np.clip(((1 - r["frac"]) if drift > 0 else r["frac"]) / max(abs(drift), 1e-15), 0, r["words"])
+    drift = r["inc"]
+    before = np.clip(np.where(drift > 0, 1 - r["frac"], r["frac"]) / np.maximum(np.abs(drift), 1e-15), 0, r["words"])
     code = (r["place"] - r["count"] % h.N + np.sign(drift) * (1 - before / r["words"]) + d) / h.fw
     T = h.N / h.fw
     code = code[0] % T + (code - code[0] + T / 2) % T - T / 2          # whole code periods mean nothing

@@ -41,8 +41,8 @@ def truth(sim, t_b):
     return float(sim.cmd("! at %.17g" % x)) - x + (bb - ba)
 
 
-def run(n=12, frames=2, log=print, cal=0.0, one=None, **kw):
-    """n two-way measurements between A's and B's modules, or with one = "A" or "B" between the two modules in that host."""
+def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, **kw):
+    """n two-way measurements between A's and B's modules, or with one = "A" or "B" between the two modules in that host. silent: ms for which the PC says nothing before them."""
     if one:
         kw.update(link=1, lanes=((0, 1), ()) if one == "A" else ((), (0, 1)), modA0=one == "A", modA1=one == "A", modB0=one == "B", modB1=one == "B")
     else:
@@ -52,6 +52,8 @@ def run(n=12, frames=2, log=print, cal=0.0, one=None, **kw):
     a, b = {None: (A.lane[0], B.lane[0]), "A": (A.lane[0], A.lane[1]), "B": (B.lane[0], B.lane[1])}[one]
     join(a, b, log=log)
     pair = mark(a, b)
+    if silent:
+        s.cmd("! run %d" % (silent * 1e3))
     out = follow(a, b, n, pair, frames, cal=cal)
     true = [0.0 if one else truth(s, m["t"]) for m in out]
     err = np.array([m["diff"] - x for m, x in zip(out, true)])

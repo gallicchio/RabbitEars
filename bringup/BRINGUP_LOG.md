@@ -306,7 +306,27 @@ a double that holds hours in seconds has no picoseconds left.
 
 - After a pause the program is late a second time: the FPGA keeps 512 records (8 ms on the ZCU102, 33 ms on the Brain-1) and then takes no more, so the first look after a pause sees the pause's beginning.
 - This also fits the lost codes of 2026-12-25 with four links driven by one PC, where each lane has to wait for the others. Not tried again yet.
+- **Where the pauses come from:** most last 250 ms, the 200 ms after which Linux sends a lost packet again and the program's usual 50. This PC's network card does count damaged frames (135 in 3 days), but not at the moments of the late answers (`rabbit_io` asked by itself for 40 minutes from 05:18 on).
 
 **Modules would lose it the same way:** these are the hosts' own clocks. So the board has to follow the code itself, and not the PC over a network.
 
-**Between two starts the flight time moves:** the medians of the 19 starts lie between 139179.3 and 139196.3 ps, sd 5.6 ps, though no transceiver was reset in between and each start holds its own value to 0.4 ps. Cause not known yet.
+**Between two starts the flight time moves:** the medians of the 19 starts lie between 139179.3 and 139196.3 ps, sd 5.6 ps, though no transceiver was reset in between and each start holds its own value to 0.4 ps. The cause is below.
+
+### Mended the same morning (2026-12-26, 05:19 to 05:50): the board follows the other clock by itself, and starts repeat
+
+ZCU102 1 was restarted at 05:20 (Linux had been dead since CERN's design was loaded; power cut, boot partition's mark repaired, system partition clean, word clock 250.001 MHz) and has our four-cage bitstream.
+
+**The loop now runs on the board.** The program on the board (`rabbit_io.c`, command `t`) reads the lane's records every 4 ms, sets the carrier's and the code's rates from the newest 5 ms, brings the copy of the code back to its middle and keeps the slots in line. The
+PC hands the lanes over when it has joined them (`hand_over()`), and then only measures. The board also keeps the last 4096 records, each with the rates that held while it was made, and hands out the newest ones, where the gateware alone kept the oldest 512.
+- Simulator: 29 of 29 links, 109 faults, 0 not as they should be. Two links are new: clocks twice as noisy as Jason's Brain-1s and a PC that says nothing for 0.3 s. Both fail when the board's loop is taken away ("lane 0 has lost the other one's code").
+- ZCU102 1 to ZCU102 2 over the 3 m copper cable, silences of 0.1 to 1 s put in on purpose (`2026-12-26/silent.py`, 40 s each way): 0 of 71 lost, 7017 and 8913 corrections. With the PC following as before: 2 of 18 lost after 1 s, 0 of 45 after less (these two clocks are quieter than the
+  Brain-1's). A night with a Brain-1, where it matters most, is still to come.
+- It takes 6 % of one core while the PC is silent, 12 % at 94 measurements a second.
+- By design the board still stops sending when no command has come for 3 s: a link does not outlive its PC.
+
+**Why the flight time moved from start to start: our own look into the loopback.** At every start `lateness()` asks where in its word each receiver stands, in the transceiver's own loopback, and lets the clock recovery run there; it stops at another place within a bit each time.
+`2026-12-26/starts.py`, copper between the ZCU102s, starts by twos with and without that look: without it a start repeats the one before within 0.8 ps, which is what the measurement can tell; with it the flight time jumps by up to 3.9 ps. Now it is
+asked once after each reset, and after a lost link. 12 starts in a row then: sd 0.38 ps, the error of each being 0.23 to 0.59. **What it means for a calibration:** a reset, a load and a new program still each move it, by a few ps between ZCU102s and more with a Brain-1.
+
+**The fibre cannot carry our slots as they are.** With both ZCU102s back, the link over the fibre failed with "no mark was seen". The optical modules need time after TX_DISABLE falls: some 10 us until there is code, which is then lost again for 20 to 30 us, so a third of
+each 128 us slot is missing. Slots of 256 us were tried once and did not help at first sight. Left there: a RabbitEars module has no laser, and the comparison of copper and fibre was a check, not a need.

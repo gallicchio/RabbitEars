@@ -12,7 +12,7 @@ What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 | `sw/rabbitears.py` | **the bench's command line**; every command also runs against the simulator |
 | `sw/memories.py` | are the tables in the FPGA whole? bit for bit on the running board; `load` asks each time |
 | `sw/rabbit.py` | bringing a module up, arming it, finding and joining the other one, two-way measurements |
-| `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out |
+| `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out; once a link stands it follows the other one's clock and keeps the slots in line, every 4 ms |
 | `sim/` | two hosts with the real core and the real board program, four modules made **from the board's netlist**, clocks, air |
 | `tb/` | the tests: `test_link.py`, `test_faults.py`, `calibrate_code.py`, `xsim/` |
 
@@ -64,7 +64,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the simulations say (2026-12-24)
 
-- **Links** (`test_link.py`): 27 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a word count that turns over. Ten measurements of
+- **Links** (`test_link.py`): 29 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a PC that is silent for 0.3 s, a word count that turns over. Ten measurements of
   4 ms each scatter by 0.004 to 0.04 ps rms with modules, and the result is within 20 ps of the truth, which a wrong one of the carrier's 86 ps steps would not be.
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
 - **Five faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances
@@ -75,6 +75,8 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 - **The word count turns over** 73 minutes after a load at 5 Gb/s and 147 minutes at 2.5 Gb/s (`TURN` in `re_core.v` and `rabbit.py`: 2^40 - 3776 words, a whole number of codes). `rabbit.py` counts on past it
   (`grow()`), and `leftA`, `leftB` start a simulated host shortly before it. Until 2026-12-25 it was 2^40, and no lane could be joined afterwards until the board was loaded again
   ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 23:10). The program refuses a bitstream older than version 3.
+- **The board follows the other's clock by itself** (`t` in `rabbit_io.c`, `hand_over()` in `rabbit.py`, since 2026-12-26). Before, the PC did it over the network; with clocks as noisy as the real ones, 0.3 s of silence
+  loses the link then, in the simulator as on the bench ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 2026-12-26). It takes 6 % of one of a ZCU102's cores. If no command comes for 3 s the board stops sending, as before.
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
   between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
   trusted. Two like hosts: within 10 ps, no figure needed.
