@@ -3,11 +3,12 @@
 
     rabbitears.py ACTION BOARD[/LANE] [BOARD[/LANE]] [name=value ...]
 
-BOARD is  brain1:root@ADDRESS   zcu102:petalinux@ADDRESS   zcu102lower:petalinux@ADDRESS (its two lower cages, another bitstream)   or for the simulator  sim5 (a ZCU102)  sim2.5 (a Brain-1).
+BOARD is  brain1:root@ADDRESS   zcu102:petalinux@ADDRESS   zcu102lower:petalinux@ADDRESS (its two lower cages)   or for the simulator  sim5 (a ZCU102)  sim2.5 (a Brain-1).
 LANE is 0 or 1: Brain-1 with the SZG-DUALSFP pod SFP1, SFP2; ZCU102 SFP0, SFP2 (the upper two); zcu102lower SFP1, SFP3. Default 0. On a ZCU102 the program needs root: put sudo's password in RABBIT_SUDO.
+The two halves of a ZCU102 are in one bitstream, count one word clock alike and are used like two boards, by two programs at once if wanted; but a reset of the transceivers (bits) or load reaches both.
 
     load    BOARD                  copies the bitstream and the helper (build/out) and loads it. A module that sits in the cage must be disarmed: it is, after power-up
-                                   and after every program below. Fails if the word clock is not what it should be
+                                   and after every program below. Fails if the word clock is not what it should be, or if a table in the FPGA is damaged (memories.py)
     bits    BOARD/LANE [BOARD/LANE] resets=5              WITHOUT MODULES. The code from the first cage to the second of the same board through a plain SFP cable, compared bit for
                                    bit; one lane alone: the transceiver's own loopback, no cable. Polarity, wrong bits, and whether the delay is the same after each reset
     cable   BOARD/LANE BOARD/LANE n=100 log=cable.csv     WITHOUT MODULES. As link, over a plain SFP cable: what the hosts' own transceivers and clocks add
@@ -29,13 +30,14 @@ import time
 
 import numpy as np
 
+import memories
 import rabbit
 from rabbit import FC, HOLD, Fault, Host, Module, Sim, SshLink, follow, join, mark
 
 ROOT = rabbit.ROOT
 KEY = os.path.join(ROOT, "build", "bench_key")                          # a key for the bench's boards alone, if there is one (git ignores build/)
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "LogLevel=ERROR"] + (["-i", KEY] if os.path.exists(KEY) else [])
-HELPER = {"brain1": ("43C00000", "gpio"), "zcu102": ("80000000", "mux", "75", "7", "5"), "zcu102lower": ("80000000", "mux", "75", "6", "4")}      # docs/HOSTS_XILINX.md
+HELPER = {"brain1": ("43C00000", "gpio"), "zcu102": ("80000000", "mux", "75", "7", "5"), "zcu102lower": ("80008000", "mux", "75", "6", "4")}      # docs/HOSTS_XILINX.md
 SCENE = dict(ppmB=20, offB=3.21e-6, prx=-70, distance=50)
 
 
@@ -99,7 +101,7 @@ def up(lane):
 def load(spec, v):
     kind, _, target = spec.split("/")[0].partition(":")
     out = os.path.join(ROOT, "build", "out")
-    bit = os.path.join(out, "rabbit_%s.%s" % (kind.replace("lower", "_lower"), "bit" if kind == "brain1" else "bin"))
+    bit = os.path.join(out, "rabbit_%s.%s" % (kind.replace("lower", ""), "bit" if kind == "brain1" else "bin"))
     ssh = SSH + [target]
     for src, dst in ((os.path.join(out, "rabbit_io_" + kind.replace("lower", "")), "/tmp/rabbit_io"), (bit, "/tmp/rabbit.bit")):
         with open(src, "rb") as f:
@@ -112,7 +114,13 @@ def load(spec, v):
         cmd = "chmod +x /tmp/rabbit_io && %sfpgautil -b /tmp/rabbit.bit -f Full" % ("sudo -S -p '' " if pw is not None else "")
     subprocess.run(ssh + [cmd], input=(pw or "") + "\n", text=True, check=True)
     time.sleep(1)
-    Boards([spec], {}).close()
+    for k in (("zcu102", "zcu102lower") if kind.startswith("zcu102") else (kind,)):
+        b = Boards([k + ":" + target], {}, "bits")
+        try:
+            memories.tables(b.lanes[0].h)
+        finally:
+            b.close()
+    print("the receivers' tables are whole")
 
 
 def no_module(lane):
@@ -207,7 +215,7 @@ CAGE = {"brain1": ("SFP1", "SFP2"), "zcu102": ("SFP0, upper", "SFP2, upper"), "z
 
 
 def cages(specs, v):
-    """The identity chip of every cage; a cable has one at each end, with the cable's serial number. On a ZCU102 the processor reads all four, whichever bitstream is loaded."""
+    """The identity chip of every cage; a cable has one at each end, with the cable's serial number. On a ZCU102 the processor reads them."""
     ends = {}
     for s in specs:
         kind, _, rest = s.partition(":")

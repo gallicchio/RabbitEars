@@ -1,0 +1,20 @@
+zcu102:Z2/0: holds FS S28-PC02, serial G2320004489-2
+   as it is              delay    332 bits =    66.40 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   3249920 bits: 0 wrong beside an edge (some are no fault: the sampling point was brought to the middle once and then held), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 327 to 340 bits: it MOVES, by up to 2.60 ns
+   delays after resetting everything: from 328 to 346 bits: it MOVES, by up to 3.60 ns
+zcu102lower:Z2/0: holds FS SFP-10/25GSR-85, serial G2320070212
+   as it is              delay    345 bits =    69.00 ns, right way up, 163840 bits compared, wrong beside an edge 0, elsewhere 0
+   3244800 bits: 0 wrong beside an edge (some are no fault: the sampling point was brought to the middle once and then held), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 327 to 345 bits: it MOVES, by up to 3.60 ns
+   delays after resetting everything: from 329 to 346 bits: it MOVES, by up to 3.40 ns
+zcu102:Z2/1: holds OEM SFP-H25G-CU3M, serial CSP31PB3095
+   as it is              delay    339 bits =    67.80 ns, right way up, 131840 bits compared, wrong beside an edge 0, elsewhere 0
+   3253760 bits: 0 wrong beside an edge (some are no fault: the sampling point was brought to the middle once and then held), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 327 to 345 bits: it MOVES, by up to 3.60 ns
+   delays after resetting everything: from 329 to 344 bits: it MOVES, by up to 3.00 ns
+zcu102lower:Z2/1: holds Mellanox MFM1T02A-SR, serial DM102000062
+   as it is              delay    337 bits =    67.40 ns, right way up, 133120 bits compared, wrong beside an edge 0, elsewhere 0
+   3251200 bits: 0 wrong beside an edge (some are no fault: the sampling point was brought to the middle once and then held), 0 elsewhere (must be 0)
+   delays after resetting the receivers: from 327 to 346 bits: it MOVES, by up to 3.80 ns
+   delays after resetting everything: from 327 to 345 bits: it MOVES, by up to 3.60 ns

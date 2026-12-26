@@ -215,3 +215,34 @@ It ran CERN's White Rabbit design on both ZCU102s over the 3 m cable (they lock;
 **After its loads over JTAG, Linux answered on neither ZCU102.** ZCU102 2 had to be cut off without a clean shutdown: its root and the old system on partition 4 check clean, the boot partition had only its "not closed" mark. ZCU102 1 answered neither on its console nor to the kernel's emergency keys, and was cut off too; its system partition mounted without a repair, its boot partition had the same mark.
 **It is that design, not JTAG:** at 17:15 the ECP5 session loaded it with `fpgautil` from a healthy Linux on ZCU102 1, and Linux was gone at once. Our own designs have done that in none of dozens of loads. A likely cause, not proved: CERN's
 design does not contain the processor block (PS8), ours does. So a ZCU102 design without that block is loaded only after a clean shutdown.
+
+### One bitstream for all four cages of a ZCU102 (18:30 to 18:50)
+
+Until now a ZCU102 needed one bitstream for its upper two cages and another for the lower two. The new one holds two copies of the core, 0x8000 apart, on one word clock (`gateware/zcu102/zcu102_top.v`, `rtl/axil_split.v`). To the program they are
+two boards, `zcu102:` and `zcu102lower:`, and may be used at once. Slack 0.948 ns. In Vivado's transceiver model both halves pass, and so does the Brain-1's top with the bypassed buffers, which had not been repeated since they came in.
+
+On ZCU102 2 (`four_cages/halves.py`):
+- **Both halves count the word clock alike**: the number kept at one common stamp agrees to the word after each of 12 resets, asked for by either half.
+- **Each cage's TX_DISABLE follows its own lane alone**, as the optical modules in SFP1 and SFP3 see it.
+- Loopback, 21 captures on each of the four lanes: 13 million bits compared, 0 wrong; every receiver between 327 and 346 bits.
+- **The new design measures what the old one did:** SFP0 to Brain-1 A in three starts 139.181, 139.194 and 139.177 ns (139.186 ns in the afternoon, spread 18.5 ps).
+- **Neighbours do not disturb.** With both lower cages sending the code all the time, or silent, 16 turns each: the flight time of SFP0's link moves by +0.05 +- 0.50 ps, and noise and level stay the same (`four_cages/neighbours.py`).
+
+Not done yet: copper and fibre between the two ZCU102s at the same time (`four_cages/twin.py` is ready); ZCU102 1 was lent out.
+
+### Do resets damage the FPGA's memories? (18:50 to 19:00)
+
+The DroneChirp session found on Brain-1 A that a reset of the transmitters can change bits in a block RAM that is being read on their clock: up to 1 reset in 20, depending on the build. Our design reads two kinds that way: the code that a lane
+sends, which is written again at every start, and the correlators' sine tables, **which nothing writes again until the next load, and whose damage nothing would show.**
+
+`gateware/sw/memories.py` finds one wrong bit in either. The code is compared in loopback; for the tables the program feeds the raw bits that a lane captured into a model of the receiver in whole numbers and compares the sums. The model
+met the simulator and both boards exactly at the first try, and a single bit changed in either memory is found.
+
+| Board | Transmitters reset | Everything reset | Damage |
+|---|---|---|---|
+| ZCU102 2, four lanes | 24000 | 1200 | none |
+| Brain-1 A, two lanes | 24000 | 1200 | none |
+
+- So the rate is below 1 in 8000 for each of these two builds (95 %). Why the other design suffers and ours does not is not proved; its clock comes back through a clock manager that is still locking, ours through a plain buffer.
+- **No gate was built in.** Only `bits` and the bench tests reset the transmitters at all. Instead `load` checks the tables each time, in about a second, with TX_DISABLE high; that finds damage from any cause. The rate depends on a build's wiring,
+  so a new bitstream gets the long test once.

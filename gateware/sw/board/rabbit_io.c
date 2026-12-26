@@ -18,7 +18,8 @@
  * The gateware's guard stops the sender by itself if this program dies without doing so.
  *
  *   rabbit_io BASE gpio             I2C on the gateware's pins (Brain-1)
- *   rabbit_io BASE mux ADDR CH CH   I2C through a kernel-driven multiplexer at ADDR, its channel for lane 0 and lane 1 (ZCU102: mux 75 7 5)
+ *   rabbit_io BASE mux ADDR CH CH   I2C through a kernel-driven multiplexer at ADDR, its channel for lane 0 and lane 1 (ZCU102: 80000000 mux 75 7 5 for the
+ *                                   upper two cages, 80008000 mux 75 6 4 for the lower two; both may run at once)
  * The same file is compiled into the simulator (gateware/sim/rsim.cpp), which supplies the four functions of the platform.
  */
 #include <stdint.h>
@@ -290,7 +291,7 @@ int main(int argc, char **argv) {
     if (argc < 3 || (!strcmp(argv[2], "mux") && argc < 6)) { fprintf(stderr, "usage: rabbit_io BASE gpio | mux ADDR CH CH\n"); return 2; }
     fd = open("/dev/mem", O_RDWR | O_SYNC);
     if (fd < 0) { perror("/dev/mem"); return 1; }
-    regs = mmap(0, 0x10000, PROT_READ | PROT_WRITE, MAP_SHARED, fd, (off_t)strtoul(argv[1], 0, 16));
+    regs = mmap(0, 0x8000, PROT_READ | PROT_WRITE, MAP_SHARED, fd, (off_t)strtoul(argv[1], 0, 16));
     if (regs == MAP_FAILED) { perror("mmap"); return 1; }
     if (rd(0) != 0x52425445) { fprintf(stderr, "register 0 is %08x: this is not the RabbitEars bitstream\n", rd(0)); return 1; }
     if (!strcmp(argv[2], "mux")) {

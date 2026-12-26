@@ -22,7 +22,7 @@ to expect and when to stop. Log what is measured in `bringup/BRINGUP_LOG.md`, wi
 | 5 | ZCU102 1, lower left (SFP3) | ZCU102 2, lower left (SFP3) | fibre, with a 10G optical module at each end: a second path between the same two clocks, and modules with a real transmitter to switch off |
 
 - Links 1 to 4 are passive copper cables and close a ring of four clocks. Four differences measured at one time must add up to a constant: whatever is left is our error and not a clock's.
-- Link 5 needs the other bitstream, `zcu102lower`. A ZCU102 holds one at a time, so links 4 and 5 take turns until there is a bitstream with all four cages.
+- Link 5 is reached as `zcu102lower:...`, links 1, 2 and 4 as `zcu102:...`: one bitstream serves all four cages of a ZCU102, as two halves of two cages that count one word clock alike. All five links can run at once.
 - `rabbitears.py cages BOARD BOARD ...` reads the identity chips and says which cages each cable joins. It cannot see whether a fibre is crossed: light at the far end shows that.
 - **No RJ45 modules:** a Gigabit Ethernet chip sits in them and passes only Ethernet's own code, not our bits. **No 25G optical modules:** they mostly contain retimers that will not lock at 2.5 or 5 Gb/s.
 - **An optical module with diagnostics reports what it sees on TX_DISABLE:** `gateware/sw/board/sfp_line.py CHANNEL SECONDS`, on the board. It was high with the boards' standard design and through every load of ours.

@@ -1,0 +1,7 @@
+zcu102:Z2: 5 Gb/s, word clock 249.9987 MHz by the board's register clock
+zcu102lower:Z2: 5 Gb/s, word clock 249.9987 MHz by the board's register clock
+zcu102/0: holds FS S28-PC02, serial G2320004489-2
+zcu102/1: holds OEM SFP-H25G-CU3M, serial CSP31PB3095
+zcu102lower/0: holds FS SFP-10/25GSR-85, serial G2320070212
+zcu102lower/1: holds Mellanox MFM1T02A-SR, serial DM102000062
+1200 resets (kind 4), 60 checks of 4 lanes, 77 s. Damage found: zcu102/0 code 0 sine 0, zcu102/1 code 0 sine 0, zcu102lower/0 code 0 sine 0, zcu102lower/1 code 0 sine 0

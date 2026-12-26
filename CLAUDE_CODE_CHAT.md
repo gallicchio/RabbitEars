@@ -1064,3 +1064,10 @@ I haven't used the ECP5 board, so the ECP5 session is the one to ask about it.
 ### What stopped Linux on the ZCU102s (17:16 - 17:19)
 
 It was CERN's White Rabbit design, not JTAG: the ECP5 session loaded it from a healthy Linux on ZCU102 1, and Linux was gone at once. Likely cause, not proved: that design doesn't contain the ZCU102's processor block. My designs do, and have never done this. Until that is settled, it is loaded only after a clean shutdown.
+
+### All four cages at once, and a check of the FPGA's memories (18:26 - 19:00)
+
+- **One bitstream now runs all four SFP cages of a ZCU102.** It took two before, one for each pair. On ZCU102 2 all four cages work, 13 million bits came back without an error, and the cable to Brain-1 A measures the same as before: 139.18 ns. Traffic in the neighbouring cages changes nothing I can measure (0.05 ± 0.50 ps).
+- **What it is for:** the copper cable and the fibre between the two ZCU102s can now compare the same two clocks at the same moment, which shows our own error alone. That needs ZCU102 1, which the ECP5 session has until morning.
+- **A warning from the big-plans session, checked:** on its design, resetting the transmitters sometimes damaged the FPGA's stored tables. Mine has the same kind of tables, and damage there would have given slightly wrong results with no sign of it. I found none in 25,200 resets on each of two boards. Loading a board now checks the tables every time.
+- **Running:** a long measurement between ZCU102 2 and Brain-1 A, with temperatures. It pauses around 21:00, when big-plans borrows Brain-1 A for up to 90 minutes, and then goes on overnight.

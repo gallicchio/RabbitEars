@@ -1,0 +1,4 @@
+brain1:A: 2.5 Gb/s, word clock 124.9965 MHz by the board's register clock
+brain1/0: holds FS S28-PC02, serial G2320004489-1
+brain1/1: holds FS SFPP-PC02, serial F2240140623-1
+1200 resets (kind 4), 60 checks of 2 lanes, 31 s. Damage found: brain1/0 code 0 sine 0, brain1/1 code 0 sine 0

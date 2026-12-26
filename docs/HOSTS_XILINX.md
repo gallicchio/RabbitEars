@@ -37,7 +37,7 @@ two rates speak the same signal on the air.
   it loads anything, and a module is armed only by the program that watches it.
 - **The supply** (`sim/host_edges.py`): 4.7 uH and 22 uF ring with the module's own capacitors at about 17 kHz. In slots of 128 us the contacts move by -50 to +37 mV. The amplifier keeps its
   3.15 V if UTIL_3V3 is 3.23 V or more. **Never run steady slots of 25 to 40 us on this host:** they drive the resonance, and at 30 us the swing is 0.5 V.
-- **The bitstream exists since 2026-12-24** and meets its timing: 0.995 ns of 4 to spare. Its pins are those of Jason's earlier design, which ran on this board; that design also measured
+- **One bitstream serves all four cages** (since 2026-12-25; 0.948 ns of 4 to spare), as two halves that count one word clock alike: SFP0 with SFP2, and SFP1 with SFP3. A reset of the transceivers reaches all four. Its pins are those of Jason's earlier design, which ran on this board; that design also measured
   the 156.25 MHz reference (156.2508 MHz) and passed 1.6 x 10^11 bits a lane at 8.125 Gb/s without error through a 2 m passive cable.
 - **The XCZU9EG needs an Enterprise licence for Vivado on the computer that builds.** Without one, `build.tcl ... standin` builds the same design for an XCZU7EV, for its timing only.
 - **I2C:** the processor's bus 1, multiplexer 0x75, channels 7, 6, 5, 4 for SFP0 to SFP3.

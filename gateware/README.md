@@ -10,6 +10,7 @@ What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 | `brain1/`, `zcu102/` | each board's top, pins and Vivado 2024.1 script; `common.tcl` is their shared end and refuses a build that misses its timing or has more than one word clock |
 | `patterns/` | the searched one-bit patterns and tables, by line rate; `sw/patterns.py make` writes them. `if.mem` is the same code on the 187.5 MHz that a module would deliver, for a cable without modules |
 | `sw/rabbitears.py` | **the bench's command line**; every command also runs against the simulator |
+| `sw/memories.py` | are the tables in the FPGA whole? bit for bit on the running board; `load` asks each time |
 | `sw/rabbit.py` | bringing a module up, arming it, finding and joining the other one, two-way measurements |
 | `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out |
 | `sim/` | two hosts with the real core and the real board program, four modules made **from the board's netlist**, clocks, air |
@@ -22,12 +23,12 @@ gateware/sim/build.sh                                                    # the s
 python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # about a minute each
 gateware/sw/board/build.sh                                               # rabbit_io for both boards -> build/out
 vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
-vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin; needs an Enterprise licence; seven minutes
-vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_lower lower          # its two lower cages, SFP1 and SFP3 -> rabbit_zcu102_lower.bin (0.938 ns to spare)
+vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin, all four cages; needs an Enterprise licence; ten minutes
 vivado -mode batch -source gateware/zcu102/build.tcl -tclargs build/zcu102_standin standin      # the same on a part that needs none: timing only
 DEFS=EARLY gateware/tb/xsim/run.sh brain1 3170 3270 3370                 # the top with Vivado's transceiver model, for some cable delays: three minutes
 gateware/tb/xsim/run.sh zcu102 3170 3270                                 # the same; needs the core made by either of the two lines above
 iverilog -g2012 -s tb -o /tmp/a gateware/tb/tb_axil.v gateware/rtl/axil_regs.v && vvp -n /tmp/a      # the register bus against a strict master
+iverilog -g2012 -o /tmp/s -y gateware/rtl gateware/tb/tb_split.v && vvp -n /tmp/s                    # one register bus for the ZCU102's two halves
 iverilog -g2012 -s tb -o /tmp/m gateware/tb/tb_mul.v gateware/rtl/re_mul.v && vvp -n /tmp/m           # the multiplier; again with -DYOSYS for the ECP5's
 iverilog -g2012 -o /tmp/r -y gateware/rtl gateware/rtl/cdc.v gateware/tb/tb_rest.v && (cd gateware/patterns/5 && vvp -n /tmp/r)   # the counters begin together after the word clock was cut
 ```
@@ -44,6 +45,7 @@ rabbitears.py load    brain1:root@ADDRESS
 rabbitears.py cages   brain1:root@ADDRESS zcu102:petalinux@ADDRESS       # which cable joins which cages, by their identity chips
 rabbitears.py bits    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1       # no modules, a plain SFP cable: bit for bit
 rabbitears.py cable   zcu102:petalinux@ADDRESS brain1:root@ADDRESS      # no modules, a plain SFP cable: the whole two-way measurement
+memories.py           zcu102:petalinux@ADDRESS 120 200 1                 # do resets damage the FPGA's memories? once for each new bitstream, four minutes
 rabbitears.py look    brain1:root@ADDRESS/0
 rabbitears.py power   brain1:root@ADDRESS/0                      # into a load
 rabbitears.py link    brain1:root@ADDRESS/0 brain1:root@ADDRESS/1 n=1000 log=one_board.csv
@@ -85,17 +87,17 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
   not show it (170 to 185 MHz with four seeds, before and after). The full node does: 158.7, 114.0, 126.4 and 158.5 MHz with seeds 1 to 4 before, 154.3 and 142.3 with seeds 1 and 2 after
   (built by the node's session, 2026-12-24). The slowest path there is now `slot` to `want` in `re_slots.v`, 7.0 of 8 ns.
 
-## What the builds say (Vivado 2024.1, 2026-12-24)
+## What the builds say (Vivado 2024.1, 2026-12-25)
 
-| | Brain-1, XC7Z012S-1 | ZCU102, XCZU9EG-2 |
+| | Brain-1, XC7Z012S-1, two cages | ZCU102, XCZU9EG-2, four cages |
 |---|---|---|
 | Word clock | 125 MHz | 250 MHz |
-| Worst slack, setup and hold | 0.313 ns, 0.022 ns | 0.995 ns, 0.011 ns |
-| LUTs, flip-flops, RAM blocks of 36 kbit | 6396, 8039, 22.5 | 6370, 7647, 30.5 |
-| File | `rabbit_brain1.bit` | `rabbit_zcu102.bin`, 8.7 MB |
+| Worst slack, setup and hold | 0.399 ns, 0.036 ns | 0.948 ns, 0.012 ns |
+| LUTs, flip-flops, RAM blocks of 36 kbit | 6422, 8124, 22.5 | 12438, 14953, 62 |
+| File | `rabbit_brain1.bit` | `rabbit_zcu102.bin`, 9.5 MB |
 
-The ZCU102's reports (2026-12-24): no critical warning, no design-rule error. Vivado marks 186 clock crossings of ours as critical, and each was looked up: 174 are settings that software writes
-while the lane stands still, or a result read when it is done; four are TX_DISABLE's own read-back; eight are flags, or the slow beat, that two or more synchronizers read, each for itself. On an XCZU7EV-2, which needs no licence,
-the same design has 0.909 ns.
+The ZCU102's reports: no critical warning, no design-rule error. Vivado marks 286 clock crossings of ours as critical, and each kind was looked up: 256 are settings that software writes
+while the lane stands still, or a result read when it is done; eight are TX_DISABLE's own read-back; 22 are flags, or the slow beat, that two or more synchronizers read, each for itself. On an XCZU7EV-2, which needs no licence,
+the design with two cages had 0.909 ns.
 
 Not simulated: the serial lines' analog side, the processors' real buses, Linux.
