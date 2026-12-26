@@ -215,10 +215,12 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     11.625 GHz, falls in a restricted band, about -41 dBm/MHz: the amplifier's -45 dBm/MHz [ds, typical at +27.5 dBm] less the antenna filter's 25 dB [ds, least,
     10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
 11. **The gateware** ([`gateware/`](gateware/README.md)) for the Brain-1 and the ZCU102 is written and simulated, against a model of this board made from its netlist. Both boards'
-    bitstreams exist; neither has been loaded. **To do when Jason is next in the office and the ZCU102 is on:** a session loads it and runs `bits` and `cable`. **A plain SFP cable between two cages tests the hosts before the modules come** ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 0). No simulation has the transceivers' jitter, the reflections or the temperature in it. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
+    bitstreams have run since 2026-12-25 on two boards each, over plain SFP cables between their cages ([`bringup/BRINGUP_LOG.md`](bringup/BRINGUP_LOG.md)); not with a RabbitEars module, since none has arrived. What the cables cannot show is the radio. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
     a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
 13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
     (`gateware/tb/test_faults.py`; the nearest RX_ON copper is 4.4 mm away); a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
-    goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs.
+    goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs;
+    the ground via in pin 4 of U201 moved at least 0.01 mm away from pin 3 (the solder mask between that via's pad and pin 3's opening is 0.081 mm, JLCPCB asks 0.09), `solder_mask_to_copper_clearance` 0.09 in the KiCad project so that
+    its rule check looks for this, and the plots measured before the order (`tools/mask_dams.py` of ECP5-white-rabbit).
 14. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.

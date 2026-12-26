@@ -1226,3 +1226,13 @@ The table is `gen/lands.json`; `tools/lands_placed.py` checks the sides, nets an
   have been about six.
 - **One joining in 2200 failed at the first try** and was repeated. The listener does not know the caller's rhythm yet, and 47 % of its looks fall into a pause; it gave up after twelve, and when many looks lay between two good ones it miscounted the code by one length. Mended: no failure in 19 885 joinings, before 9 in 20 171.
 - **ZCU102 2** was with bell-kid-pcb-big-plans from 11:52 to 11:58 for the timing test of CostasLink-FMC, came back in order and is loaded with ours again.
+
+### One narrow strip of solder mask on the ordered modules (2026-12-26, 15:56 - 15:59)
+
+(Not prompted. The ECP5-white-rabbit session passed on, at Jason's wish, that KiCad does not report mask openings that come too near to other copper.)
+
+- **Measured on the files that were ordered:** one place per module is under JLCPCB's 0.09 mm. Between pin 3 of U201, the step attenuator, and the ground via in its pin 4 the mask is 0.081 mm wide. Everything else is 0.100 mm or more, and the strips between openings are 0.140 mm or more (0.10 asked).
+- **What it could do:** bare the via's edge beside pin 3. Solder across it would short the 3.0 V rail to ground. It is 0.009 mm under the limit, so I expect no fault, and nothing needs to change in the order.
+- **How we would see it:** the check before first power measured only at the contacts, and the regulator hides the 3.0 V rail from there. `docs/BRINGUP.md`, section 1, now asks for the resistance across C201 and a look at the two pins under a glass.
+- **For the next board:** `PLAN.md`, section 8, item 13: move that via, and let KiCad check for 0.09 mm. The board files stay as they were ordered.
+- `PLAN.md` still said that neither bitstream had been loaded; corrected.

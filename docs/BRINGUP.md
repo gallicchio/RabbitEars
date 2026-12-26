@@ -54,10 +54,12 @@ rabbitears.py cable  zcu102:petalinux@ADDRESS/0 brain1:root@ADDRESS/0 n=1000    
 | Measure | Expect |
 |---|---|
 | Resistance, contact 15 or 16 to contact 1 | more than 100 ohm once the capacitors are charged |
+| Resistance across C201, the 3.0 V rail to ground, both directions | no short, and alike on all four modules. The regulator stands between this rail and the contacts, so the line above does not see it |
 | Jack's pin to its body | open or a short, by the filter's make; write it down |
 | D501's stripe, both boards of the panel | toward pad 1 |
 | T301's mark, under a glass | at the end toward the jack. JLCPCB had no drawing of this part when it was ordered |
 | Eight pins of each limiter, under a glass | no bridge |
+| Pins 3 and 4 of U201, the step attenuator, under a glass | no bridge and no bare copper between them. The solder mask is 0.081 mm wide there and JLCPCB asks for 0.09 mm; pin 3 is on the 3.0 V rail, pin 4 is ground |
 
 ## 2. First power, bare board, no host
 
