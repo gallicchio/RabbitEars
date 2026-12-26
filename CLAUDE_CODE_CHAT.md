@@ -1125,3 +1125,6 @@ You asked the BenchRF session for a list of parts to buy and have sent to the la
 - **The ring of four boards held to 1 ps rms for 56 minutes.** A six-hour run with the new version is going.
 - All 31 simulated links and 109 fault tests pass.
 
+### The counter fix was missing from the host requirements (2026-12-26, 08:12)
+
+The ECP5 session noticed that `docs/HOST_REQUIREMENTS.md` did not name the counter fix of last night, although every host needs it: without it no link can be joined from 73 minutes (5 Gb/s) or 147 minutes (2.5 Gb/s) after a load on. The ECP5 session's own bitstream still had the fault and has the fix now. Version 12 of the requirements says it.
