@@ -1195,3 +1195,21 @@ I'll answer the old agent's questions to the new agent. Thanks for helping with 
 ## Response 38 2026-12-26 11:04 - 11:04 Claude Opus 5.6
 
 You're welcome. The ring run goes on until bell-kid-pcb asks for ZCU102 2, or until it ends at about 14:15. Then I check whether the ring's sum stayed steady over the day.
+
+## Prompt 39 (2026-12-26, about 11:21)
+
+Ok. I altered the name of bell-kid-pcb to add its new role as the big plans session.
+
+## Response 39 2026-12-26 11:20 - 11:22 Claude Opus 5.6
+
+Noted: it is bell-kid-pcb-big-plans now, and I write to it under that name for ZCU102 2.
+
+In the same stretch the ECP5-white-rabbit session passed on Jason's wish that every board's agent compares the footprints which JLCPCB's drawings do not cover. On RabbitEars all three are right:
+
+- **Antenna jack (J2):** the pin and all four legs of Amphenol's outline drawing lie on their pads, except the first 0.3 mm at the board's edge, which is bare on purpose.
+- **SFP contacts (J1):** all 20 are on the right side, in the right place, with the right number and net, against the SFP agreement's figures 2 and 3.
+- **C304:** the same pads as the other 0201 parts; it is not fitted.
+- The ordered panel's two copies are the same. Five faults planted on purpose were all found.
+- Known before: the jack is made for a 1.57 mm board, so its lower legs need shims on our 1.0 mm board.
+
+The table is `gen/lands.json`; `tools/lands_placed.py` checks the sides, nets and board edge, which the shared check does not see.
