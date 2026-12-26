@@ -246,3 +246,12 @@ met the simulator and both boards exactly at the first try, and a single bit cha
 - So the rate is below 1 in 8000 for each of these two builds (95 %). Why the other design suffers and ours does not is not proved; its clock comes back through a clock manager that is still locking, ours through a plain buffer.
 - **No gate was built in.** Only `bits` and the bench tests reset the transmitters at all. Instead `load` checks the tables each time, in about a second, with TX_DISABLE high; that finds damage from any cause. The rate depends on a build's wiring,
   so a new bitstream gets the long test once.
+
+### One link left to itself, 18:57 to 19:41
+
+ZCU102 2 to Brain-1 A over the 2 m cable, one start, 85200 two-way measurements in 43 minutes (`long/longrun.py`, `long/look.py`):
+- **The flight time stays put:** 139.194 ns, every 10 s median within 3.3 ps, sd 0.63 ps, which is about what the scatter of the single measurements gives. Means over 30 s wander by 0.35 ps, over 1 min by 0.26, over 5 min by 0.04.
+- The chips' temperatures moved by 3.6 K (ZCU102) and 0.7 K (Brain-1), too little to say more than: less than 0.2 ps/K and less than 0.9 ps/K. The run over a night will tell more.
+- **The link was never lost,** although the PC twice left a lane without a look for more than 0.2 s, once for 0.45 s. So a late PC alone does not lose this link; the losses of the afternoon were between the two Brain-1s, and what loses those is still open.
+- This is the flight time over a cable within one start. Between starts it moves by up to 26 ps (above), and the clocks' difference is another matter: the ring says what is known of it.
+

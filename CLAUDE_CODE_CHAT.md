@@ -1071,3 +1071,9 @@ It was CERN's White Rabbit design, not JTAG: the ECP5 session loaded it from a h
 - **What it is for:** the copper cable and the fibre between the two ZCU102s can now compare the same two clocks at the same moment, which shows our own error alone. That needs ZCU102 1, which the ECP5 session has until morning.
 - **A warning from the big-plans session, checked:** on its design, resetting the transmitters sometimes damaged the FPGA's stored tables. Mine has the same kind of tables, and damage there would have given slightly wrong results with no sign of it. I found none in 25,200 resets on each of two boards. Loading a board now checks the tables every time.
 - **Running:** a long measurement between ZCU102 2 and Brain-1 A, with temperatures. It pauses around 21:00, when big-plans borrows Brain-1 A for up to 90 minutes, and then goes on overnight.
+
+### First long measurement (18:57 - 19:41)
+
+- **ZCU102 2 to Brain-1 A for 43 minutes:** the link was never lost, and the flight time stayed within 3.3 ps, which is about the reading noise. Averaged over 5 minutes it wandered by 0.04 ps.
+- **Stopped early on purpose:** big-plans' build was ready, so it has Brain-1 A until about 21:15. The overnight run starts after that.
+- **Morning:** the ECP5 session's run on ZCU102 1 and Brain-1 B ends around 05:20. It then wants Brain-1 A for a short test, and ZCU102 1 needs a restart and a card check from me.
