@@ -243,7 +243,11 @@ met the simulator and both boards exactly at the first try, and a single bit cha
 | ZCU102 2, four lanes | 24000 | 1200 | none |
 | Brain-1 A, two lanes | 24000 | 1200 | none |
 
-- So the rate is below 1 in 8000 for each of these two builds (95 %). Why the other design suffers and ours does not is not proved; its clock comes back through a clock manager that is still locking, ours through a plain buffer.
+- So the rate is below 1 in 8000 for each of these two builds (95 %). The other session has since found what it is there (20:50): only copies read on the
+  **receivers' recovered clock** are hit, while the PLL that both directions share locks again; none read on the transmit clock ever was. We have no memory on a recovered clock: all lanes run both ways on one transmit clock, and each build
+  checks that. The test did meet the other conditions: the read addresses run on through a reset, and the PLL lost its lock in 100 of 100 resets looked at on each board.
+- **What stays:** it also saw damage, in 8 of 832 cases, when the reference clock stopped for 1 ms without warning, and the PLL's lock bit stayed high through it. So after any doubt about the reference (another program set the Si570, a pod was
+  switched), load the board again; the load checks the tables.
 - **No gate was built in.** Only `bits` and the bench tests reset the transmitters at all. Instead `load` checks the tables each time, in about a second, with TX_DISABLE high; that finds damage from any cause. The rate depends on a build's wiring,
   so a new bitstream gets the long test once.
 

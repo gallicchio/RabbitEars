@@ -5,6 +5,7 @@
 
 A block RAM that is read while its clock misbehaves can lose bits for good, and a reset of the transmitters takes the word clock away (found by the DroneChirp project on a Brain-1, 2026-12-25:
 up to one reset in twenty, depending on the build). Ours: none in 25200 resets of each kind of board. How often depends on the build's wiring, so every new bitstream gets this test: 120 200 1, four minutes.
+In that project only memories on a receiver's recovered clock were hit by resets; we have none. A reference clock that stops can do it too, and the PLL's lock bit does not show that: load the board again after any doubt.
 code     the player's memory: what the lane sends is captured and compared with the file. Written again at every start by rabbit.Host.load()
 sine     the correlators' tables: they come with the bitstream and nothing writes them again, so "rabbitears.py load" looks at them each time (tables()). The correlators' sums are compared with a model of re_ddc.v, re_rx.v and re_arm.v in whole numbers,
          fed with the raw bits that the same lane captured: all 1024 places of all three arms, several times each

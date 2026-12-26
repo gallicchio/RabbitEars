@@ -1077,3 +1077,9 @@ It was CERN's White Rabbit design, not JTAG: the ECP5 session loaded it from a h
 - **ZCU102 2 to Brain-1 A for 43 minutes:** the link was never lost, and the flight time stayed within 3.3 ps, which is about the reading noise. Averaged over 5 minutes it wandered by 0.04 ps.
 - **Stopped early on purpose:** big-plans' build was ready, so it has Brain-1 A until about 21:15. The overnight run starts after that.
 - **Morning:** the ECP5 session's run on ZCU102 1 and Brain-1 B ends around 05:20. It then wants Brain-1 A for a short test, and ZCU102 1 needs a restart and a card check from me.
+
+### The cause of the damaged memories, and the overnight run (20:50 - 20:55)
+
+- **Cause found by the big-plans session:** resets damage only memories that run on a receiver's recovered clock. My design has none, which fits my finding no damage. My earlier guess at the cause was wrong.
+- **One risk remains:** a reference clock that stops for a moment can also damage memories. If anything may have disturbed that clock, the board should be loaded again, and loading checks the receivers' tables.
+- **The overnight run has started** on ZCU102 2 and Brain-1 A.
