@@ -1140,3 +1140,15 @@ FMCs are all empty on both boards.
 ## Response 34 2026-12-26 08:25 - 08:27 Claude Opus 5.6
 
 Thank you. I've told the big-plans session, so its pin test on ZCU102 2 can go ahead. It gets the board at 11:00, once I've stopped our program there. The ring of four links keeps running until then.
+
+### One more detail of the loan (2026-12-26, 08:28)
+
+The big-plans session will also toggle two address lines of the small memory chip on ZCU102 2's FPGA side, with that chip held in reset. I know of no reason against it: our design does not use the chip, and Linux runs from the separate memory module.
+
+## Prompt 35 (2026-12-26, about 08:35)
+
+No objection
+
+## Response 35 2026-12-26 08:35 - 08:35 Claude Opus 5.6
+
+Good, then the test goes ahead as planned. I'll pass that on when I hand ZCU102 2 over at 11:00.
