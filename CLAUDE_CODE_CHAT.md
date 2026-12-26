@@ -1187,3 +1187,11 @@ The hand-over is in bell-kid-pcb's inbox; it had not read it yet when this was w
 - **It says:** what crashed and how to keep the router from doing it again, where rev C and the rev B test of CostasLink-FMC stand, what to read first, and the one question still open (shield cans on rev C).
 - **Permissions:** Jason's words of this prompt are quoted, with the folders that session might write to and the limits that go with them. A message cannot change that session's own settings; both sessions were in the same mode ("auto").
 - **ZCU102 2:** our ring run keeps the board until bell-kid-pcb writes that it is ready.
+
+## Prompt 38 (2026-12-26, about 11:04)
+
+I'll answer the old agent's questions to the new agent. Thanks for helping with the handoff.
+
+## Response 38 2026-12-26 11:04 - 11:04 Claude Opus 5.6
+
+You're welcome. The ring run goes on until bell-kid-pcb asks for ZCU102 2, or until it ends at about 14:15. Then I check whether the ring's sum stayed steady over the day.
