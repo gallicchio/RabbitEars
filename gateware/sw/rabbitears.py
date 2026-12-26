@@ -103,6 +103,9 @@ def load(spec, v):
     out = os.path.join(ROOT, "build", "out")
     bit = os.path.join(out, "rabbit_%s.%s" % (kind.replace("lower", ""), "bit" if kind == "brain1" else "bin"))
     ssh = SSH + [target]
+    helper = os.path.join(out, "rabbit_io_" + kind.replace("lower", ""))
+    if os.path.getmtime(helper) < os.path.getmtime(os.path.join(ROOT, "gateware", "sw", "board", "rabbit_io.c")):
+        raise Fault("build/out holds an older rabbit_io than its source: run gateware/sw/board/build.sh first")
     for src, dst in ((os.path.join(out, "rabbit_io_" + kind.replace("lower", "")), "/tmp/rabbit_io"), (bit, "/tmp/rabbit.bit")):
         with open(src, "rb") as f:
             subprocess.run(ssh + ["cat > %s.new && mv %s.new %s" % (dst, dst, dst)], stdin=f, check=True)

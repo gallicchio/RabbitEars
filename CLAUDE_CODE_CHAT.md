@@ -1108,3 +1108,11 @@ You asked the BenchRF session for a list of parts to buy and have sent to the la
 - **Fixed:** each board now follows the other's clock by itself, every 4 ms. Between the two ZCU102s, none of 71 silences of up to 1 s lost the link. Nor did any of 71 between ZCU102 1 and Brain-1 B, where the old way lost 21 of 54. All 29 simulated links and 109 fault tests pass; two of the links are new and cover a silent PC.
 - **Flight times now repeat from start to start.** They moved by up to 17 ps in the night. The cause was a check of ours at every start, which shifted the receiver's sampling point. It is now done once after a reset, and 12 starts agree within 0.4 ps.
 - **ZCU102 1 is back** with our design in it. The copper cable against the fibre didn't work: at the start of each of our short bursts, the optical modules lose about a third of it. The radio modules have no laser, so I left it there.
+
+### All four links at once, and four clocks that agree to a picosecond (2026-12-26, 06:37 - 06:50)
+
+- **Four links driven by one PC now work.** Yesterday they kept failing. Of 73 starts today one failed, before a last change to the way a link is joined, and none of 60 since. So the PC's pauses were the cause.
+- **The four boards' clock differences add up around the ring,** and the sum repeats within a picosecond or two from start to start as long as nothing is reset (sd 1.4 ps over 40 starts). Yesterday single readings scattered by up to 39 ps.
+- **A reset moves the sum by tens of picoseconds** (sd 9 ps for the receivers alone, 18 ps for everything). So a calibration holds only until the next reset.
+- That is the boards and cables alone. The radio comes on top.
+- ZCU102 1 to Brain-1 B also ran for 43 minutes without a loss, steady to 0.30 ps. A three-hour run of the whole ring is going.

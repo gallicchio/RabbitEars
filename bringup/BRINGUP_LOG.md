@@ -332,6 +332,26 @@ PC hands the lanes over when it has joined them (`hand_over()`), and then only m
 
 - It takes 6 % of one core while the PC is silent, on the ZCU102 as on the Brain-1; at 95 measurements a second 12 % and 16 %.
 - By design the board still stops sending when no command has come for 3 s: a link does not outlive its PC.
+- **43 minutes between ZCU102 1 and Brain-1 B** (`2026-12-26/Z1_B_board_follows.csv`, stopped by hand): 253170 measurements, no loss, 134510.0 ps, sd 0.30 ps, means over 5 min wander by 0.06 ps. The PC was never away for more than 87 ms in that time, so it
+  says nothing about the pauses; the table above does.
+- **Four links driven by one PC, which failed again and again on 2026-12-25, work** (`2026-12-26/ring/`): of 73 starts of the whole ring one had to be repeated, and that one before the lanes were handed over. Since then the listening lane is handed over as
+  soon as its slots stand, before the PC searches for the answer: 60 of 60. So the lost codes of 2026-12-25 were the PC's.
+
+### The ring again, now to a picosecond (06:37 to 06:41)
+
+Same sum as on 2026-12-25, (Z1 - B) - (Z1 - Z2) - (Z2 - A) - (A - B). Each round now has 4 to 5 ms in common to all eight receivers (the board hands out its newest records), and rounds scatter by 1 to 3 ps; on 2026-12-25 it was 2 to 39 ps and two thirds of the rounds were lost.
+
+| Between the starts | Starts | The sum |
+|---|---|---|
+| nothing | 11 | -0.4 to 1.0 ps |
+| nothing, another program start | 40 | 1.6 to 8.7 ps, sd 1.4 ps |
+| receivers reset | 10 | -15.9 to 15.6 ps, sd 8.8 ps |
+| everything reset | 10 | -14.9 to 37.3 ps, sd 17.6 ps |
+
+- **Four clocks and four links agree with each other within a picosecond or two as long as nothing is reset.** That is the electronics of the hosts and the cables alone; the radio comes on top.
+- A reset of the receivers moves the sum by what the clock recovery's place within a bit does, and a reset of the senders by about as much again. A program's start moves it too, by some ps (`lateness()`). So tens of picoseconds are what a pair keeps without a
+  calibration, and a calibration holds until the next reset.
+- The first 11 starts gave 0.3 ps in the mean (a twelfth, after the lost link and with the places asked anew, -5.5 ps). That it is so near to 0 is chance: other program starts gave 5.7 and 14.5 ps.
 
 **Why the flight time moved from start to start: our own look into the loopback.** At every start `lateness()` asks where in its word each receiver stands, in the transceiver's own loopback, and lets the clock recovery run there; it stops at another place within a bit each time.
 `2026-12-26/starts.py`, copper between the ZCU102s, starts by twos with and without that look: without it a start repeats the one before within 0.8 ps, which is what the measurement can tell; with it the flight time jumps by up to 3.9 ps. Now it is

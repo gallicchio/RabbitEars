@@ -852,6 +852,7 @@ def join(a, b, log=print, quick=False):
     align(b, begin, log)
     b.run_for(1.2)
     b.track()
+    b.hand_over(aim=True)                                              # before the search for the answer: that takes the PC's time
     b.set_ctrl(SEND)
     a.h.link.wait(0.3e-3)
     m = acquire(a, 40e3 * wide, -b.f, mind=b.track)
@@ -862,7 +863,7 @@ def join(a, b, log=print, quick=False):
     a.run_for(1.2)
     for x in (a, b):
         x.track()
-        x.hand_over(aim=x is b)
+    a.hand_over()
     return b.f
 
 

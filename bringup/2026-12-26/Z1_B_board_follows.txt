@@ -1,0 +1,2 @@
+2026-12-26 05:53:40 start 1: receivers at -5 and -5 bits
+2026-12-26 06:37:10 end: 1 starts, 0 losses

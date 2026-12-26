@@ -4,7 +4,8 @@
 import os; os.environ.setdefault("OPENBLAS_NUM_THREADS","1")                                                # four links in threads: numpy's own threads only delay them
 import csv, sys, threading, time; sys.path.insert(0,"gateware/sw")
 import numpy as np, rabbit, rabbitears as R
-name,starts,rounds,what=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); Z1,Z2,A,B=sys.argv[5:9]
+# With a ninth argument, seconds to wait after each start, the file gets one line a start instead of one a round: for runs over hours
+name,starts,rounds,what=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); Z1,Z2,A,B=sys.argv[5:9]; PAUSE=float(sys.argv[9]) if len(sys.argv)>9 else None
 LINKS=[(Z1+"/0",B+"/0"),(Z1+"/1",Z2+"/1"),(Z2+"/0",A+"/0"),(A+"/1",B+"/1")]
 open_=[R.Boards(l,{},"cable") for l in LINKS]
 def reset(h,v):
@@ -48,7 +49,7 @@ def ring(o):
         m=rabbit.two_way(x,y,ra[(ta>=lo)&(ta<=hi)],rb[(tb>=lo)&(tb<=hi)],p,order=ORDER); v.append(m["diff"]+m["rate"]*(T-l-m["ta"]))
     return (v[0]-v[1]-v[2]-v[3])*1e12,hi-lo
 ORDER=2
-rows=[]; w=csv.writer(open(name,"w")); w.writerow("start,round,closure_ps,Z1_B_ps_path,Z1_Z2_ps_path,Z2_A_ps_path,A_B_ps_path,places".split(","))
+rows=[]; file=open(name,"w"); w=csv.writer(file); w.writerow(("start,round," if PAUSE is None else "unix_s,start,failed_before,rounds,error_ps,").split(",")[:-1]+"closure_ps,Z1_B_ps_path,Z1_Z2_ps_path,Z2_A_ps_path,A_B_ps_path,places".split(","))
 try:
     s=lost=0
     while s<starts and lost<=starts:
@@ -57,6 +58,8 @@ try:
                 for b in open_:
                     for ln in b.lanes: ln.set_ctrl(off=rabbit.SEND|rabbit.RUN)
                 reset(h,what)
+            for b in open_:
+                for ln in b.lanes: ln.asked=False                                                           # each link has its own Host for a board: the others do not know of the reset
         out=[[] for _ in LINKS]; ready=[threading.Event() for _ in LINKS]; together=threading.Barrier(4); bad=[]; here=[-1]*4
         th=[threading.Thread(target=work,args=(i,out,ready,together,bad,here)) for i in range(4)]; [t.start() for t in th]; [t.join() for t in th]
         if bad:
@@ -68,10 +71,13 @@ try:
             try: z,h=ring(o)
             except rabbit.Fault: continue                                                                   # too few records of one link in the common stretch
             common.append(h*1e3)
-            if z is not None: c.append(z); w.writerow((s,k,"%.2f"%z,*["%.1f"%(q[6]*1e12) for q in o]," ".join("%d/%d"%q[7:9] for q in o)))
+            if z is not None: c.append(z)
+            if z is not None and PAUSE is None: w.writerow((s,k,"%.2f"%z,*["%.1f"%(q[6]*1e12) for q in o]," ".join("%d/%d"%q[7:9] for q in o)))
         if common: print("   in common %.1f ... %.1f ms, %d of %d rounds used"%(min(common),max(common),len(c),rounds))
         c=np.array(c); med=np.median(c) if len(c) else np.nan; good=c[np.abs(c-med)<100]; rows.append(med) if len(c) else None
         print("start %d: closure %.1f ps (median of %d), scatter %.1f ps, %d far off, mean's error %.1f ps %s"%(s,med,len(c),good.std() if len(good) else 0,len(c)-len(good),good.std()/max(1,len(good))**.5 if len(good) else 0," ".join(bad)),flush=True); s+=1
+        if PAUSE is not None:
+            w.writerow(("%.0f"%time.time(),s,lost,len(c),"%.2f"%(good.std()/max(1,len(good))**.5 if len(good) else np.nan),"%.2f"%med,*["%.1f"%(np.median([q[6] for q in l if q])*1e12) for l in out]," ".join("%d/%d"%l[0][7:9] if l[0] else "-" for l in out))); file.flush(); time.sleep(PAUSE)
 finally:
     for b in open_:
         for ln in b.lanes:
