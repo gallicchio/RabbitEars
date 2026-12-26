@@ -1161,3 +1161,17 @@ The big-plans session says that the next DroneChirp-ECP5 board waits for our mod
 - **A new document, `docs/COPY_ONTO_A_BOARD.md`,** says what a copy can take over. The 5.8 GHz lines come out within 0.2 ohm on the other board's stack (computed). The antenna jack and the loops under a cover must be solved again.
 - **Parts:** only the limiter really has to be replaced. TI's ONET1151P is the nearest, and untried. TDK marks one filter type and the mixer's balun "not recommended for new design", but both were still well stocked on 2026-12-23. The antenna filter carries no such mark.
 - **An ECP5 board of its own needs less than our host rule H4 asks:** the returned signal only has to reach an LVDS input, not the transceiver's receiver too.
+
+## Prompt 36 (2026-12-26, about 10:53)
+
+What happened to the session on bell called big plans or something that was doing Costas FMC work?
+
+## Response 36 2026-12-26 10:53 - 10:57 Claude Opus 5.6
+
+It crashed at 10:36. bell ran out of memory, and the system closed that session's whole tmux window. The other sessions on bell and our ring run were not hit.
+
+- **Cause:** the big-plans session was drawing rev C of CostasLink-FMC. Its helper agent started the board's autorouter (`multi_route`), which took 82 GiB within 100 seconds. The system ended the router, and with it everything in the same window.
+- **Likely fault, from reading the router's code, not tested:** when it traces a finished path back it can go round in a circle and add to the path for ever.
+- **Kept:** the conversation, and the work on branch `revC`, last committed 17 seconds before the crash. A two-line change in `tools/revc_route.py` is there but not committed.
+- **Lost:** the router's run. The test on ZCU102 2 had not begun.
+- **ZCU102 2:** the hand-over at 11:00 has nobody to go to, so our ring run goes on until that session is back and asks for the board.
