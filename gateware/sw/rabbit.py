@@ -19,6 +19,7 @@ CAP, CAPHI, CAPADDR, CAPDATA, MEM, MEMDATA, ONES, EDGES = range(64, 96, 4)
 PLAY, RUN, SEND, FORGET, HOLD = 1, 2, 4, 8, 16
 TURN = 2 ** 40 - 3776                                                  # the gateware's word count begins again there (re_core.v): 73 minutes at 5 Gb/s, whole codes of 8000 and of 4000 words
 HOLD_LO = HOLD | 2 << 5                                                # the oscillator's pattern whatever the slots say, TX_DISABLE high
+PATIENCE = 2.0                                                         # s: so long may a lane hear nothing before its link is given up and joined anew
 GUARD = ["TX_DISABLE high", "allowed", "word clock runs", "slot times legal", "transceiver ready", "settled", "module present", "tripped"]
 
 
@@ -273,6 +274,7 @@ class Lane:
         self.seen, self.seen_before = 0, 0                             # the count at the last look of track(), and how long the one before lasted
         self.full = 0.0                                                # the correlator's sum a word when the code is in its place; track() learns it
         self.by_board = False                                          # the board's own program follows the other's clock: hand_over()
+        self.dark = None                                               # the count at which the code was first missing
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
         self.late, self.asked = 0.0, False                             # s, what lateness() found, and whether it did since the receiver's last reset
 
@@ -347,6 +349,7 @@ class Lane:
         """From now on the board's own program follows the other one's clock, every 4 ms, and with aim keeps the slots in line. A PC on a network is sometimes silent for a quarter of a
         second, and in that time two free crystals can run apart by a chip: 18 losses in a night (2026-12-26). track() then only looks, until slots() or tune() takes the lane back."""
         keep = " %.1f %d %d %d" % (self.aim % TURN, self.rx0, self.L, len(self.sched)) if aim else ""
+        self.dark = None
         self.h.link.cmd("t %d %d %d %.1f %.1f %.6f %.3f%s" % (self.n, self.piece, self.h.N, self.h.fc, self.h.fw, self.slope, self.full, keep))
         self.by_board = True
 
@@ -374,8 +377,13 @@ class Lane:
         s = np.abs(r["P"])
         q = r[s > 0.5 * s.max()]
         if self.full and np.median(np.abs(q["P"])) < 0.3 * self.full * self.piece:
-            self.asked = False                                         # another program may have reset the receivers: lateness() asks again
+            now = int(r["count"][-1])
+            if self.by_board and (self.dark is None or now - self.dark < PATIENCE * self.h.fw):
+                self.dark = now if self.dark is None else self.dark    # a fade: the board goes on at the last rate
+                return False
+            self.asked = self.asked and not self.by_board              # another program may have reset the receivers: lateness() asks again
             raise Fault("lane %d has lost the other one's code" % self.n)
+        self.dark = None
         self.full = max(self.full * 0.99, float(np.median(np.abs(q["P"]))) / self.piece)
         if self.by_board:
             self.f, self.inc = float(r["turn"][-1]) * self.h.fw, float(r["inc"][-1])
@@ -399,6 +407,17 @@ class Lane:
             if abs(off) > 0.6:
                 self.place(*now)
         return True
+
+    def find_again(self):
+        """After a fade the code may stand anywhere: free clocks run apart by a chip in half a second. One recording and one look at all places of the code. Whether it was there."""
+        m = self.search(span=1.0, centre=self.f)
+        if m["snr"] > 13:
+            self.place(m["phi"], m["at"])
+        return m["snr"] > 13
+
+    def middle(self, r):
+        """Whether the copy of the code stands within 0.05 chips of its middle. Farther out the error of SLOPE counts. With one clock at both ends nothing creeps, and it is left where it stands."""
+        return abs(self.offset(r)) < 0.05 * self.h.wpc or abs(self.f / self.h.fc) < 1e-7
 
     def place(self, phi, at):
         """The prompt correlator to stand at code word (count + phi) from the next start of this host's own code on. phi was true at the count `at`; the
@@ -979,6 +998,11 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
         k = np.polyfit(t - t0, y, n, w=w)
         return k, y - np.polyval(k, t - t0)
 
+    def code_at(p, c, w, carrier):
+        """The code's place at the moment at which the carrier's curve reads so many turns. Code and carrier both follow the clocks' wandering, so their difference stands still and is averaged;
+        a line through the code alone missed the wandering of noisy clocks by some 20 ps rms, enough to choose the wrong one of the carrier's 86 ps steps in 2 of 480 (simulated 2026-12-26)."""
+        return np.average(c - (p - p[0]) / fc, weights=w) + (carrier - p[0]) / fc
+
     # Only the stretch that both heard. Over a network the two are read one after the other, 10 to 20 ms apart, and a curve fitted to one side's was asked for a moment that lay
     # milliseconds outside of it: 0.7 ps with quiet clocks in the simulator, far more with real ones (found 2026-12-25)
     rate = np.polyfit(tb - tb[0], pb, 1, w=wb)[0] / fc
@@ -993,14 +1017,14 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     # b's middle moment; the same moment on a's clock is found with the code
     t0 = (tb[0] + tb[-1]) / 2
     kb, resb = at(tb, pb, wb, t0, order)
-    kcb, _ = at(tb, cb, wb, t0, 1)
+    kcb = code_at(pb, cb, wb, kb[-1])
     a0 = pair[0] + (t0 - pair[1]) * (1 + kb[-2] / fc)
     for _ in range(3):
         ka, resa = at(ta, pa, wa, a0, order)
-        kca, _ = at(ta, ca, wa, a0, 1)
-        d = wrap(kcb[-1] - kca[-1]) / 2
+        kca = code_at(pa, ca, wa, ka[-1])
+        d = wrap(kcb - kca) / 2
         a0 += (t0 + d - a0 + T / 4) % (T / 2) - T / 4
-    out["t"], out["ta"], out["code"], out["path"] = nb * T + t0, na * T + a0, (na - nb) * T + (a0 - t0), wrap(-(kcb[-1] + kca[-1])) / 2
+    out["t"], out["ta"], out["code"], out["path"] = nb * T + t0, na * T + a0, (na - nb) * T + (a0 - t0), wrap(-(kcb + kca)) / 2
     out["rate"] = (kb[-2] - ka[-2]) / 2 / fc
     # both directions are seen when they arrive, and the clocks ran apart while they flew: 20 ppm in 266 ns, halved, is 2.7 ps, and over 1 km 34 ps. The code sees it
     # as the carrier does; without it the code picked the wrong one of the carrier's steps at 1 km (found 2026-12-24)
@@ -1036,33 +1060,61 @@ def steps(out, step, cal=0.0):
     return False
 
 
+def heard(lane, r):
+    """Whether the code was there all the time. One slot in eight of the caller's is empty on purpose."""
+    return len(r) >= 4 and (np.abs(r["P"]) > 0.4 * lane.full * lane.piece).mean() > 0.75
+
+
 def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
     """n two-way measurements one after the other, both lanes tracked. Which of the carrier's 86 ps steps is the right one is asked of the code each time: from one measurement to
     the next, 40 ms later over a network, the clocks wander by nanoseconds, so the carrier cannot be carried over (2026-12-25; the simulated clocks had stood still)."""
-    out = []
+    out, rows = [], [[]]
     for x in (a, b):
         x.run_for(1.2)
         x.track()
-    skip = 0 if a.centred and b.centred else 6                         # until both copies of the code stand in the middle
-    for k in range(skip + n):
-        for again in range(4):
-            ra, rb = gather(a, b, frames, 1.5 * b.L / b.h.fw)          # the pause: what track() ordered acts at the next start of the code, and no record may hold the old place and the new
-            try:
-                m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal)
-                break
-            except Missed:
-                if again == 3:
-                    raise
+    skip, again, since = 0 if a.centred and b.centred else 6, 0, None  # skip: until both copies of the code stand in the middle
+    while len(out) < n:
+        ra, rb = gather(a, b, frames, 1.5 * b.L / b.h.fw)              # the pause: what track() ordered acts at the next start of the code, and no record may hold the old place and the new
+        ha, hb = ra[ra["words"] == a.piece], rb[rb["words"] == b.piece]
+        if since is not None and b.h.count() - since > 2 * PATIENCE * b.h.fw:
+            raise Fault("the two lanes hear each other only now and then")
+        if not (heard(a, ha) and heard(b, hb)):                        # a fade. The boards go on by themselves; track() gives the link up when it lasts too long
+            since = b.h.count() if since is None else since
+            for x, r in ((a, ra), (b, rb)):
+                x.track(r)
+                if x.dark is not None and int(r["count"][-1]) - x.dark > 0.1 * x.h.fw:
+                    x.find_again()
+            skip = 2
+            continue
+        if since is not None:
+            if not (a.middle(ha) and b.middle(hb)):
                 a.track(ra)
                 b.track(rb)
+                continue
+            since = None
+            rows.append([])                                            # the carrier is not carried over a fade
+        try:
+            m = two_way(a, b, ha, hb, pair, cal=cal)
+        except Missed:
+            again += 1
+            if again == 4:
+                raise
+            a.track(ra)
+            b.track(rb)
+            continue
+        again = 0
         pair = (m["ta"], m["t"])
-        if k >= skip:
+        if skip:
+            skip -= 1
+        else:
             out.append(m)
+            rows[-1].append(m)
             if log:
                 log(m)
         a.track(ra)
         b.track(rb)
         a.centred = b.centred = True
         b.keep(rb)
-    steps(out, 1 / 2 / a.h.fc, cal)
+    for row in rows:
+        steps(row, 1 / 2 / a.h.fc, cal)
     return out

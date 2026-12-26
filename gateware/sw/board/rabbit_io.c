@@ -200,10 +200,33 @@ static double size_of(uint32_t re, uint32_t im) { return hypot((double)(int32_t)
 #define TWO32 4294967296.0
 #define WINDOW 5e-3 /* s: the newest records that say where the clocks are now */
 #define SPAN 10e-3  /* s: in which the copy of the code is brought back to its middle */
+#define MOST 1024   /* records that the window can hold */
+static void line_up(struct lane *l, int n, const uint32_t *newest, double turn, double drift) { /* the slots: 20 ppm move them by their margin in 0.2 s, code or no code */
+    double now = (double)begins(newest), at, period, by;
+    if (!l->keep) return;
+    at = now - l->rx0 - (double)((newest[0] >> 24) & 15) * l->piece - (double)(newest[0] >> 28) * l->len;
+    period = (double)l->slots * l->len / (1 + drift);
+    if (l->slipped >= 0) {
+        double since = now - l->slipped;
+        if (since < 0) since += turn;
+        if (since < 2.2 * period) return;
+        l->slipped = -1;
+    }
+    if (at < l->aim - 0.5 * turn) l->aim -= turn;
+    l->aim += floor((at - l->aim) / period) * period;
+    by = l->aim - at;
+    if (by < -500) by += period;
+    if (fabs(by) > 25) {
+        if (by < -0.8 * l->rx0) by = -0.8 * l->rx0;
+        wr(LANE(n) + L_SLIP, (uint32_t)(int32_t)lrint(by) & 0xFFFFF);
+        l->slipped = now;
+    }
+}
 static void follow(struct io_state *s, int n) {
     struct lane *l = &s->lane[n];
     const double turn = 1099511627776.0 - fmod(1099511627776.0, l->words), f = (double)(int32_t)l->nco / TWO32 * l->fw;
-    double big = 0, before = 0, sw = 0, st = 0, sx = 0, stt = 0, stx = 0, off = 0, level = 0, now, slope;
+    static double xs[MOST], ts[MOST], as[MOST];
+    double big = 0, before = 0, sw = 0, st = 0, sx = 0, stt = 0, stx = 0, off = 0, level = 0, re = 0, im = 0, df, now, slope;
     unsigned k, got = 0, used = 0, wpc = (rd(4) >> 12) & 15;
     const uint32_t *newest;
     drain(l, n);
@@ -213,11 +236,16 @@ static void follow(struct io_state *s, int n) {
         const uint32_t *r = l->ring[(l->made - k) % RING];
         double ago = now - (double)begins(r);
         if (ago < 0) ago += turn;
-        if (ago > WINDOW * l->fw) break;
+        if (ago > WINDOW * l->fw || k > MOST) break;
         got = k;
         if ((r[0] & 0xFFFF) == l->piece) { double a = size_of(r[5], r[6]); if (a > big) big = a; }
     }
-    if (got < 4 || big < 0.3 * l->full * l->piece) { l->dark++; if (l->nudge != 0) { l->nudge = 0; steer(l, n, l->nco, (uint32_t)(int32_t)lrint(f / l->fc * TWO32)); } return; }
+    if (got < 4 || big < 0.3 * l->full * l->piece) { /* a fade: go on as before, without the creep. The PC finds the code again */
+        l->dark++;
+        if (l->nudge != 0) { l->nudge = 0; steer(l, n, l->nco, (uint32_t)(int32_t)lrint(f / l->fc * TWO32)); }
+        line_up(l, n, newest, turn, f / l->fc);
+        return;
+    }
     for (k = got; k >= 1; k--) {
         const uint32_t *r = l->ring[(l->made - k) % RING];
         double a = size_of(r[5], r[6]), t, x, e, late;
@@ -227,11 +255,21 @@ static void follow(struct io_state *s, int n) {
         t = (t + 0.5 * (l->piece - 1)) / l->fw;
         /* the phase of what came, less that of a carrier at f */
         x = atan2((double)(int32_t)r[6], (double)(int32_t)r[5]) / (2 * M_PI) + r[2] / TWO32 + 0.5 * (l->piece - 1) * (double)(int32_t)r[12] / TWO32 - f * t;
-        x = used ? x - rint(x - before) : x - rint(x);
-        before = x;
+        xs[used] = x; ts[used] = t; as[used] = a;
+        if (used && (t - ts[used - 1]) * l->fw < 1.5 * l->piece) { /* two pieces of one slot */
+            re += a * as[used - 1] * cos(2 * M_PI * (x - xs[used - 1])); im += a * as[used - 1] * sin(2 * M_PI * (x - xs[used - 1]));
+        }
         e = size_of(r[7], r[8]); late = size_of(r[9], r[10]);
-        sw += 1; st += t; sx += x; stt += t * t; stx += t * x; off += (e - late) / (e + late); level += a;
+        off += (e - late) / (e + late); level += a;
         used++;
+    }
+    /* The frequency from piece to piece first: across the slots, 256 us apart, a turn more or less is 4 kHz, and after a fade the clocks can be 2 kHz off (0.3 ppm) */
+    df = re != 0 || im != 0 ? atan2(im, re) / (2 * M_PI) / (l->piece / l->fw) : 0;
+    for (k = 0; k < used; k++) {
+        double t = ts[k], x = xs[k] - df * t;
+        x -= rint(k ? x - before : x);
+        before = x; x += df * t;
+        sw += 1; st += t; sx += x; stt += t * t; stx += t * x;
     }
     if (used < 4 || sw * stt - st * st <= 0) { l->dark++; return; }
     slope = f + (sw * stx - st * sx) / (sw * stt - st * st); /* the frequency now */
@@ -244,19 +282,13 @@ static void follow(struct io_state *s, int n) {
     if (l->nudge < -3e-6) l->nudge = -3e-6;
     steer(l, n, (uint32_t)(int32_t)lrint(slope / l->fw * TWO32), (uint32_t)(int32_t)lrint((slope / l->fc + l->nudge) * TWO32));
     l->done++;
-    if (l->keep) { /* the slots: 20 ppm move them by their margin in 0.2 s */
-        double at = now - l->rx0 - (double)((newest[0] >> 24) & 15) * l->piece - (double)(newest[0] >> 28) * l->len, period = (double)l->slots * l->len / (1 + slope / l->fc), by;
-        if (l->slipped >= 0) { double since = now - l->slipped; if (since < 0) since += turn; if (since < 2.2 * period) return; l->slipped = -1; }
-        if (at < l->aim - 0.5 * turn) l->aim -= turn;
-        l->aim += floor((at - l->aim) / period) * period;
-        by = l->aim - at;
-        if (by < -500) by += period;
-        if (fabs(by) > 25) {
-            if (by < -0.8 * l->rx0) by = -0.8 * l->rx0;
-            wr(LANE(n) + L_SLIP, (uint32_t)(int32_t)lrint(by) & 0xFFFFF);
-            l->slipped = now;
-        }
+    if (l->keep && (newest[0] & 0xFFFF) == l->piece) { /* a frame begins where the caller's code does: the sum of the rates alone would stray from there, above all in a fade */
+        double place = (double)(newest[3] >> 22) * wpc + (double)((newest[3] >> 19) & 7) - wpc / 2, by = now - l->aim;
+        if (by < -0.5 * turn) by += turn;
+        by = place - by * (1 + slope / l->fc);
+        l->aim -= by - rint(by / l->words) * l->words;
     }
+    line_up(l, n, newest, turn, slope / l->fc);
 }
 int io_busy(const struct io_state *s) { return s->lane[0].on || s->lane[1].on; }
 void io_tick(struct io_state *s) { /* the platform calls it every 4 ms or so while io_busy() */

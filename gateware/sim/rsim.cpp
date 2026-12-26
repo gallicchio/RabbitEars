@@ -38,15 +38,16 @@ static std::map<std::string, double> P = {
     {"taudis", 0.40e-6}, {"seed", 1}, {"modA0", 1}, {"modA1", 1}, {"modB0", 1}, {"modB1", 1}, {"air", 1},   // air 0: no radio at all, for speed while only the control lines matter
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
     {"leftA", 0}, {"leftB", 0},                                           // at the start only: us until the host's word count turns over (re_core.v), which takes 73 minutes from a load. 0: it was just loaded
+    {"fadefrom", 0}, {"fadeto", 0},                                       // s of true time between which nothing of the other one arrives, only noise
     {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
     {"cable", 0},  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance
     {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 40; rabbit.py takes 13 at most for true. In the transceiver's own loopback (2 in register GT) as well
 };
 
 static const uint64_t LOOP5 = 337 - 80, LOOP25 = 470 - 80;               // bits: rabbit.py's OWN, less the four words that the gateware's registers take
-static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
+static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter, from, to; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
 static void refresh() {
-    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
+    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.from = P["fadefrom"]; S.to = P["fadeto"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
     S.sig = std::sqrt(std::pow(10, P["prx"] / 10)); S.nz = std::sqrt(std::pow(10, (-174 + 10 * std::log10(FE) + P["nf"]) / 10));
     for (int k = 0; k < 2; k++) { S.gt[k] = P[std::string("gt") + char('A' + k)] > 0; S.halt[k] = P[std::string("halt") + char('A' + k)] > 0; }
     for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.place[k][l] = (int)P[std::string("place") + char('A' + k) + char('0' + l)];
@@ -205,6 +206,7 @@ struct Host {
         return w;
     }
     uint64_t wire(Host &o, Radio &s, double t) { // the sender's bit that stands on the line at the middle of each of this word's bits
+        if (t >= S.from && t < S.to) return rng() & ((1ull << W) - 1);
         double late = S.lat + S.distance / C0, T0 = o.ck.T(t - late), T1 = o.ck.T(ck.t((double)(n + 1) * Tw) - late);
         uint64_t w = 0;
         size_t nt = rng() & (noise_table.size() - 1);
@@ -216,7 +218,7 @@ struct Host {
         return w;
     }
     uint64_t receive(Radio &q, Host &o, Radio &s, double t) {
-        const double lat = S.lat, sig = S.sig, nz = S.nz;
+        const double lat = S.lat, sig = t >= S.from && t < S.to ? 0 : S.sig, nz = S.nz;
         static const double full = 0.0592;      // rms of the coded carrier's envelope: 10^(level/20), level -24.55 dB of a square wave (patterns' info.json)
         double d = S.distance + S.speed * t + 0.5 * S.accel * t * t;
         if (q.m.sw < 0.1 || q.m.ifa < 0.3) return rng() & ((1ull << W) - 1);       // the receiver is off: anything

@@ -64,7 +64,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the simulations say (2026-12-24)
 
-- **Links** (`test_link.py`): 29 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a PC that is silent for 0.3 s, a word count that turns over. Ten measurements of
+- **Links** (`test_link.py`): 31 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a PC that is silent for 0.3 s, a fade of 0.1 s, a word count that turns over. Ten measurements of
   4 ms each scatter by 0.004 to 0.04 ps rms with modules, and the result is within 20 ps of the truth, which a wrong one of the carrier's 86 ps steps would not be.
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
 - **Five faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances
@@ -77,6 +77,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
   ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 23:10). The program refuses a bitstream older than version 3.
 - **The board follows the other's clock by itself** (`t` in `rabbit_io.c`, `hand_over()` in `rabbit.py`, since 2026-12-26). Before, the PC did it over the network; with clocks as noisy as the real ones, 0.3 s of silence
   loses the link then, in the simulator as on the bench ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 2026-12-26). It takes 6 % of one core, on either board. If no command comes for 3 s the board stops sending, as before.
+- **A link outlives a fade** of up to 2 s (`PATIENCE`, `find_again()`): the board goes on at the last rate, the PC finds the code again, and it measures 20 to 160 ms after the signal is back, on the bench as in the simulator.
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
   between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
   trusted. Two like hosts: within 10 ps, no figure needed.

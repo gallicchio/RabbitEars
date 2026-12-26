@@ -359,3 +359,32 @@ asked once after each reset, and after a lost link. 12 starts in a row then: sd 
 
 **The fibre cannot carry our slots as they are.** With both ZCU102s back, the link over the fibre failed with "no mark was seen". The optical modules need time after TX_DISABLE falls: some 10 us until there is code, which is then lost again for 20 to 30 us, so a third of
 each 128 us slot is missing. Slots of 256 us were tried once and did not help at first sight. Left there: a RabbitEars module has no laser, and the comparison of copper and fibre was a check, not a need.
+
+**83 minutes of the ring** (`2026-12-26/ring/long.csv`, 06:40 to 08:03, one start of all four links every 16 s): 307 starts, 2 more had to be repeated because a Brain-1's lane lost the code while the links were being joined. Between those two the sum stands still; at each of them it jumped, because
+the places were asked anew after a lost code. Since 08:04 that is done only when a standing link is lost, not one that is being joined.
+
+| | Starts | The sum |
+|---|---|---|
+| 06:40 to 06:58 | 65 | 0.6 ps, sd 1.0 ps |
+| 06:58 to 07:54 | 207 | 7.3 ps, sd 1.0 ps; its quarters 7.5, 7.2, 7.2, 7.4 |
+| 07:54 to 08:03 | 35 | -8.1 ps, sd 1.0 ps |
+
+### A link outlives a fade (06:50 to 08:10)
+
+A moving antenna has moments without a signal. Until now the first look without a code ended the link, and joining takes 2 s. Mended, in the simulator first (`fadefrom`, `fadeto`; cases fade-air and fade-cable in `test_link.py`), then on the boards. What was wrong, in the order found:
+- **The program gave up at once.** Now it waits up to 2 s (`PATIENCE`), and the board goes on at the last rate and keeps the slots in line.
+- **After 0.2 s and more the code is no longer where it was.** The PC looks at all places of the code in one recording (`find_again()`, the joining's own search) and puts the copy there. A search in small steps on the board was tried first and was too slow.
+- **The frequency came back wrong by one turn a slot,** 4 kHz, when the clocks' rates had changed by 0.3 ppm meanwhile. The copy then stood 0.3 chips off its middle for good. The board now takes the frequency from piece to piece within a slot first.
+- **Wrong carrier steps, fade or no fade:** with clocks as noisy as a Brain-1's, 2 of 480 simulated measurements stood on the wrong one of the carrier's 86 ps steps. The code's time came from a line of its own and missed the clocks' wandering by 17 to 22 ps rms. It is now taken as the carrier's time plus
+  the mean difference of the two, in which the clocks fall out: 7 to 11 ps rms, and 0 of 480 wrong. A step needs 43.
+
+Simulated clocks here are noisier than the real ones: over 0.2 s they run apart 2.3 times as far.
+
+| Fades | Lost | Measuring again after the signal is back |
+|---|---|---|
+| Simulator, 0.3 to 1.2 s, modules and cable, 32 fades | 0 | 16 to 61 ms |
+| ZCU102 1 to Brain-1 B, 0.1 to 1.5 s, 49 fades | 0 | 45 to 99 ms, at most 150 ms |
+| Brain-1 A to Brain-1 B, 0.1 to 1.5 s, 40 fades | 0 | 61 to 135 ms, at most 163 ms |
+
+On the boards both senders were told to send nothing for that time (`2026-12-26/fade.py`); a cable has no weak signal, only one or none. The flight time was the same before and after within 2 to 7 ps rms. All 31 simulated links and the 109 faults pass.
+

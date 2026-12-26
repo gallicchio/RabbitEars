@@ -1116,3 +1116,12 @@ You asked the BenchRF session for a list of parts to buy and have sent to the la
 - **A reset moves the sum by tens of picoseconds** (sd 9 ps for the receivers alone, 18 ps for everything). So a calibration holds only until the next reset.
 - That is the boards and cables alone. The radio comes on top.
 - ZCU102 1 to Brain-1 B also ran for 43 minutes without a loss, steady to 0.30 ps. A three-hour run of the whole ring is going.
+
+### A link that survives a fade (2026-12-26, 06:50 - 08:15)
+
+- **A short loss of signal no longer ends a link.** A moving antenna will have such moments. Before, the link was given up at once and took 2 s to rejoin. Now both ends carry on for up to 2 s and find each other again.
+- **On the real boards, 89 fades made on purpose, 0.1 to 1.5 s long, lost no link.** Measuring was back within 0.16 s each time.
+- **Fewer wrong readings:** with noisy clocks, about 1 simulated reading in 240 was off by a whole carrier step, 86 ps. The coarse time is now taken relative to the fine one, and none of 480 is.
+- **The ring of four boards held to 1 ps rms for 56 minutes.** A six-hour run with the new version is going.
+- All 31 simulated links and 109 fault tests pass.
+
