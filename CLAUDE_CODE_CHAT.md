@@ -1132,3 +1132,11 @@ The ECP5 session noticed that `docs/HOST_REQUIREMENTS.md` did not name the count
 ### ZCU102 2 is lent to CostasLink-FMC from 11:00 (2026-12-26, 08:20)
 
 The big-plans session asked for a bare ZCU102 for about an hour, to measure a time stamper. It gets ZCU102 2 from 11:00; the ring run ends then instead of about 14:00. It would also like to drive a few pins of an FMC connector, but only if J4 and J5 are empty. No card's EEPROM answers on either connector of either board. A card or cable without one would not show, so Jason has to look.
+
+## Prompt 34 (2026-12-26, about 08:25)
+
+FMCs are all empty on both boards.
+
+## Response 34 2026-12-26 08:25 - 08:27 Claude Opus 5.6
+
+Thank you. I've told the big-plans session, so its pin test on ZCU102 2 can go ahead. It gets the board at 11:00, once I've stopped our program there. The ring of four links keeps running until then.
