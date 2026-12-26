@@ -1152,3 +1152,12 @@ No objection
 ## Response 35 2026-12-26 08:35 - 08:35 Claude Opus 5.6
 
 Good, then the test goes ahead as planned. I'll pass that on when I hand ZCU102 2 over at 11:00.
+
+### What the DroneChirp boards want from the module tests (2026-12-26, 08:30 - 09:08)
+
+The big-plans session says that the next DroneChirp-ECP5 board waits for our modules to be measured over the air. It may carry one in a cage, or the radio's chips directly.
+
+- **The bring-up plan has a new section 6b:** one module's distance against a tape while it moves, the level of reflections, and two stations measuring each other over the ground. Several stations answering in turn does not fit yet: it needs new gateware.
+- **A new document, `docs/COPY_ONTO_A_BOARD.md`,** says what a copy can take over. The 5.8 GHz lines come out within 0.2 ohm on the other board's stack (computed). The antenna jack and the loops under a cover must be solved again.
+- **Parts:** only the limiter really has to be replaced. TI's ONET1151P is the nearest, and untried. TDK marks one filter type and the mixer's balun "not recommended for new design", but both were still well stocked on 2026-12-23. The antenna filter carries no such mark.
+- **An ECP5 board of its own needs less than our host rule H4 asks:** the returned signal only has to reach an LVDS input, not the transceiver's receiver too.

@@ -130,6 +130,21 @@ So on every module, once, with two probes: **RX_ON (U502 pin 4) against TX_ON (R
 3. **Change the cable's length** by a known amount. The difference must not move; the sum must.
 4. Then two clocks, two antennas, two rooms, and last something that moves.
 
+## 6b. Over the air: the number that other boards wait for
+
+DroneChirp-ECP5's next revision is not drawn before this is known (2026-12-26). Its tables rest on 1.6 mm of error in one range, which is 5.3 ps, assumed and never measured. The FCC's conditions ([`PLAN.md`](../PLAN.md), section 8, item 10)
+come first. 1 mm is 3.34 ps. A wrong carrier step is 25.8 mm and cannot be mistaken for anything else.
+
+| Step | How | What comes out |
+|---|---|---|
+| Range against a tape | one antenna on a slide, 5 mm steps over 300 mm; then on a pole at 2, 5, 10 and 20 m. The first place takes out the constant of cables and modules | the error of one range, mm rms, and any slope with distance |
+| The same while it moves | the pole carried slowly, back to marks | whether moving adds an error |
+| Reflections | the slide again: a reflection shows as a ripple along it, 26 mm long when the reflector stands in line, longer from the side. Then a metal sheet beside the path, and other heights | their level, dB below the direct signal |
+| Two stations over the ground | both on poles at 1, 2 and 3 m, 10 to 50 m apart, for an hour | the offset from the tape, and how still it stays |
+| Several stations answer in turn | **new gateware:** a lane follows one other end today. The moving end needs an oscillator and a copy of the code for each station. Four modules make one end and three stations | whether a round costs as little as simulated |
+
+**Keep a list of what was changed on a module,** part, value or copper, in `bringup/BRINGUP_LOG.md`: a copy starts from it ([`COPY_ONTO_A_BOARD.md`](COPY_ONTO_A_BOARD.md)).
+
 ## 7. The shell
 
 - Empty, in a spare cage: in and out ten times, a firm pull on the nose, out with the strip (`mech/ORDER.md`).

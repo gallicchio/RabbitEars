@@ -57,6 +57,7 @@ any other host must give.
 | what was sent to the factory | [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md) |
 | the milled shell | [`mech/ORDER.md`](mech/ORDER.md) |
 | switching it on for the first time | [`docs/BRINGUP.md`](docs/BRINGUP.md) |
+| putting this radio onto another board | [`docs/COPY_ONTO_A_BOARD.md`](docs/COPY_ONTO_A_BOARD.md) |
 | gateware, simulator and the bench's command line | [`gateware/README.md`](gateware/README.md) |
 | the 5.8 GHz copper, solved as laid | [`sim/field/README.md`](sim/field/README.md) |
 | what outside reviewers found | [`design_reviews/README.md`](design_reviews/README.md) |
