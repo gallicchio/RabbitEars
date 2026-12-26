@@ -416,4 +416,19 @@ The ring ran again with a start every 2.5 s (`2026-12-26/ring/deaf.csv`), and at
 - **The proof: the ring ran 1006 starts in 32 minutes, one every 2 s, and lost no code** (`2026-12-26/ring/mended.csv`, 12:00 to 12:33). Before the change it was 7 of 1172; at that rate about 6 would have come, and none at all has a probability of 0.25 %. The sum: -27.49 ps, 0.90 ps rms from start to start.
   It was -17.4 ps before ZCU102 2 was loaded again at 12:00; a load resets senders and receivers, and that moves the sum by some tens of picoseconds, as before.
 - **Not seen from its beginning:** the buffers of the real losses were too short for that.
-- **Open:** 3 of about 4000 joinings failed at the first try (twice "nothing heard", once "did not pull in"). The program repeats them, the sum does not mind.
+- 3 of about 4000 joinings failed at the first try (twice "nothing heard", once "did not pull in"). The program repeats them, the sum does not mind. Next section.
+
+### One joining in 2200 failed at the first try (12:33 to 13:25)
+
+All four links were joined again and again, 20 minutes at a time, and at a failure each side looked again at once. The joinings in which another program on the same board began or ended do not count: that stops the senders of both lanes for a moment, by design.
+
+| | joinings | "nothing heard" | "did not pull in" |
+|---|---|---|---|
+| before | 20171 | 7 | 2 |
+| after the change | 19885 | 0 | 0 |
+
+- **"Nothing heard":** the listener looks for the caller's code in recordings of one code length (32 us) and does not know the slots yet. Of 6000 looks on two links 47 % fell into a gap; which ones depends only on the place in the 256 us of a pair of slots. It gave up after 12. The looks sometimes keep step with
+  the slots: 12 and more in a row fell into gaps four times in the 6000, by chance it would have been 0.4 times.
+- **"Did not pull in":** the first line of both failures has an impossible frequency, 272 and 276 ppm, where the clocks are 10 and 22 ppm apart. The frequency comes from how far the code ran between two looks. A look that catches only the end of a slot knows the place well (none of 3200 was wrong) but the frequency only to one
+  or two steps of 15.6 kHz, and with 120 ms between the looks that is enough to miscount one code length on a cable (83 ppm a step at 187.5 MHz). With modules a step is 2.7 ppm, so there it would hardly happen.
+- **Mended in `acquire()`:** up to 40 looks; the waits between them go over the whole pair of slots; the frequency from the stronger one of the two looks; and a new first look when more than 60 ms lie between the two.
