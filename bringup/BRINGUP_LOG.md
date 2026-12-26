@@ -306,7 +306,7 @@ a double that holds hours in seconds has no picoseconds left.
 
 - After a pause the program is late a second time: the FPGA keeps 512 records (8 ms on the ZCU102, 33 ms on the Brain-1) and then takes no more, so the first look after a pause sees the pause's beginning.
 - This also fits the lost codes of 2026-12-25 with four links driven by one PC, where each lane has to wait for the others. Not tried again yet.
-- **Where the pauses come from:** most last 250 ms, the 200 ms after which Linux sends a lost packet again and the program's usual 50. This PC's network card does count damaged frames (135 in 3 days), but not at the moments of the late answers (`rabbit_io` asked by itself for 40 minutes from 05:18 on).
+- **Where the pauses come from:** most last 250 ms, the 200 ms after which Linux sends a lost packet again and the program's usual 50. This PC's network card does count damaged frames (135 in 3 days), but not at the moments of the late answers: in 40 minutes from 05:18 on, ZCU102 2 gave 182582 answers, 9 of them 208 to 211 ms late, none of those with a damaged frame; the 2 damaged frames of that time delayed nothing. Where the packets get lost is not known.
 
 **Modules would lose it the same way:** these are the hosts' own clocks. So the board has to follow the code itself, and not the PC over a network.
 
