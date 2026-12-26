@@ -10,7 +10,7 @@
  *   p LANE N PHI AT DRIFT  put the lane's copy of the code in its place: at word count AT it should have stood at word (AT + PHI) mod N of the code, and it moves
  *                          by DRIFT words a word against this clock. Done here because a millisecond on the network is 5 words at 20 ppm; PHI, AT, DRIFT decimal.
  *                          The word count begins again at 0 after the last whole code below 2^40 (re_core.v), and any of the moments here may lie behind that
- *   d LANE MAX             the newest records since the last d, MAX of them at most (0: none, all are forgotten): 12 words from the lane's buffer, then the carrier's
+ *   d LANE MAX [1]         the newest records since the last d, or with 1 also those handed out before, MAX of them at most (0: none, all are forgotten): 12 words from the lane's buffer, then the carrier's
  *                          and the code's rate (L_NCO, L_INC) that held while the record was made. A record during which one of them changed has 0 words
  *   n LANE NCO INC         both rates at once
  *   t LANE PIECE N FC FW SLOPE FULL ...   from now on this program follows the sender's clock by itself, every 4 ms, from the rates that stand: records of PIECE words
@@ -57,7 +57,7 @@ void wait_us(unsigned us);
 int i2c_dev(int lane, int addr, const uint8_t *w, int nw, uint8_t *r, int nr); /* -2: use the gateware's pins */
 
 /* what the program keeps of a lane: its last records, which outlive the gateware's 512 (8 ms at 5 Gb/s), and how it follows the sender */
-#define RING 4096u
+#define RING 16384u
 #define REC 14
 struct lane {
     uint32_t ring[RING][REC];
@@ -199,6 +199,7 @@ static uint64_t begins(const uint32_t *r) { return r[1] | (uint64_t)((r[0] >> 16
 static double size_of(uint32_t re, uint32_t im) { return hypot((double)(int32_t)re, (double)(int32_t)im); }
 #define TWO32 4294967296.0
 #define WINDOW 5e-3 /* s: the newest records that say where the clocks are now */
+#define HOLE 1e-3   /* s: no window reaches over a gap this long, left when the program was held up and the gateware's buffer ran over: a turn could be lost in it unseen */
 #define SPAN 10e-3  /* s: in which the copy of the code is brought back to its middle */
 #define MOST 1024   /* records that the window can hold */
 static void line_up(struct lane *l, int n, const uint32_t *newest, double turn, double drift) { /* the slots: 20 ppm move them by their margin in 0.2 s, code or no code */
@@ -226,7 +227,7 @@ static void follow(struct io_state *s, int n) {
     struct lane *l = &s->lane[n];
     const double turn = 1099511627776.0 - fmod(1099511627776.0, l->words), f = (double)(int32_t)l->nco / TWO32 * l->fw;
     static double xs[MOST], ts[MOST], as[MOST];
-    double big = 0, before = 0, sw = 0, st = 0, sx = 0, stt = 0, stx = 0, off = 0, level = 0, re = 0, im = 0, df, now, slope;
+    double big = 0, before = 0, sw = 0, st = 0, sx = 0, stt = 0, stx = 0, off = 0, level = 0, re = 0, im = 0, last = 0, df, now, slope;
     unsigned k, got = 0, used = 0, wpc = (rd(4) >> 12) & 15;
     const uint32_t *newest;
     drain(l, n);
@@ -236,7 +237,8 @@ static void follow(struct io_state *s, int n) {
         const uint32_t *r = l->ring[(l->made - k) % RING];
         double ago = now - (double)begins(r);
         if (ago < 0) ago += turn;
-        if (ago > WINDOW * l->fw || k > MOST) break;
+        if (ago > WINDOW * l->fw || k > MOST || ago - last > HOLE * l->fw) break;
+        last = ago;
         got = k;
         if ((r[0] & 0xFFFF) == l->piece) { double a = size_of(r[5], r[6]); if (a > big) big = a; }
     }
@@ -294,6 +296,25 @@ int io_busy(const struct io_state *s) { return s->lane[0].on || s->lane[1].on; }
 void io_tick(struct io_state *s) { /* the platform calls it every 4 ms or so while io_busy() */
     int n;
     for (n = 0; n < 2; n++) if (s->lane[n].on) follow(s, n);
+}
+
+#ifdef SIMULATED /* there wait_us() keeps the boards going, and nothing else takes time */
+#define steady(s) (void)(s)
+#else
+#include <time.h>
+static struct timespec ticked;
+static void steady(struct io_state *s) { /* io_tick() when it is due. To be called wherever this program is busy for more than a millisecond: held up for 90 ms by a long answer, a Brain-1 lost the code (2026-12-26) */
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    if ((t.tv_sec - ticked.tv_sec) * 1000000000LL + (t.tv_nsec - ticked.tv_nsec) > 3500000) { io_tick(s); ticked = t; }
+}
+#endif
+static char *hex(char *p, uint32_t v) { /* " %x", ten times as fast: a Brain-1 took 90 ms for 4096 records */
+    int k = 28;
+    *p++ = ' ';
+    while (k && !(v >> k)) k -= 4;
+    for (; k >= 0; k -= 4) *p++ = "0123456789abcdef"[v >> k & 15];
+    return p;
 }
 
 /* ---- one command */
@@ -394,22 +415,30 @@ void io_line(struct io_state *s, char *line, FILE *out) {
     }
     case 'd': {
         struct lane *l;
-        uint64_t from;
-        v[0] = DEC(0) & 1; v[1] = DEC(RING);
+        uint64_t from, to;
+        v[0] = DEC(0) & 1; v[1] = DEC(RING); v[2] = DEC(0);
         l = &s->lane[v[0]];
         drain(l, (int)v[0]);
         if (v[1] > RING) v[1] = RING;
         from = l->made - l->given > v[1] ? l->made - v[1] : l->given;
-        fprintf(out, "%u", (unsigned)(l->made - from));
-        for (; from < l->made; from++) for (k = 0; k < REC; k++) fprintf(out, " %x", l->ring[from % RING][k]);
-        l->given = l->made;
+        if (v[2]) from = l->made > v[1] ? l->made - v[1] : 0; /* also those that were handed out before */
+        to = l->made; /* more may come while they are printed */
+        if (v[2] && to - from > RING - 2048) from = to - (RING - 2048);
+        fprintf(out, "%u", (unsigned)(to - from));
+        for (; from < to; from++) {
+            char text[REC * 9], *p = text;
+            for (k = 0; k < REC; k++) p = hex(p, l->ring[from % RING][k]);
+            fwrite(text, 1, (size_t)(p - text), out);
+            if (from % 32 == 0) steady(s);
+        }
+        l->given = to;
         fprintf(out, "\n");
         return;
     }
     case 's':
         v[0] = DEC(0);
 #ifndef SIMULATED /* there wait_us() itself keeps both boards going */
-        for (; io_busy(s) && v[0] > 5000; v[0] -= 4000) { wait_us(4000); io_tick(s); }
+        for (; io_busy(s) && v[0] > 5000; v[0] -= 4000) { wait_us(4000); steady(s); }
 #endif
         wait_us((unsigned)v[0]);
         break;
@@ -474,7 +503,7 @@ int main(int argc, char **argv) {
     static char buf[1 << 16];
     static struct io_state s;
     struct pollfd p = {0, POLLIN, 0};
-    struct timespec t, last, tick;
+    struct timespec t, last;
     size_t have = 0;
     int fd;
     if (argc < 3 || (!strcmp(argv[2], "mux") && argc < 6)) { fprintf(stderr, "usage: rabbit_io BASE gpio | mux ADDR CH CH\n"); return 2; }
@@ -490,7 +519,7 @@ int main(int argc, char **argv) {
     signal(SIGINT, on_signal); signal(SIGTERM, on_signal); signal(SIGHUP, on_signal); signal(SIGPIPE, on_signal);
     io_leave(&s);
     printf("rabbit_io 4\n"); fflush(stdout);
-    clock_gettime(CLOCK_MONOTONIC, &last); tick = last;
+    clock_gettime(CLOCK_MONOTONIC, &last); ticked = last;
     while (!leaving) {
         int e = poll(&p, 1, io_busy(&s) ? 4 : 50);
         clock_gettime(CLOCK_MONOTONIC, &t);
@@ -511,8 +540,7 @@ int main(int argc, char **argv) {
             last = t;
         }
         if (t.tv_sec - last.tv_sec < 3) io_feed(&s);
-        clock_gettime(CLOCK_MONOTONIC, &t);
-        if ((t.tv_sec - tick.tv_sec) * 1000000000LL + (t.tv_nsec - tick.tv_nsec) > 3500000) { io_tick(&s); tick = t; }
+        steady(&s);
     }
     io_leave(&s);
     return 0;

@@ -374,7 +374,7 @@ class Lane:
         """Frequency and place of the code from what came in since the last look, and both put right. No lane that hears the other may be left alone for more than some 50 ms: the clocks
         of two Brain-1s wander by 0.1 ppm in that time (measured 2026-12-25), and the code goes with them, 32 ns a chip. It also brings the copy to the middle: place() leaves it up to half a word off, by
         chance; one percent of error in SLOPE is then 40 ps at 2.5 Gb/s, a different figure after every start, and the carrier's step is chosen by it. False if there was too little to judge by."""
-        r = self.records(4096) if r is None else r
+        r = self.records(128) if r is None else r                      # 64 are looked at. 4096 held the board's program up for 90 ms, and the code was lost meanwhile (Brain-1, 2026-12-26)
         r = r[r["words"] == self.piece][-64:]
         if len(r) < 4:
             return False
@@ -431,9 +431,9 @@ class Lane:
         if not a.startswith("ok"):
             raise Fault("lane %d: the code could not be put in its place: %s" % (self.n, a))
 
-    def records(self, limit=512):
-        """What the correlators have finished, as a structured array."""
-        return self.parse(self.h.link.cmd("d %d %d" % (self.n, limit)))
+    def records(self, limit=512, again=False):
+        """What the correlators have finished, as a structured array. again: also what was handed out before, up to 16384 of the newest: to see afterwards how a code was lost."""
+        return self.parse(self.h.link.cmd("d %d %d%s" % (self.n, limit, " 1" if again else "")))
 
     def parse(self, answer):
         v = answer.split()

@@ -18,7 +18,7 @@ def reset(h,v):
 def where(ln):
     "a lane that hears nothing: where the other one's code really is, against the lane's own copy of it"
     try:
-        r=ln.records(512); h=ln.h; copy=(r["place"][-1]-r["count"][-1])%h.N; f=float(r["turn"][-1])*h.fw; done=ln.take_back(); m=ln.search(span=16e3,centre=f); copy+=f/h.fc*(m["at"]-r["count"][-1])
+        r=ln.records(16384,again=True); h=ln.h; np.savez("%s_loss_%s_%d.npz"%(name[:-4],time.strftime("%H%M%S"),ln.n),r=r,fw=h.fw,fc=h.fc,N=h.N,wpc=h.wpc,piece=ln.piece,full=ln.full,slope=ln.slope); copy=(r["place"][-1]-r["count"][-1])%h.N; f=float(r["turn"][-1])*h.fw; done=ln.take_back(); m=ln.search(span=16e3,centre=f); copy+=f/h.fc*(m["at"]-r["count"][-1])
         return "%s lane %d: its copy at %+.2f kHz, the code %+.1f kHz from there and %+.0f words of %d off it (%.0f dB); board's loop: %s steps, %s without code"%(
             "ZCU102" if h.rate==5e9 else "Brain-1",ln.n,f/1e3,(m["f"]-f)/1e3,(m["phi"]-copy+h.N/2)%h.N-h.N/2,h.N,m["snr"],*(done or ("-","-")))
     except Exception as e: return "lane %d: not found out: %r"%(ln.n,e)
@@ -42,7 +42,7 @@ def work(i,out,ready,together,bad,here):
             ra,rb=ra[ra["words"]==x.piece],rb[rb["words"]==y.piece]
             try: m=rabbit.two_way(x,y,ra,rb,pair); pair=m["ta"],m["t"]; out[i].append((x,y,ra,rb,pair,m["diff"],m["path"],round(x.late*x.h.rate),round(y.late*y.h.rate)))
             except rabbit.Unheard as e:                                                                      # the start is repeated, as before a fade was let pass
-                raise rabbit.Fault("round %d: %s; levels %.2f %.2f; %s"%(k,e,rabbit.level(x,ra),rabbit.level(y,rb),"; ".join(where(ln) for ln,r in ((x,ra),(y,rb)) if rabbit.level(ln,r)<.4)))
+                raise rabbit.Fault("round %d: %s; levels %.2f %.2f; %s"%(k,e,rabbit.level(x,ra),rabbit.level(y,rb),"; ".join(where(ln) for ln in (x,y))))
             except rabbit.Missed: out[i].append(None)
             x.track(ra); y.track(rb); y.keep(rb)
     except Exception as e: bad.append("%s to %s: %r"%(*[s.split(":")[0]+s[-2:] for s in LINKS[i]],e)); ready[i].set(); together.abort()

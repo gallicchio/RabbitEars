@@ -399,4 +399,15 @@ Each time the link between the two Brain-1s, once also the two others that end i
 - **Mended:** `two_way()` refuses (`Unheard`) when a lane hears less than 0.4 of the level it is used to, whoever asks. New cases deaf-cable and deaf-air in `test_link.py`; on the two Brain-1s with the senders stopped it refused three times of three. The ring's program repeats such a start and writes down where the code
   really is.
 - **A lost code no longer moves the ring's sum.** The 20 starts before and the 20 after each of the five agree within 0.6 ps; in `long.csv` the sum jumped by 7 and 15 ps at such moments. So asking for the receivers' places only once after a reset is right.
-- Open: why a Brain-1's lane loses the code in one start of 150.
+- Why a Brain-1's lane loses the code in one start of 150: next section.
+
+### The board's program was held up by our own question (11:33 to 12:05)
+
+The ring ran again with a start every 2.5 s (`2026-12-26/ring/deaf.csv`), and at a loss wrote down where the code was. Start 236 failed: the other one's code was there at full strength (28 dB) and at the right frequency, but the lane's copy stood 18 words (144 ns) off it. The sum before was -17.39 ps, after it
+-17.20 ps: a repeated start does not move it any more. A second loss was 11 words off, and the frequency at which the board had stopped steering was about 150 Hz wrong.
+
+- **What a healthy start shows as well:** some 100 ms after the hand-over the board's program stood still for 84 to 92 ms (seen in three buffers of two starts), and then the copy was 1.2 to 1.8 words off, the level down to 0.76. Four words are a chip.
+- **Why:** `track()` asked for up to 4096 records and looks at 64. Printing them took a Brain-1 that long, and it does one thing at a time. In the ring two such programs share a Brain-1, so it takes longer still; a ZCU102 is faster and never lost a code this way.
+- **Mended:** `track()` asks for 128; the board prints ten times as fast and goes on steering while it prints; and the 5 ms from which it takes the frequency no longer reach over a gap in the records, in which a whole turn could be lost unseen.
+- **After it,** on the Brain-1 pair, three starts: no gap over 2.8 ms after the hand-over, and the copy within 0.07 words of its middle in the one looked at step by step.
+- **Not seen from its beginning:** the buffers of the two real losses were too short for that. The proof is the ring without a loss, `ring/mended.csv`.
