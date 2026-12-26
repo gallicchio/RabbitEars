@@ -1060,3 +1060,7 @@ I haven't used the ECP5 board, so the ECP5 session is the one to ask about it.
 - **ZCU102 1** was completely dead after the JTAG loads: no network, no console, no emergency keys. Its power had to be cut. Its card is fine.
 - **Open:** with four links driven by one PC, the link between the two Brain-1s often lost its partner's code. With two at a time it did not, in 14 starts. Most likely the PC gets round to it too late; not proved.
 - **Boards tonight:** the ECP5 session has ZCU102 1 and Brain-1 B for a long run, big-plans has ZCU102 2 and Brain-1 A until 19:00.
+
+### What stopped Linux on the ZCU102s (17:16 - 17:19)
+
+It was CERN's White Rabbit design, not JTAG: the ECP5 session loaded it from a healthy Linux on ZCU102 1, and Linux was gone at once. Likely cause, not proved: that design doesn't contain the ZCU102's processor block. My designs do, and have never done this. Until that is settled, it is loaded only after a clean shutdown.

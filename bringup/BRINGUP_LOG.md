@@ -212,5 +212,6 @@ each board delay differently. A sender or receiver that comes out of a reset at 
 ### Lent to the ECP5-white-rabbit session, 15:52 to 17:00
 
 It ran CERN's White Rabbit design on both ZCU102s over the 3 m cable (they lock; the round trip came back within 16 ps over six reloads), and its own core on the Brain-1s against CERN's node over the 1 m cable (they lock, whichever leads).
-**After its loads over JTAG, Linux answered on neither ZCU102.** ZCU102 2 had to be cut off without a clean shutdown: its root and the old system on partition 4 check clean, the boot partition had only its "not closed" mark. ZCU102 1 answered neither on its console nor to the kernel's emergency keys, and was cut off too; its system partition mounted without a repair, its boot partition had the same mark. Not explained.
-Loads with `fpgautil` from Linux have not done that in dozens of times.
+**After its loads over JTAG, Linux answered on neither ZCU102.** ZCU102 2 had to be cut off without a clean shutdown: its root and the old system on partition 4 check clean, the boot partition had only its "not closed" mark. ZCU102 1 answered neither on its console nor to the kernel's emergency keys, and was cut off too; its system partition mounted without a repair, its boot partition had the same mark.
+**It is that design, not JTAG:** at 17:15 the ECP5 session loaded it with `fpgautil` from a healthy Linux on ZCU102 1, and Linux was gone at once. Our own designs have done that in none of dozens of loads. A likely cause, not proved: CERN's
+design does not contain the processor block (PS8), ours does. So a ZCU102 design without that block is loaded only after a clean shutdown.
