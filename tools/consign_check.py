@@ -2,6 +2,7 @@
 """Which parts must be bought elsewhere and sent to JLCPCB for the next order? For ~/pcbs/CONSIGNMENT.md: run this before anything on that list is bought.
 
     python3 tools/consign_check.py [modules]        without a number: PLANNED below, or what 4 would need if nothing is planned
+    python3 tools/consign_check.py --lab            what Jason buys for the lab and solders himself (~/pcbs/BUY_FOR_LAB.md). Asks nobody. Exit 3: still to buy, 0: nothing
 
 Reads the design itself (gen/circuit.py), asks JLCPCB for the stock now (half a minute at most), changes nothing in the design. Exit code 0: buy nothing; 1: something must be sent
 in; 2: no answer. A part counts as short when JLCPCB can sell fewer than the modules and its spares take. Parts soldered on by hand are not JLCPCB's business and are left out.
@@ -19,6 +20,8 @@ import circuit                                                          # noqa: 
 import jlc_api as J                                                     # noqa: E402
 
 PLANNED = 0                                                             # modules that Jason wants beyond the orders in mfg/jlcpcb_order. 2026-12-24: none
+ORDERED = 4                                                             # modules with parts on them that were ordered: 2026-12-24, two panels of two
+LAB_BOUGHT = {}                                                         # maker's number: pieces that Jason has bought for the lab
 SENT = {}                                                               # code: pieces of ours at JLCPCB, or on the way there
 OTHER = {"C35740": "C354450"}                                           # the same chip under another code: SN74LVC1G14DCKR, on the small reel ...DCKT
 HAND = {"J2"}                                                           # as in mfg/make_release.py
@@ -30,7 +33,23 @@ def can_sell(p):
     return max(0, min(int(p[k]) for k in ("stockCount", "canPresaleNumber") if p.get(k) is not None))
 
 
+def lab():
+    need = collections.Counter()
+    for ref, p in circuit.build().parts.items():
+        if ref in HAND:
+            need[p.type.mpn] += ORDERED
+    todo = {m: k + SPARES for m, k in need.items() if LAB_BOUGHT.get(m, 0) < k}
+    for m, k in todo.items():
+        print("STILL TO BUY  %s: %d for %d modules, with %d spare" % (m, k, ORDERED, SPARES))
+    if not todo:
+        print("NOTHING TO BUY: the jacks are bought")
+    print("The shell's parts and the measuring gear are not in the circuit: mech/ORDER.md, docs/BRINGUP.md sections 5 and 6")
+    return 3 if todo else 0
+
+
 def main():
+    if "--lab" in sys.argv[1:]:
+        return lab()
     asked = len(sys.argv) > 1
     n = int(sys.argv[1]) if asked else PLANNED or 4
     need = collections.defaultdict(list)

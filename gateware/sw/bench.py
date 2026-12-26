@@ -37,7 +37,8 @@ def start(a="5", b="5", log=print, att=0, lanes=((0,), (0,)), **scene):
 def truth(sim, t_b):
     """a's word clock reading less b's, s, at the moment when b's reads t_b; and the two clocks' word 0."""
     ba, bb = (float(v) for v in sim.cmd("! get base").split())
-    return float(sim.cmd("! at %.17g" % (t_b + bb))) - ba - t_b
+    x = t_b + bb
+    return float(sim.cmd("! at %.17g" % x)) - x + (bb - ba)
 
 
 def run(n=12, frames=2, log=print, cal=0.0, one=None, **kw):

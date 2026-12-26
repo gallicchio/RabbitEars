@@ -256,6 +256,35 @@ met the simulator and both boards exactly at the first try, and a single bit cha
 ZCU102 2 to Brain-1 A over the 2 m cable, one start, 85200 two-way measurements in 43 minutes (`long/longrun.py`, `long/look.py`):
 - **The flight time stays put:** 139.194 ns, every 10 s median within 3.3 ps, sd 0.63 ps, which is about what the scatter of the single measurements gives. Means over 30 s wander by 0.35 ps, over 1 min by 0.26, over 5 min by 0.04.
 - The chips' temperatures moved by 3.6 K (ZCU102) and 0.7 K (Brain-1), too little to say more than: less than 0.2 ps/K and less than 0.9 ps/K. The run over a night will tell more.
-- **The link was never lost,** although the PC twice left a lane without a look for more than 0.2 s, once for 0.45 s. So a late PC alone does not lose this link; the losses of the afternoon were between the two Brain-1s, and what loses those is still open.
+- **The link was never lost,** although the PC twice left a lane without a look for more than 0.2 s, once for 0.45 s. The losses of the afternoon were between the two Brain-1s, and what loses those is still open.
 - This is the flight time over a cable within one start. Between starts it moves by up to 26 ps (above), and the clocks' difference is another matter: the ring says what is known of it.
 
+### The first run over a night, 20:51 to 23:12: every link fails from 73 minutes on, and why
+
+The same two lanes again (`long/Z2_A_night.csv`, `.txt`). Good until 22:04: 171900 measurements in 1.21 h, flight time 139.184 ns, sd 0.51 ps, means over 5 min wander by 0.10 ps. One loss in that time, at 21:07:27, when the PC had left
+both lanes alone for 0.24 and 0.26 s; joined again after 2 s. (Gaps up to 0.45 s did no harm in the evening, so such a gap can lose this link but need not.)
+
+**At 22:04:10 the link was lost and did not come back:** 161 times "lane 0 did not pull in"; eight starts that seemed to work were lost within seconds or, once, gave nonsense for 100 s.
+
+**The cause is ours, in gateware and program, and has nothing to do with the cable.** The gateware's word count had 40 bits, which last 4398.05 s at 250 MHz. The code table runs beside the count, 8000 words long, and everything that is measured supposes that the code
+stands at the count modulo 8000. 2^40 is 3776 words more than whole codes. So from the first overflow on, the receiver's copy of the code was put 3776 words beside its place. Measured on ZCU102 2 before anything was touched, in its own loopback:
+
+| | Code against count |
+|---|---|
+| 69 minutes after the overflow | 84817 bits |
+| after a reset of everything, which starts both from 0 | 334 bits |
+| difference | 84483 bits |
+| expected, (8000 - 3776) words of 20 bits | 84480 bits, and up to 19 for the receiver's new place |
+
+Brain-1 A, with half the word clock, had 5 minutes left and still read 463 bits as always. **With modules it would have been the same:** any session longer than 73 minutes (147 between two Brain-1s) would have failed until the next load. Nothing had
+shown it, because every simulation lasts 0.2 s and the longest run before had 43 minutes.
+
+**Mended:** the count turns over at 2^40 - 3776 = 1099511624000 words, whole codes for both rates; the program counts on past it; the program on the board takes a place that lies beyond it. The sums in `two_way()` now begin at the last whole code, because
+a double that holds hours in seconds has no picoseconds left.
+- Simulator: 22 pairs of moments between 4 and 125 ms after the start for the two overflows, from joining to the last measurement, all right. (Two more pairs, at 1 to 1.5 ms, came before the program's first look at the count; the link was right there too, but
+  the clocks' difference is then a whole turn from what the test expects.) Four cases like these are now in `test_link.py`; three of them were tried with the old count and fail, one with "lane 0 did not pull in".
+- `tb_rest.v` runs across it and finds a count that turns over one word late.
+- Both bitstreams meet timing (0.973 ns ZCU102, 0.283 ns Brain-1); 24000 transmitter resets on each board damaged no memory.
+- **On the boards:** loaded on ZCU102 2 and Brain-1 A at 23:35, the run started again at 23:39 (`long/Z2_A_night2.csv`). ZCU102 2's count turned over at 00:52:06, and the link went on: no loss, 139185.7 ps in the 10 s around it, 139185.9 and 139185.8 in the
+  next two, with 0.5 ps of scatter from line to line. Still to come in that run: three more turnovers of ZCU102 2 and two of Brain-1 A. Afterwards a new program has to join on boards whose count has turned over, which is what failed.
+- Vivado's transceiver models, whole tops: ZCU102, both halves, and Brain-1 at 3170 and 3270 ps, 0 errors.

@@ -31,6 +31,8 @@ tolerance only where the drawing shows it.
 
 ## The small parts, for each module
 
+What of these, and of the measuring gear, is still to be bought, with numbers for all four modules: `~/pcbs/BUY_FOR_LAB.md`, one list for all projects.
+
 | What | Number | Note |
 |---|---|---|
 | Screw M2 x 5, pan head, steel | 2 | cover to tray; M2 x 4 also holds |

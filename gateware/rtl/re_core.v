@@ -1,7 +1,7 @@
 // re_core.v - RabbitEars host gateware, the part that is the same on every board: two modules, one word clock, one register file.
 // The board's top adds the processor, the transceivers and the pins.
 //   000 ID "RBTE"   004 [7:0] bits a word [11:8] IFP [15:12] words a chip [19:16] board [23:20] received samples a word / 4 [31:24] version   008 [2:0] resets for the transceiver
-//   00C transceiver's status   010 write: feed the watchdog, milliseconds; read: what is left   014, 018 word count (reading 014 keeps the high half)
+//   00C transceiver's status   010 write: feed the watchdog, milliseconds; read: what is left   014, 018 word count (reading 014 keeps the high half); after 1099511623999 comes 0
 //   01C word clock in 2^FREQ_LOG2 register clocks   020 the same gate   024 register clock, Hz
 //   028 side-band out, a byte a lane: [0] pull SCL low [1] pull SDA low [2] RATE_SEL   02C side-band in: [0] SCL [1] SDA [2] TX_FAULT [3] LOS [4] MOD_ABS [5] TX_DISABLE
 //   030, 034 word count at the last stamp (reading 030 keeps the high half)   038 [15:0] number of stamps
@@ -57,7 +57,11 @@ module re_core #(
         .wr_en(wr), .wr_addr(wa), .wr_data(wd), .rd_en(rd), .rd_done(rd_done), .rd_addr(ra), .rd_data(rq));
 
     // ---- one time for both lanes
-    reg [39:0]        count = 40'd0;
+    // The count begins again at TURN and not at 2^40: everything that follows from it (the code's word, the oscillator, the IF phase, bit 5 for the clock's guard) has to come out even there.
+    // 2^40 is 3776 words more than whole codes; the code stood that far off its count from 73 minutes after the start on, and no lane could be joined any more (2026-12-25, a long run)
+    localparam [39:0] TURN = 40'd1099511624000;
+    reg [39:0]        count /*verilator public_flat_rw*/ = 40'd0;      // the simulator starts it late when asked to
+    reg               last = 1'b0;          // this is the last word before it begins again
     reg [CODE_AW-1:0] code_idx = {CODE_AW{1'b0}};
     reg               lo_idx = 1'b0;
     reg [4:0]         if_phase = 5'd0;
@@ -66,7 +70,8 @@ module re_core #(
     (* ASYNC_REG = "TRUE" *) reg [3:0] rest = 4'hF;
     always @(posedge clk or posedge clk_bad) if (clk_bad) rest <= 4'hF; else rest <= {rest[2:0], 1'b0};
     always @(posedge clk) begin
-        count    <= count + 40'd1;
+        last     <= (count == TURN - 40'd2);
+        count    <= last ? 40'd0 : count + 40'd1;
         code_idx <= (code_idx == CODE_WORDS - 1) ? {CODE_AW{1'b0}} : code_idx + 1'b1;
         lo_idx   <= ~lo_idx;
         if_phase <= (if_phase == IFP - 1) ? 5'd0 : if_phase + 5'd1;
@@ -129,7 +134,7 @@ module re_core #(
     always @(posedge cfg_clk) case (ra[15:8])
         8'd0: case (ra[7:0])
             8'h00: rq <= 32'h52425445;
-            8'h04: rq <= {8'd2, RXCODE[3:0], BOARD[3:0], WPC[3:0], IFP[3:0], W[7:0]};
+            8'h04: rq <= {8'd3, RXCODE[3:0], BOARD[3:0], WPC[3:0], IFP[3:0], W[7:0]};
             8'h08: rq <= {29'd0, gt_reset};
             8'h0C: rq <= {16'd0, gts};
             8'h10: rq <= {16'd0, left};

@@ -35,6 +35,11 @@ CASES = {   # name: (arguments, largest rms ps, why)
     "places-air":   (dict(a="5", b="2.5", placeA0=3, placeB0=13, **B), 0.05, "zcu-brain after another reset, 3 and 13 bits later"),
     "places-zz":    (dict(a="5", b="5", placeA0=13, placeB0=0, **B), 0.05, "zcu-zcu after another reset, 13 and 0 bits later"),
     "drifting":     (dict(a="5", b="5", rampB=0.5, **B), 0.2, "0.5 ppm a second, five times what 3 g does. At 5 ppm a second the joining fails"),
+    # 73 minutes after a load (147 at 2.5 Gb/s) the word count begins again. The clocks' difference is then 4398 s or 8796 s, where a double has steps of 0.9 or 1.8 ps
+    "turn-zz":      (dict(a="5", b="5", leftA=140e3, leftB=152e3, **B), 1.0, "both counts turn over while the two measure"),
+    "turn-zb":      (dict(a="5", b="2.5", leftA=145e3, leftB=1e6, **B), 1.0, "A's count turns over while the two measure, B's is near its end"),
+    "turn-ecp5":    (dict(a="5w40", b="5", leftA=1e6, leftB=30e3, **B), 1.0, "B's count turns over while the two join"),
+    "turn-cable":   (dict(a="5", b="2.5", cable=1, leftA=115e3, leftB=124e3, ppmB=20, offB=3.21e-6, distance=2, delay=30e-9, jitter=3e-12), 1.0, "both turn over during the measurements on a cable"),
 }
 
 CONSTANT = {("5", "2.5", 0): 4346.6, ("2.5", "5", 0): -4346.6, ("5w40", "5", 0): -4001.6, ("5", "2.5", 1): 4000.0}      # ps, as simulated; like hosts: 0

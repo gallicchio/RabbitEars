@@ -1083,3 +1083,20 @@ It was CERN's White Rabbit design, not JTAG: the ECP5 session loaded it from a h
 - **Cause found by the big-plans session:** resets damage only memories that run on a receiver's recovered clock. My design has none, which fits my finding no damage. My earlier guess at the cause was wrong.
 - **One risk remains:** a reference clock that stops for a moment can also damage memories. If anything may have disturbed that clock, the board should be loaded again, and loading checks the receivers' tables.
 - **The overnight run has started** on ZCU102 2 and Brain-1 A.
+
+### A fault of ours that only a long run could show (2026-12-25 23:10 - 2026-12-26 00:54)
+
+- **The overnight run failed after 73 minutes.** ZCU102 2 to Brain-1 A measured well from 20:51 (0.51 ps scatter, one brief loss). At 22:04 the link dropped, and none of the restarts lasted.
+- **Cause:** the FPGA's clock counter overflows after 73 minutes at 5 Gb/s, or 147 minutes at 2.5 Gb/s. It didn't overflow on a whole number of code lengths, so the receiver then looked for the code in the wrong place. The offset I measured on the board matches the calculation to within the receiver's normal shift.
+- **Why it matters:** it would have hit the real modules the same way. Nothing had shown it, because each simulation covers only a fraction of a second and the longest earlier run was 43 minutes.
+- **Fixed** in the FPGA design and in the PC program. The counter now restarts on a whole number of code lengths, and the program keeps counting past that point. All 27 simulated links and 109 fault tests pass; four of the links are new and cross the restart.
+- **Proved on the boards:** the ZCU102's counter restarted at 00:52 in a new overnight run, and the link went on without a loss or a step. More restarts follow until 05:12.
+- The lesson is in `ai-pcb-design`.
+
+### What to buy for the lab (2026-12-26, 00:20 - 00:25)
+
+You asked the BenchRF session for a list of parts to buy and have sent to the lab. It is `~/pcbs/BUY_FOR_LAB.md`, and RabbitEars is in it now.
+
+- **Urgent: 6 SMA antenna jacks, Amphenol 132289** (4 modules, 2 spares). The modules come from JLCPCB without them, and we can't measure anything at radio frequency until they're soldered on. BenchRF's jack doesn't fit our module.
+- **Two milled shells,** cover and tray. You said one or two; I chose two so that both ends of a link have one. The first measurements don't need them.
+- **Look in the lab first:** brass or copper sheet 0.5 to 0.6 mm thick (shims under the jacks), M2 x 5 screws, a soft 1.0 mm thermal pad, attenuators adding up to about 70 dB, two 50 ohm loads, two SMA cables of different lengths.

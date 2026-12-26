@@ -15,6 +15,9 @@
 #include "Vcore5.h"
 #include "Vcore25.h"
 #include "Vcore5w.h"
+#include "Vcore5___024root.h"
+#include "Vcore25___024root.h"
+#include "Vcore5w___024root.h"
 #include "verilated.h"
 #include "module.h"
 extern "C" {
@@ -34,6 +37,7 @@ static std::map<std::string, double> P = {
     {"slowdis", 0},                                                       // 1: TX_DISABLE from an open-drain transistor and a pull-up (ZCU102); time constant below
     {"taudis", 0.40e-6}, {"seed", 1}, {"modA0", 1}, {"modA1", 1}, {"modB0", 1}, {"modB1", 1}, {"air", 1},   // air 0: no radio at all, for speed while only the control lines matter
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
+    {"leftA", 0}, {"leftB", 0},                                           // at the start only: us until the host's word count turns over (re_core.v), which takes 73 minutes from a load. 0: it was just loaded
     {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
     {"cable", 0},  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance
     {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 40; rabbit.py takes 13 at most for true. In the transceiver's own loopback (2 in register GT) as well
@@ -87,7 +91,7 @@ struct Host {
     std::unique_ptr<Vcore5> v5; std::unique_ptr<Vcore25> v25; std::unique_ptr<Vcore5w> v5w;
     int per_env; double Tw, Rb;
     std::vector<cf> rf_lut; std::vector<float> iff; int nrf, ntap;
-    uint64_t n = 0, base = 0; // words done; the word at which the gateware began to count
+    uint64_t n = 0; int64_t base = 0; // words done; the word at which the gateware began to count
     Clock ck; Radio r[2]; io_state io = {0, 0, {0, 0}};
     double cfg_t = 0;
     std::mt19937_64 rng{1};
@@ -322,13 +326,22 @@ int main(int argc, char **argv) {
     for (int k = 0; k < 2; k++) h[k].ck.rng.seed((uint64_t)P["seed"] * 1009 + (uint64_t)k);
     clocks(); refresh();
     // a clock that starts late or early: the hosts' word counts begin at the reading 0 or later
-    for (auto &x : h) { x.n = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.base = x.n + 4; // its counters rest for four words first (re_core.v)
+    for (auto &x : h) { x.n = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.base = (int64_t)x.n + 4; // its counters rest for four words first (re_core.v)
         x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
     auto slow = [&] { for (auto &x : h) for (auto &q : x.r) q.m.tau_rise = P["slowdis"] > 0 ? P["taudis"] : 20e-9 / 2.2; };
     slow();
     cur = &h[0];
     for (int k = 0; k < 40; k++) both(cur);
     for (auto &x : h) x.with([&](auto &v) { v.cfg_rstn = 1; return 0; });
+    for (auto &x : h) x.with([&](auto &v) {
+        double left = P[std::string("left") + x.tag] * 1e-6 / x.Tw;
+        if (left > 0) { // forward by whole codes, as if it had been running for so long
+            auto &count = v.rootp->re_core__DOT__count;
+            while (count == 0) both(&h[0]);                            // the one whose clock is ahead still rests
+            uint64_t by = ((1ull << 40) - 3776 - (uint64_t)left - count) / 8000 * 8000;
+            count += by; x.base -= (int64_t)by;
+        }
+        return 0; });
     printf("rsim ready\n"); fflush(stdout);
     static char line[1 << 20];
     while (fgets(line, sizeof line, stdin)) {

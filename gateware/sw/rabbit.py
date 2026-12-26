@@ -17,6 +17,7 @@ FC, FLO = 5812.5e6, 5625e6
 CTRL, GT, LEN, FALL_CODE, STOP_RISE, LO_RX0, RX1_INT, SCHED, LAST_MAX, SLIP, NCO, CODE_INC, CODE_POS, STATUS, LEVEL, DATA = range(0, 64, 4)
 CAP, CAPHI, CAPADDR, CAPDATA, MEM, MEMDATA, ONES, EDGES = range(64, 96, 4)
 PLAY, RUN, SEND, FORGET, HOLD = 1, 2, 4, 8, 16
+TURN = 2 ** 40 - 3776                                                  # the gateware's word count begins again there (re_core.v): 73 minutes at 5 Gb/s, whole codes of 8000 and of 4000 words
 HOLD_LO = HOLD | 2 << 5                                                # the oscillator's pattern whatever the slots say, TX_DISABLE high
 GUARD = ["TX_DISABLE high", "allowed", "word clock runs", "slot times legal", "transceiver ready", "settled", "module present", "tripped"]
 
@@ -41,7 +42,7 @@ class SshLink:
         hello = self.p.stdout.readline()
         if not hello.startswith("rabbit_io"):
             raise Fault("the helper did not start: %r" % hello)
-        if hello.split()[1] != "2":
+        if hello.split()[1] != "3":
             raise Fault("the helper on the board is an old one: build it (sw/board/build.sh) and load again")
         # a sudo that asks for no password leaves it to the helper, which answers it like a command: read on until our own first answer comes
         self.p.stdin.write("r 0 2\n")
@@ -163,6 +164,8 @@ class Host:
         if self.rd(0) != 0x52425445:
             raise Fault("register 0 is not RabbitEars'")
         i = self.rd(4)
+        if i >> 24 != 3:
+            raise Fault("the FPGA holds version %d of the gateware and this program needs 3: load the board again" % (i >> 24))
         self.W, self.ifp, self.wpc, self.board = i & 255, (i >> 8) & 15, (i >> 12) & 15, (i >> 16) & 15
         self.rxw = ((i >> 20) & 15) * 4                                # received samples a word
         self.rate = 31.25e6 * self.wpc * self.W
@@ -181,6 +184,8 @@ class Host:
         self.ddc = np.concatenate([np.stack([(g[:, 1 << k] - g[:, 0]) / 2 for k in range(4)], 1) for g in t], 1)       # what one sample adds: [word of the period, sample]
         self.fc = FC                                                   # the carrier whose phase is measured; load(cable=True) changes it
         self.lane = [Lane(self, 0), Lane(self, 1)]
+        self.last = None                                               # the newest word count, and when this PC had it: grow()
+        self.count()
 
     def _mem(self, name):
         return open(os.path.join(self.dir, name)).read().split()
@@ -197,7 +202,20 @@ class Host:
 
     def count(self):
         lo = self.rd(0x14)
-        return lo | (self.rd(0x18) << 32)
+        return self.grow(lo | (self.rd(0x18) << 32))
+
+    def grow(self, raw):
+        """A word count from the gateware, or an array of them, as a number that never begins again: whole turns are added, as many as the time since the last one asks for. Everything in
+        this program counts that way; only place() gives a count back to the board."""
+        now = time.monotonic()
+        if self.last is None:
+            self.last, self.last_at = int(np.max(raw)), now
+        near = self.last + (0 if self.link.simulated else round((now - self.last_at) * self.fw))
+        v = np.asarray(raw, dtype=np.int64)
+        if v.size:
+            v = v + TURN * np.rint((near - v) / TURN).astype(np.int64)
+            self.last, self.last_at = int(v.max()), now
+        return v if v.ndim else int(v)
 
     def wait_clock(self, timeout=3.0):
         """The word clock against the register clock: the transceiver's reference is what we think it is."""
@@ -361,7 +379,7 @@ class Lane:
         """The prompt correlator to stand at code word (count + phi) from the next start of this host's own code on. phi was true at the count `at`; the
         sender's clock has run on since then, by f / fc of the time that has passed (2 words in 5 ms at 20 ppm)."""
         # the board's own program does it: over the network the moment would be a guess
-        a = self.h.link.cmd("p %d %d %.6f %.1f %.12e" % (self.n, self.h.N, phi % self.h.N, at, self.f / self.h.fc))
+        a = self.h.link.cmd("p %d %d %.6f %.1f %.12e" % (self.n, self.h.N, phi % self.h.N, at % TURN, self.f / self.h.fc))
         if not a.startswith("ok"):
             raise Fault("lane %d: the code could not be put in its place: %s" % (self.n, a))
 
@@ -374,7 +392,7 @@ class Lane:
         a = np.array([int(x, 16) for x in v[1:]], dtype=np.int64).reshape(-1, 12)
         r = np.zeros(len(a), dtype=[("slot", int), ("piece", int), ("words", int), ("count", int), ("nco", float), ("place", float), ("frac", float), ("ones", int), ("P", complex), ("E", complex), ("L", complex)])
         s = lambda x: (x ^ 0x80000000) - 0x80000000                    # noqa: E731
-        r["slot"], r["piece"], r["words"], r["count"] = a[:, 0] >> 28, (a[:, 0] >> 24) & 15, a[:, 0] & 0xFFFF, a[:, 1] | ((a[:, 0] >> 16) & 255) << 32
+        r["slot"], r["piece"], r["words"], r["count"] = a[:, 0] >> 28, (a[:, 0] >> 24) & 15, a[:, 0] & 0xFFFF, self.h.grow(a[:, 1] | ((a[:, 0] >> 16) & 255) << 32)
         r["nco"], r["ones"] = a[:, 2] / 2 ** 32, a[:, 4]
         r["place"] = (a[:, 3] >> 22) * self.h.wpc + ((a[:, 3] >> 19) & 7) - self.h.D       # the prompt arm's place at the first word, whole words
         r["frac"] = (a[:, 3] & 0x7FFFF) / 2 ** 19                      # and how far it is on its way to the next step
@@ -392,7 +410,7 @@ class Lane:
                 break
         else:
             raise Fault("no capture: is the lane running, and is there a receive slot?")
-        at = self.rd(CAP) | self.rd(CAPHI) << 32
+        at = self.h.grow(self.rd(CAP) | self.rd(CAPHI) << 32)
         self.wr(CAPADDR, 0)
         w = np.concatenate([np.array([int(x, 16) for x in self.h.link.cmd("R %x %d" % (self.base + CAPDATA, 1024)).split()]) for _ in range(n // 1024)])
         return at, w
@@ -846,12 +864,12 @@ SLOPE = {5.0e9: 0.98, 2.5e9: 0.76}
 SLOPE_CABLE = {5.0e9: 0.94, 2.5e9: 0.90}                                # the same for if.mem over a cable
 
 
-def phases(lane, r):
-    """Each record's middle (s of this host's clock), carrier phase (turns, unwrapped along the tuned frequency), code place (s of the sender's clock less
+def phases(lane, r, start=0):
+    """Each record's middle (s of this host's clock, from the word count start on), carrier phase (turns, unwrapped along the tuned frequency), code place (s of the sender's clock less
     this one's, within one code period), and amplitude."""
     h, inc = lane.h, lane.f / lane.h.fw
     half = (r["words"] - 1) / 2
-    t = (r["count"] + half) / h.fw
+    t = (r["count"] - start + half) / h.fw
     ph = np.angle(r["P"]) / 2 / np.pi + r["nco"] + half * inc - lane.f * t
     ph = np.unwrap(ph, period=1) + lane.f * t
     e, l = np.abs(r["E"]), np.abs(r["L"])
@@ -860,7 +878,7 @@ def phases(lane, r):
     # the replica stands still in whole words and steps by one when frac runs over: its mean place in the piece, and the peak beside it
     drift = lane.inc
     before = np.clip(((1 - r["frac"]) if drift > 0 else r["frac"]) / max(abs(drift), 1e-15), 0, r["words"])
-    code = (r["place"] - r["count"] + np.sign(drift) * (1 - before / r["words"]) + d) / h.fw
+    code = (r["place"] - r["count"] % h.N + np.sign(drift) * (1 - before / r["words"]) + d) / h.fw
     T = h.N / h.fw
     code = code[0] % T + (code - code[0] + T / 2) % T - T / 2          # whole code periods mean nothing
     return t, ph, code, amp
@@ -881,7 +899,7 @@ def mark(a, b, tries=5):
         b.records()
         b.h.link.wait(2.2 * size / a.h.fw)
         v = [int(x, 16) for x in a.h.link.cmd("m %x %x" % (a.base + SCHED, word & ~(3 << 2 * k))).split()]
-        c0, c1 = v[0] << 32 | v[1], v[2] << 32 | v[3]
+        c0, c1 = a.h.grow(v[0] << 32 | v[1]), a.h.grow(v[2] << 32 | v[3])
         b.h.link.wait(3.2 * size / a.h.fw)
         r = b.records()
         a.track()
@@ -913,15 +931,17 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     The phase seen by b is fc (Ta(t - tau) - Tb(t)), that seen by a fc (Tb(t - tau) - Ta(t)); the delays leave in the difference, times in the sum."""
     T, fc = a.h.N / a.h.fw, a.h.fc                                     # one code period, s: the code alone says a - b only within half of that
     wrap = lambda x: (x + T / 2) % T - T / 2                           # noqa: E731
-    out = {}
-    sides = []
+    out, sides, whole = {}, [], []
     for ln, r in ((a, ra), (b, rb)):
         r = r[np.abs(r["P"]) > 0.35 * np.median(np.sort(np.abs(r["P"]))[-len(r) // 2:])]
         if len(r) < order + 2:
             raise Fault("lane %d: %d records are too few" % (ln.n, len(r)))
-        t, ph, code, amp = phases(ln, r)
-        sides.append((t, ph, code, amp))
+        whole.append(int(r["count"][0]) // ln.h.N)
+        sides.append(phases(ln, r, whole[-1] * ln.h.N))
     (ta, pa, ca, wa), (tb, pb, cb, wb) = sides
+    # Hours after its start a clock's reading has no picoseconds left in a double: the sums are done from the last whole code before each side's first record on
+    na, nb = whole
+    pair = pair[0] - na * T, pair[1] - nb * T
 
     def at(t, y, w, t0, n):
         k = np.polyfit(t - t0, y, n, w=w)
@@ -948,7 +968,7 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
         kca, _ = at(ta, ca, wa, a0, 1)
         d = wrap(kcb[-1] - kca[-1]) / 2
         a0 += (t0 + d - a0 + T / 4) % (T / 2) - T / 4
-    out["t"], out["ta"], out["code"], out["path"] = t0, a0, a0 - t0, wrap(-(kcb[-1] + kca[-1])) / 2
+    out["t"], out["ta"], out["code"], out["path"] = nb * T + t0, na * T + a0, (na - nb) * T + (a0 - t0), wrap(-(kcb[-1] + kca[-1])) / 2
     out["rate"] = (kb[-2] - ka[-2]) / 2 / fc
     # both directions are seen when they arrive, and the clocks ran apart while they flew: 20 ppm in 266 ns, halved, is 2.7 ps, and over 1 km 34 ps. The code sees it
     # as the carrier does; without it the code picked the wrong one of the carrier's steps at 1 km (found 2026-12-24)
@@ -959,7 +979,7 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     out["code"] += late + place
     out["path"] -= (a.late + b.late) / 2
     phase, step = (kb[-1] - ka[-1]) / 2 / fc + late + place * (FC - FLO) / fc, 1 / 2 / fc
-    aim = out["code"] - cal if near is None else near[0] + near[1] * (t0 - near[2])
+    aim = out["code"] - cal if near is None else near[0] + near[1] * (out["t"] - near[2])
     out["diff"] = phase + round((aim - phase) / step) * step
     out["noise_a"], out["noise_b"] = resa.std() / fc, resb.std() / fc
     out["level_a"], out["level_b"] = float(np.median(wa)), float(np.median(wb))
