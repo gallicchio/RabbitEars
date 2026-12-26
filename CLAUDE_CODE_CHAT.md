@@ -1222,6 +1222,6 @@ The table is `gen/lands.json`; `tools/lands_placed.py` checks the sides, nets an
 - **Cause:** this morning's change that lets a link outlive a fade of 2 s. The ring's program asked for a measurement meanwhile and got the noise's.
 - **Mended:** the measurement itself refuses when a side does not hear the code. Tried in the simulator and on the two Brain-1s; all 33 links and 110 faults pass. Host requirements version 13 say so to every host.
 - **The other 742 starts:** -16.75 ps, sd 0.97 ps over 3.4 hours, and the same within 0.6 ps before and after each of the five. A lost code no longer moves the sum.
-- **Why a Brain-1 loses the code in one start of 150:** our own question held its program up. The PC asked for 4096 records and looks at 64; printing them took the board 84 to 92 ms, in which it could not follow the other clock. Mended on both sides: the longest hold-up is now 2.8 ms. Whether the losses are gone the
+- **Why a Brain-1 loses the code in one start of 150:** our own question held its program up. The PC asked for 4096 records and looks at 64; printing them took the board about 80 ms, in which it could not follow the other clock. Mended on both sides: the longest hold-up is now 2.8 ms. Whether the losses are gone the
   ring has to show; it runs with a start every 2.5 s.
 - **ZCU102 2** was with bell-kid-pcb-big-plans from 11:52 to 11:58 for the timing test of CostasLink-FMC, came back in order and is loaded with ours again.

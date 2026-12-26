@@ -309,7 +309,7 @@ static void steady(struct io_state *s) { /* io_tick() when it is due. To be call
     if ((t.tv_sec - ticked.tv_sec) * 1000000000LL + (t.tv_nsec - ticked.tv_nsec) > 3500000) { io_tick(s); ticked = t; }
 }
 #endif
-static char *hex(char *p, uint32_t v) { /* " %x", ten times as fast: a Brain-1 took 90 ms for 4096 records */
+static char *hex(char *p, uint32_t v) { /* " %x" without printf: with it some 4096 records held a Brain-1 up for about 80 ms */
     int k = 28;
     *p++ = ' ';
     while (k && !(v >> k)) k -= 4;
