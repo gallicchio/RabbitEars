@@ -1,0 +1,38 @@
+2026-12-25 23:39:04 start 1: receivers at +8 and -6 bits
+2026-12-26 01:18:56 LOST 1 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 32 / 256 ms, at worst in the last 10 s 256 / 235
+2026-12-26 01:18:59 start 2: receivers at +8 and -6 bits
+2026-12-26 01:46:19 LOST 2 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 234 / 255 ms, at worst in the last 10 s 255 / 234
+2026-12-26 01:46:22 start 3: receivers at +8 and -6 bits
+2026-12-26 01:47:43 LOST 3 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 30 / 253 ms, at worst in the last 10 s 253 / 233
+2026-12-26 01:47:45 start 4: receivers at +8 and -6 bits
+2026-12-26 01:51:24 LOST 4 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 233 / 254 ms, at worst in the last 10 s 254 / 233
+2026-12-26 01:51:26 start 5: receivers at +8 and -6 bits
+2026-12-26 02:05:20 LOST 5 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 31 / 257 ms, at worst in the last 10 s 257 / 236
+2026-12-26 02:05:22 start 6: receivers at +8 and -6 bits
+2026-12-26 02:17:58 LOST 6 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 238 / 261 ms, at worst in the last 10 s 261 / 238
+2026-12-26 02:18:00 start 7: receivers at +8 and -6 bits
+2026-12-26 02:42:47 LOST 7 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 226 / 25 ms, at worst in the last 10 s 226 / 226
+2026-12-26 02:42:50 start 8: receivers at +8 and -6 bits
+2026-12-26 02:45:46 LOST 8 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 230 / 251 ms, at worst in the last 10 s 251 / 230
+2026-12-26 02:45:48 start 9: receivers at +8 and -6 bits
+2026-12-26 02:52:18 LOST 9 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 234 / 255 ms, at worst in the last 10 s 255 / 234
+2026-12-26 02:52:20 start 10: receivers at +8 and -6 bits
+2026-12-26 02:58:12 LOST 10 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 236 / 258 ms, at worst in the last 10 s 258 / 236
+2026-12-26 02:58:14 start 11: receivers at +8 and -6 bits
+2026-12-26 03:45:21 LOST 11 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 233 / 253 ms, at worst in the last 10 s 253 / 233
+2026-12-26 03:45:24 start 12: receivers at +8 and -6 bits
+2026-12-26 03:58:47 LOST 12 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 233 / 252 ms, at worst in the last 10 s 252 / 233
+2026-12-26 03:58:50 start 13: receivers at +8 and -6 bits
+2026-12-26 04:22:47 LOST 13 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 31 / 259 ms, at worst in the last 10 s 259 / 238
+2026-12-26 04:22:49 start 14: receivers at +8 and -6 bits
+2026-12-26 04:40:38 LOST 14 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 230 / 251 ms, at worst in the last 10 s 251 / 230
+2026-12-26 04:40:41 start 15: receivers at +8 and -6 bits
+2026-12-26 04:44:01 LOST 15 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 236 / 257 ms, at worst in the last 10 s 257 / 236
+2026-12-26 04:44:03 start 16: receivers at +8 and -6 bits
+2026-12-26 04:49:28 LOST 16 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 30 / 250 ms, at worst in the last 10 s 250 / 230
+2026-12-26 04:49:30 start 17: receivers at +8 and -6 bits
+2026-12-26 04:52:43 LOST 17 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 32 / 252 ms, at worst in the last 10 s 252 / 230
+2026-12-26 04:52:45 start 18: receivers at +8 and -6 bits
+2026-12-26 04:55:13 LOST 18 (Fault): lane 0 has lost the other one's code. Just before it the lanes had been alone for 235 / 255 ms, at worst in the last 10 s 255 / 235
+2026-12-26 04:55:15 start 19: receivers at +8 and -6 bits
+2026-12-26 05:12:03 end: 19 starts, 18 losses

@@ -286,5 +286,27 @@ a double that holds hours in seconds has no picoseconds left.
 - `tb_rest.v` runs across it and finds a count that turns over one word late.
 - Both bitstreams meet timing (0.973 ns ZCU102, 0.283 ns Brain-1); 24000 transmitter resets on each board damaged no memory.
 - **On the boards:** loaded on ZCU102 2 and Brain-1 A at 23:35, the run started again at 23:39 (`long/Z2_A_night2.csv`). ZCU102 2's count turned over at 00:52:06, and the link went on: no loss, 139185.7 ps in the 10 s around it, 139185.9 and 139185.8 in the
-  next two, with 0.5 ps of scatter from line to line. Still to come in that run: three more turnovers of ZCU102 2 and two of Brain-1 A. Afterwards a new program has to join on boards whose count has turned over, which is what failed.
+  next two, with 0.5 ps of scatter from line to line. Five more followed until 05:12 (ZCU102 2 at 02:05, 03:19 and 04:32, Brain-1 A at 02:04 and
+  04:31), none with a loss or a step. Afterwards, at 05:12, a new program joined the two boards three times out of three: that is what had failed.
 - Vivado's transceiver models, whole tops: ZCU102, both halves, and Brain-1 at 3170 and 3270 ps, 0 errors.
+
+### The second run over a night, 23:39 to 05:12: 18 losses, all after the PC had been silent for a quarter of a second
+
+`long/Z2_A_night2.csv`, `.txt`: 890980 measurements in 5.54 h, 19 starts, 18 losses. Between losses the link is as good as before: lines of 10 s scatter by 0.3 to 0.5 ps.
+
+**What loses it.** Before every one of the 18 losses the PC had left both lanes alone for 226 to 261 ms. There were 111 lines with such a gap, so about one in six costs the link.
+- Made on purpose (05:15, the same two lanes, a pause put into the program): 0 of 39 lost after 0.10 s, 9 of 86 after 0.25 s, 21 of 57 after 0.40 s. The small rate by which `track()` brings the copy of the code back to the middle has no part in it: with it taken
+  out before the pause, the losses are as many.
+- **It is the clocks.** `long/free.py` lets the link run for 0.6 s with every record kept and nothing corrected, 58 times. The code wanders off the copy, by the same amount with opposite signs on the two boards, so it is the two clocks against each other:
+
+| After the last correction | 50 ms | 100 ms | 200 ms | 250 ms | 300 ms | 400 ms | 590 ms |
+|---|---|---|---|---|---|---|---|
+| Code against copy, sd, chips of 32 ns (ZCU102) | 0.07 | 0.15 | 0.34 | 0.42 | 0.47 | more than early and late can tell | |
+| Share of runs with less than 0.3 of the level (ZCU102 / Brain-1) | 0 | 0 | 0.02 / 0.02 | 0.05 / 0.03 | 0.12 / 0.19 | 0.28 / 0.29 | 0.57 / 0.50 |
+
+- After a pause the program is late a second time: the FPGA keeps 512 records (8 ms on the ZCU102, 33 ms on the Brain-1) and then takes no more, so the first look after a pause sees the pause's beginning.
+- This also fits the lost codes of 2026-12-25 with four links driven by one PC, where each lane has to wait for the others. Not tried again yet.
+
+**Modules would lose it the same way:** these are the hosts' own clocks. So the board has to follow the code itself, and not the PC over a network.
+
+**Between two starts the flight time moves:** the medians of the 19 starts lie between 139179.3 and 139196.3 ps, sd 5.6 ps, though no transceiver was reset in between and each start holds its own value to 0.4 ps. Cause not known yet.
