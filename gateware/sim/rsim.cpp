@@ -35,14 +35,17 @@ static std::map<std::string, double> P = {
     {"taudis", 0.40e-6}, {"seed", 1}, {"modA0", 1}, {"modA1", 1}, {"modB0", 1}, {"modB1", 1}, {"air", 1},   // air 0: no radio at all, for speed while only the control lines matter
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
     {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
-    {"cable", 0}  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance. loopback 2 in register GT works too
+    {"cable", 0},  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance
+    {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 19. In the transceiver's own loopback (2 in register GT) as well
 };
 
-static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, cable, fitted[2][2], gt[2], halt[2]; } S;
+static const uint64_t LOOP5 = 404 - 80, LOOP25 = 510 - 80;               // bits: rabbit.py's OWN, less the four words that the gateware's registers take
+static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
 static void refresh() {
     S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
     S.sig = std::sqrt(std::pow(10, P["prx"] / 10)); S.nz = std::sqrt(std::pow(10, (-174 + 10 * std::log10(FE) + P["nf"]) / 10));
     for (int k = 0; k < 2; k++) { S.gt[k] = P[std::string("gt") + char('A' + k)] > 0; S.halt[k] = P[std::string("halt") + char('A' + k)] > 0; }
+    for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.place[k][l] = (int)P[std::string("place") + char('A' + k) + char('0' + l)];
     for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.fitted[k][l] = !S.cable && P[std::string("mod") + char('A' + k) + char('0' + l)] > 0;
 }
 
@@ -70,7 +73,8 @@ struct Radio { // one lane's radio side
     std::vector<cf> sent = std::vector<cf>(1 << LOG), lo = std::vector<cf>(1 << LOG);
     std::vector<float> ifs = std::vector<float>(128);                      // the last 64 samples, twice, newest first from if_at on
     uint64_t bits[4] = {0, 0, 0, 0};
-    std::vector<uint64_t> words = std::vector<uint64_t>(1 << 12);          // the last words sent, for a cable
+    std::vector<uint64_t> words = std::vector<uint64_t>(1 << 12);          // the last words sent, for a cable and the loopback
+    unsigned __int128 came = 0;                                            // the last bits received, the newest on top
     Module m;
     int if_at = 0;
     double pow_code = 0, pow_other = 0, t_pa_rx = 0; long n_code = 0, n_other = 0;
@@ -126,7 +130,7 @@ struct Host {
             bool fitted = S.fitted[tag - 'A'][l];
             uint64_t w = lane_out(v.txdata, l);
             bool dis = (v.tx_dis >> l) & 1;
-            if (S.cable) q.words[(size_t)(n & (q.words.size() - 1))] = w;
+            q.words[(size_t)(n & (q.words.size() - 1))] = w;
             if (!fitted && q.m.t > 0) { q.m.unplug(); q.last_tx = 0; }
             if (fitted) {
                 Module &m = q.m;
@@ -161,12 +165,16 @@ struct Host {
             }
         }
         // ---- what comes in, 5 or so samples of the envelope, each per_env bits
-        for (int l = 0; l < 2 && S.air; l++) {
+        for (int l = 0; l < 2; l++) {
             uint64_t w = 0;
             int o = S.link ? tag - 'A' : 1 - (tag - 'A'), ol = S.link ? 1 - l : l;
-            if (S.cable) { bool in = ((v.gt_ctrl >> (23 * l + 20)) & 7) == 2; w = wire(in ? *this : *host[o], in ? r[l] : host[o]->r[ol], t); }
-            else if (S.fitted[tag - 'A'][l]) w = receive(r[l], *host[o], host[o]->r[ol], t);
-            rxw[l] = w;
+            Radio &q = r[l];
+            if (((v.gt_ctrl >> (23 * l + 20)) & 7) == 2) w = loopback(q);
+            else if (!S.air) { rxw[l] = 0; continue; }
+            else if (S.cable) w = wire(*host[o], host[o]->r[ol], t);
+            else if (S.fitted[tag - 'A'][l]) w = receive(q, *host[o], host[o]->r[ol], t);
+            q.came = (q.came >> W) | (unsigned __int128)w << (128 - W);
+            rxw[l] = (uint64_t)(q.came >> (128 - W - S.place[tag - 'A'][l])) & full_word;
         }
         lanes_in(v.rxdata, rxw[0], rxw[1]);
         // ---- side band
@@ -186,6 +194,11 @@ struct Host {
         v.clk = 0; v.cfg_clk = c; v.eval();
         if (c) { v.cfg_clk = 0; v.eval(); }
         n++;
+    }
+    uint64_t loopback(Radio &q) { // as late as on the real boards in the middle of a receiver's places
+        uint64_t w = 0, c = n * (uint64_t)W - (R == 5 ? LOOP5 : LOOP25);
+        for (int k = 0; k < W; k++, c++) w |= ((q.words[(size_t)((c / (uint64_t)W) & (q.words.size() - 1))] >> (c % (uint64_t)W)) & 1) << k;
+        return w;
     }
     uint64_t wire(Host &o, Radio &s, double t) { // the sender's bit that stands on the line at the middle of each of this word's bits
         double late = S.lat + S.distance / C0, T0 = o.ck.T(t - late), T1 = o.ck.T(ck.t((double)(n + 1) * Tw) - late);

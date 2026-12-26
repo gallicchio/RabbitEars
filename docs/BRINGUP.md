@@ -45,7 +45,7 @@ rabbitears.py cable  zcu102:petalinux@ADDRESS/0 brain1:root@ADDRESS/0 n=1000    
 |---|---|---|
 | `load` | word clock 250.00 MHz (125.00 on the Brain-1), no lane "not ready" | another reference clock, or a transceiver out of reset too early |
 | `bits` | "right way up", 0 wrong elsewhere; some hundred bits of delay. Wrong bits beside an edge are no fault: the sampling point does not follow the signal | INVERTED: a pair is swapped on the board; set the polarity bit of register GT |
-| `bits`, after each reset | nobody knows whether the delay stays: **write it down.** Each bit that it moves is worth 7 ps with real modules, so it says whether a pair must be calibrated again after every start | |
+| `bits`, after each reset | the delay moves within one word of 20 bits: every reset leaves the receiver at another bit (measured on four boards, 2026-12-25). No fault: `link` and `cable` read the place and take it off | |
 | `cable`, one board | a - b constant within 1.5 ps. The phase stands on one of 1024 steps of 5.2 ps, because both ends have one clock | it wanders: the two receivers' delays do |
 | `cable`, two boards | the clocks' difference in ppm; scatter 0.1 to 0.7 ps, which is the one-bit sampling itself. A turn of the "carrier" is 5.3 ns here and 172 ps on the air | **what is above that is the hosts' own clocks and serializers.** Nobody has given a figure for it, and it decides whether 5 ps can be had |
 

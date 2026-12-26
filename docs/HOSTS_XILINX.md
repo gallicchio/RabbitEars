@@ -57,8 +57,8 @@ The second LVDS path that H4 asks of the ECP5 is not needed here.
 Vivado's model of each transceiver comes out of reset with both held, gives the bits in the order that our patterns assume, and keeps its delay (`gateware/tb/xsim/`). The GTP's model stays in
 its offset calibration for longer than was simulated, in Xilinx's own example too; there the wait is cut short, so **watch the GTP's "transceiver ready" at the first power-up.**
 
-The receiver's delay is new at every reset and constant until the next. One bit period of it, 200 ps, is worth about 7 ps of the carrier's time (IF / carrier), so a pair is calibrated
-after each reset, or the resets are avoided.
+The receiver's delay is new at every reset and constant until the next. One bit period of it, 200 ps, is worth about 7 ps of the carrier's time (IF / carrier), so the program reads
+where the receiver came out in the transceiver's own loopback, TX_DISABLE high, and takes it off (`Lane.lateness`, measured 2026-12-25: 3 to 5 ns from start to start become 9 to 41 ps over a cable).
 
 ## To check on the bench, in this order
 

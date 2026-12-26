@@ -137,3 +137,29 @@ So a start need not spoil a calibration: read the position in loopback, subtract
 - The first run on Brain-1 A went from 491 to 517, wider than one window. Its cause is not found; it used lane 1, whose sender moves with each reset of everything, and that is enough to explain it.
 
 The old run on ZCU102 1 from SFP2 to SFP0, 456 to 504 bits, fits only if two words slipped in during its third "everything" reset: the same two words as in the fault that has not come back.
+
+### The correction, built into the program and tried on every link
+
+`rabbit.py` now does it by itself: `join()` reads both receivers' places (`Lane.lateness`), `two_way()` takes them off the flight time, the code and the carrier. **No start needs a new calibration because of the receivers any more.**
+
+- **TX_DISABLE stays high while the place is read**, so it can be done with a RabbitEars in the cage. The code cannot be used for this: the gateware plays it only with permission to send. A mark of 40 bits is
+  written in place of the oscillator's pattern instead, which a lane can hold with TX_DISABLE high. Mark and code agreed in 192 of 192 resets on all eight lanes, and the pin was high in all 192 (`resets/mark.py`).
+- **The sampling point must be brought off the edge first.** ZCU102 1's lane 0 stands on an edge after every reset (22 % of the bits beside an edge wrong, 0.0 % on the seven other lanes), and its place was read one bit too high in half
+  of them: 0.1 ns, seen as two values of the flight time, 149.22 and 149.32 ns. So the clock recovery runs for 3 ms in the loopback, settles in the middle of the lane's own bits and is held again: 0.0 % on all eight lanes, and every place the
+  same 6 s later, so it does not creep (`resets/centre.py`).
+- **Flight time over fresh starts**, each with a reset of both receivers and a new joining (`resets/starts.py`):
+
+| Link | Starts | Spread before the correction | Spread with it | Standard deviation |
+|---|---|---|---|---|
+| ZCU102 1 to ZCU102 2 | 11 | 2795 ps | **9 ps** | 2.8 ps |
+| ZCU102 1 to Brain-1 B | 11 | 3291 ps | **16 ps** | 5.6 ps |
+| ZCU102 2 to Brain-1 A | 11 | 3002 ps | **20 ps** | 5.3 ps |
+| Brain-1 A to Brain-1 B | 10, 11, 11 | 5196, 4391, 4403 ps | **35, 41, 25 ps** | 13, 12, 8 ps |
+
+  Without the settling the lanes that stand off an edge did a little better (ZCU102 1 to 2: 3.6 ps over 14 starts, ZCU102 2 to A: 8.5 ps over 11): the recovery stops a few ps to either side. It is kept all the same, because a lane on an
+  edge is 100 ps out without it. With modules a bit is worth 1/31 of that on the carrier.
+- **The clocks' difference** is what a user wants. One receiver was reset again and again while the link ran, ZCU102 1 to 2. Before, the difference jumped by -0.975 times half the change of place (79 resets, 0.83 ns rms); with the correction
+  by -0.004 times (59 resets), and what is left, 34 ps rms, is what the two clocks wander in the pause of 0.1 s (`resets/diff.py`, `diff_fit.py`).
+- Two faults met on the way. A late answer on the network left the two boards with different stretches, which ended a measurement; `follow()` now asks again, up to three times. And one of 47 starts between the Brain-1s failed with "has lost
+  the other one's code": not explained, most likely left alone for too long by a busy PC. Starting again helps.
+- **Still open:** lane 1's sender, as above. The flight time is right on lane 1, because the loopback holds the sender's share too; the clocks' difference there is wrong by it after a new load or a reset of the transmitters.

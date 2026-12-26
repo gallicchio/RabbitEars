@@ -17,11 +17,16 @@ FC, FLO = 5812.5e6, 5625e6
 CTRL, GT, LEN, FALL_CODE, STOP_RISE, LO_RX0, RX1_INT, SCHED, LAST_MAX, SLIP, NCO, CODE_INC, CODE_POS, STATUS, LEVEL, DATA = range(0, 64, 4)
 CAP, CAPHI, CAPADDR, CAPDATA, MEM, MEMDATA, ONES, EDGES = range(64, 96, 4)
 PLAY, RUN, SEND, FORGET, HOLD = 1, 2, 4, 8, 16
+HOLD_LO = HOLD | 2 << 5                                                # the oscillator's pattern whatever the slots say, TX_DISABLE high
 GUARD = ["TX_DISABLE high", "allowed", "word clock runs", "slot times legal", "transceiver ready", "settled", "module present", "tripped"]
 
 
 class Fault(Exception):
     pass
+
+
+class Missed(Fault):
+    """The two boards recorded different stretches: one's answer was late on the network. Ask again."""
 
 
 class SshLink:
@@ -247,6 +252,7 @@ class Lane:
         self.seen, self.seen_before = 0, 0                             # the count at the last look of track(), and how long the one before lasted
         self.full = 0.0                                                # the correlator's sum a word when the code is in its place; track() learns it
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
+        self.late = 0.0                                                # s, what lateness() found last
 
     def rd(self, off):
         return self.h.rd(self.base + off)
@@ -376,9 +382,9 @@ class Lane:
             r[n] = s(a[:, 5 + 2 * k]) + 1j * s(a[:, 6 + 2 * k])
         return r
 
-    def capture(self, now=False):
-        """8192 (5 Gb/s) or 4096 words (2.5) of raw received bits, and the count of the first."""
-        n = 8192 if self.h.wpc == 8 else 4096
+    def capture(self, now=False, words=None):
+        """8192 (5 Gb/s) or 4096 words (2.5) of raw received bits, or only the first of them, and the count of the first."""
+        n = words or (8192 if self.h.wpc == 8 else 4096)
         self.wr(CAP, 2 if now else 1)
         for _ in range(200):
             self.h.link.wait(100e-6 if self.h.link.simulated else 1e-3)
@@ -415,6 +421,47 @@ class Lane:
         want, bad = want[:use.size], bad[:use.size]
         edge = (want != np.roll(want, 1)) | (want != np.roll(want, -1))
         return dict(delay=(k + at * h.W) % n, inverted=inverted, bits=int(use.sum()), beside=int((bad & use & edge).sum()), wrong=int((bad & use & ~edge).sum()))
+
+    def lateness(self):
+        """Where the receiver came out of its last reset, s, against the middle of its places (OWN): it stops at any of the 20 bits of a word, so the delay of everything received
+        changes by up to 4 ns (ZCU102) or 8 ns (Brain-1) from start to start. two_way() takes it off. Read in the transceiver's own loopback, which leaves the place as it is
+        (48 of 48 resets, 2026-12-25), with a mark of two words in place of the oscillator's pattern: a held pattern keeps TX_DISABLE high, so a module stays silent and permission
+        is not needed. It agreed with the code's own delay in 192 of 192 resets. The sender's share is in it too: on lane 1 that moves as well, and the clocks' difference is then wrong
+        by it (the flight time is not). A receiver without a transceiver (the ECP5 host's) has no such places."""
+        h, self.late = self.h, 0.0
+        if h.W != 20:
+            return 0.0
+        gt = self.rd(GT)
+        want = np.array([(m >> k) & 1 for m in MARK for k in range(20)]) * 2 - 1
+
+        def pattern(words):
+            self.wr(MEM, 1 << 16)
+            for x in words:
+                self.wr(MEMDATA, x)
+        try:
+            self.wr(CTRL, self.ctrl & RUN | PLAY | HOLD_LO)
+            pattern(MARK)
+            loop = gt & ~(7 << 20) | 2 << 20
+            self.wr(GT, loop & ~(1 << 16))                             # the clock recovery runs until it stands in the middle of this lane's own bits, and is held there. One lane in
+            h.link.wait(20e-6 if h.link.simulated else 3e-3)           # eight stood on an edge after every reset, and its place was read one bit too high in half of them: 0.1 ns
+            self.wr(GT, loop | 1 << 16)
+            h.link.wait(20e-6 if h.link.simulated else 1e-3)
+            for _ in range(4):
+                at, w = self.capture(now=True, words=1024)
+                bits = ((w[:, None] >> np.arange(20)) & 1).ravel()[:20480 // 40 * 40].reshape(-1, 40).mean(0) * 2 - 1
+                fit = np.array([(bits * np.roll(want, k)).mean() for k in range(40)])
+                k = int(np.argmax(fit))
+                if fit[k] > 0.8:                                       # on an edge two neighbours mix, 0.67 and 0.33 were seen; in the middle it is 1.00
+                    break
+            else:
+                raise Fault("lane %d: its own loopback does not return the mark (best match %.2f): is the transceiver up?" % (self.n, fit[k]))
+        finally:
+            self.wr(GT, gt)
+            pattern([int(x, 16) for x in h._mem("lo.mem")])
+            self.wr(CTRL, self.ctrl)
+            h.link.wait(20e-6 if h.link.simulated else 1e-3)
+        self.late = ((k + at * 20 - OWN[h.rate] + 20) % 40 - 20) / h.rate
+        return self.late
 
     def search(self, span=600e3, centre=0.0, now=False):
         """Finds the code in one period of raw bits: frequency, place, and how far the peak stands above the noise (dB, power against the mean)."""
@@ -722,6 +769,8 @@ def join(a, b, log=print, quick=False):
     slope, wide = (SLOPE, 1.0) if a.h.fc == FC else (SLOPE_CABLE, a.h.fc / FC)
     a.slope, b.slope = slope[b.h.rate], slope[a.h.rate]
     for x in (a, b):
+        x.lateness()                                                   # no reset of a receiver after this, or both the code and the clocks' difference are off by its new place
+    for x in (a, b):
         x.nudge, x.centred, x.full = 0.0, False, 0.0
     a.slots(CALL, piece_us=code / 4)                                   # from here on a's slots never stop: b lines up with them
     b.slots("R", piece_us=code, listen=True)
@@ -788,6 +837,8 @@ def align(lane, begin, log=print):
 
 # The code's place in chips for one unit of (early - late) / (early + late), by the sender's line rate: its pattern decides. From tb/calibrate_code.py, in the
 # simulator with the filters' data sheet curves; to be measured again with real modules.
+MARK = (0xb769c, 0x7a230)                                              # 40 bits, no run above 4; turned against itself it matches by 0.1 at most
+OWN = {5.0e9: 404, 2.5e9: 510}                                         # bits, sender and receiver through the loopback: the middle of 388 ... 419 and of 491 ... 528 (2026-12-25)
 SLOPE = {5.0e9: 0.98, 2.5e9: 0.76}
 SLOPE_CABLE = {5.0e9: 0.94, 2.5e9: 0.90}                                # the same for if.mem over a cable
 
@@ -880,7 +931,7 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     lo, hi = max(ta[0], tba[0]) - 1e-6, min(ta[-1], tba[-1]) + 1e-6
     ka, kb = (ta >= lo) & (ta <= hi), (tba >= lo) & (tba <= hi)
     if min(ka.sum(), kb.sum()) < order + 2:
-        raise Fault("the two lanes heard each other at different times: %.1f ms in common" % ((hi - lo) * 1e3))
+        raise Missed("the two lanes heard each other at different times: %.1f ms in common" % ((hi - lo) * 1e3))
     ta, pa, ca, wa = (x[ka] for x in (ta, pa, ca, wa))
     tb, pb, cb, wb = (x[kb] for x in (tb, pb, cb, wb))
     out["common"] = hi - lo
@@ -899,8 +950,12 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     # both directions are seen when they arrive, and the clocks ran apart while they flew: 20 ppm in 266 ns, halved, is 2.7 ps, and over 1 km 34 ps. The code sees it
     # as the carrier does; without it the code picked the wrong one of the carrier's steps at 1 km (found 2026-12-24)
     late = out["rate"] * out["path"] / 2
-    out["code"] += late
-    phase, step = (kb[-1] - ka[-1]) / 2 / fc + late, 1 / 2 / fc
+    # each receiver's place in its word (lateness): the code came later by all of it, the carrier only by the turns that the intermediate frequency makes meanwhile. Over a cable there is
+    # no other carrier than that frequency
+    place = (b.late - a.late) / 2
+    out["code"] += late + place
+    out["path"] -= (a.late + b.late) / 2
+    phase, step = (kb[-1] - ka[-1]) / 2 / fc + late + place * (FC - FLO) / fc, 1 / 2 / fc
     aim = out["code"] - cal if near is None else near[0] + near[1] * (t0 - near[2])
     out["diff"] = phase + round((aim - phase) / step) * step
     out["noise_a"], out["noise_b"] = resa.std() / fc, resb.std() / fc
@@ -935,8 +990,16 @@ def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
         x.track()
     skip = 0 if a.centred and b.centred else 6                         # until both copies of the code stand in the middle
     for k in range(skip + n):
-        ra, rb = gather(a, b, frames, 1.5 * b.L / b.h.fw)              # the pause: what track() ordered acts at the next start of the code, and no record may hold the old place and the new
-        m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal)
+        for again in range(4):
+            ra, rb = gather(a, b, frames, 1.5 * b.L / b.h.fw)          # the pause: what track() ordered acts at the next start of the code, and no record may hold the old place and the new
+            try:
+                m = two_way(a, b, ra[ra["words"] == a.piece], rb[rb["words"] == b.piece], pair, cal=cal)
+                break
+            except Missed:
+                if again == 3:
+                    raise
+                a.track(ra)
+                b.track(rb)
         pair = (m["ta"], m["t"])
         if k >= skip:
             out.append(m)
