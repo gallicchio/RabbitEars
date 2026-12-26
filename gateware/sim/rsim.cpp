@@ -39,15 +39,16 @@ static std::map<std::string, double> P = {
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
     {"leftA", 0}, {"leftB", 0},                                           // at the start only: us until the host's word count turns over (re_core.v), which takes 73 minutes from a load. 0: it was just loaded
     {"fadefrom", 0}, {"fadeto", 0},                                       // s of true time between which nothing of the other one arrives, only noise
+    {"heldfrom", 0}, {"heldto", 0},                                       // s of true time between which the boards' programs do nothing, as when they are held up by a long answer
     {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
     {"cable", 0},  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance
     {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 40; rabbit.py takes 13 at most for true. In the transceiver's own loopback (2 in register GT) as well
 };
 
 static const uint64_t LOOP5 = 337 - 80, LOOP25 = 470 - 80;               // bits: rabbit.py's OWN, less the four words that the gateware's registers take
-static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter, from, to; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
+static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter, from, to, held, free; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
 static void refresh() {
-    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.from = P["fadefrom"]; S.to = P["fadeto"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
+    S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.from = P["fadefrom"]; S.to = P["fadeto"]; S.held = P["heldfrom"]; S.free = P["heldto"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
     S.sig = std::sqrt(std::pow(10, P["prx"] / 10)); S.nz = std::sqrt(std::pow(10, (-174 + 10 * std::log10(FE) + P["nf"]) / 10));
     for (int k = 0; k < 2; k++) { S.gt[k] = P[std::string("gt") + char('A' + k)] > 0; S.halt[k] = P[std::string("halt") + char('A' + k)] > 0; }
     for (int k = 0; k < 2; k++) for (int l = 0; l < 2; l++) S.place[k][l] = (int)P[std::string("place") + char('A' + k) + char('0' + l)];
@@ -303,6 +304,7 @@ void wait_us(unsigned us) {
     double end = h->now() + us * 1e-6;
     while (h->now() < end) {
         both(h);
+        if (h->now() >= S.held && h->now() < S.free) continue;
         if (h->now() > feed) { for (auto *x : {host[0], host[1]}) { cur = x; io_feed(&x->io); } cur = h; feed = h->now() + 10e-3; }
         if (h->now() > tick) { tick = h->now() + 4e-3; for (auto *x : {host[0], host[1]}) { cur = x; io_tick(&x->io); } cur = h; }
     }

@@ -64,7 +64,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 
 ## What the simulations say (2026-12-24)
 
-- **Links** (`test_link.py`): 33 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a PC that is silent for 0.3 s, a fade of 0.1 s, a word count that turns over. Ten measurements of
+- **Links** (`test_link.py`): 35 cases, every pair of hosts, 30 m/s with 3 g, 1 km at -87 dBm, 2 km, two modules in one board, plain cables, a slow network, a PC that is silent for 0.3 s, a fade of 0.1 s, a word count that turns over. Ten measurements of
   4 ms each scatter by 0.004 to 0.04 ps rms with modules, and the result is within 20 ps of the truth, which a wrong one of the carrier's 86 ps steps would not be.
   **That is receiver noise only.** The transceivers' jitter, temperature, reflections and the amplifiers' drifts are not in it, and they will decide the real figure.
 - **Five faults of our own program, found on 2026-12-24** when the simulator was made to let time pass while the PC computes and while a command travels (0.5 ms each), and when delays and distances

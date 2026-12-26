@@ -60,9 +60,10 @@ def unheard(s, a, b, pair, span):
     assert asked, "the time without a signal was too short to ask"
 
 
-def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf=0.0, **kw):
+def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf=0.0, held=0.0, **kw):
     """n two-way measurements between A's and B's modules, or with one = "A" or "B" between the two modules in that host. silent: ms for which the PC says nothing before them. fade: ms for which
-    nothing arrives on either side, from 45 ms after that on, when some are made. deaf: ms without a signal before them, in which two_way() has to refuse."""
+    nothing arrives on either side, from 45 ms after that on, when some are made. deaf: ms without a signal before them, in which two_way() has to refuse. held: ms before them
+    for which the boards' programs stand still, while the gateware's buffers of records run over."""
     if one:
         kw.update(link=1, lanes=((0, 1), ()) if one == "A" else ((), (0, 1)), modA0=one == "A", modA1=one == "A", modB0=one == "B", modB1=one == "B")
     else:
@@ -77,6 +78,10 @@ def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf
     if fade:
         s.set("fadeto", s.get("time") + 45e-3 + fade * 1e-3)
         s.set("fadefrom", s.get("time") + 45e-3)
+    if held:
+        s.set("heldto", s.get("time") + held * 1e-3)
+        s.set("heldfrom", s.get("time"))
+        s.cmd("! run %d" % (held * 1e3))
     if deaf:
         unheard(s, a, b, pair, deaf * 1e-3)
     out = follow(a, b, n, pair, frames, cal=cal)
