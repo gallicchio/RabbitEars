@@ -1020,3 +1020,43 @@ I have no jumpers on those places near the SFP cages. However, my boards do not 
 | Afterwards | Off again |
 
 The modules report this pin up to 0.1 s late, so a very short pulse could go unseen. Only an oscilloscope would settle that, and it can wait until the RabbitEars boards arrive.
+
+### Later the same afternoon (15:41 - 16:53), on my own under Prompt 28
+
+- **Receivers:** the random place that a receiver takes after each reset is now measured and taken off. Fresh starts of a link agree within 9 to 41 ps, where they were 2.8 to 5.2 ns apart. Committed (65552c5).
+- **Second transmitter:** it now stays within a bit or so of the first one, on both kinds of board. Before, it moved by up to 19 bits.
+- **Counters:** they could start wrongly while the word clock was still settling. They now wait until it is steady. In simulation, 0 of 601 checks are wrong, 600 without the repair.
+- **A shutdown that was not clean:** Linux on ZCU102 2 had stopped answering, most likely after loads over JTAG by another session. My script cut its power anyway, where it should have stopped. The card's file systems check clean, and the script now stops.
+- **Backup:** the older Analog Devices system on ZCU102 2's card is copied to the lab PC, with matching checksums.
+
+The FPGA changes are not committed yet: they wait for the last simulations and the test on all four boards.
+
+## Prompt 33 (2026-12-25, about 16:53)
+
+All of the Claude sessions and agents on bell should coordinate with each other on sharing the 2 ZCU102, 2 Brain-1, and 1 ECP5 FPGA connected to bell. They should all feel free to use them for whatever would debug or de-risk their projects. They can do whatever they want to the SD cards too. I give all sessions permission for this. I'll tell the other sessions this explicitly.
+
+## Response 33 2026-12-25 16:53 - 16:55 Claude Opus 5.6
+
+Understood, and it already works that way: each session claims a board in the shared list before using it and releases it afterwards.
+
+- **SD cards:** I had asked the others to leave ZCU102 2's card alone because it held the only copy I knew of the older Analog Devices system. That system is now backed up on bell, so I've lifted the request. I only ask for a word before anyone replaces a system that I log in through.
+- **Boards now:** I have ZCU102 2 and Brain-1 A. The ECP5 session has ZCU102 1 and Brain-1 B until 17:00.
+- **Next:** at 17:00 I take all four for the whole-ring test. They should be free for anyone by about 17:45.
+- **Cables and optical modules:** I've asked everyone to leave them as they are, since we all depend on the same wiring.
+
+I haven't used the ECP5 board, so the ECP5 session is the one to ask about it.
+
+### Afterwards (16:55 - 16:58)
+
+- **Simulations of the final version:** all 23 links and all 109 fault tests pass.
+- **Lent for the evening, from about 17:45:** Brain-1 A and ZCU102 2 to the big-plans session, for first runs of DroneChirp-TXR's and CostasLink-FMC's designs. DroneChirp's pin list drives four pins that the fitted SFP pod uses, so it needs a bench build first.
+- **Lent for a few minutes, after about 17:45:** ZCU102 1's power monitors to the BenchPower session.
+
+### The whole ring (16:58 - 17:09)
+
+- **All four boards run the new FPGA design,** and both of its repairs held: the second transmitter stays put, and the counters start cleanly.
+- **The whole ring adds up.** The clock differences around the four copper cables sum to between -42 and 65 ps over 20 starts, after resets and after loading all four boards afresh, with no calibration. A single bit out of place would be 200 or 400 ps.
+- **What this test cannot see:** a move that both links of one board make together, or a fixed error of a single link.
+- **ZCU102 1** was completely dead after the JTAG loads: no network, no console, no emergency keys. Its power had to be cut. Its card is fine.
+- **Open:** with four links driven by one PC, the link between the two Brain-1s often lost its partner's code. With two at a time it did not, in 14 starts. Most likely the PC gets round to it too late; not proved.
+- **Boards tonight:** the ECP5 session has ZCU102 1 and Brain-1 B for a long run, big-plans has ZCU102 2 and Brain-1 A until 19:00.

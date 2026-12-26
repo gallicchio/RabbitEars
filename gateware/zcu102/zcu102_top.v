@@ -33,14 +33,14 @@ module zcu102_top #(
     wire [45:0]    gc;
     wire [2:0]     gt_reset;
     wire [1:0]     tx_dis, power, txpma, rxpma;
-    wire [3:0]     txbuf;
+    wire           align_done, align_bad;        // the serializers against the word clock
     wire [5:0]     rxbuf;
     wire           tx_active, tx_done, rx_done, stable, qlock;
-    wire [15:0]    gt_status = {qlock, stable, rx_done, tx_done, rxbuf[5:3], txbuf[3:2], power[1], rxbuf[2:0], txbuf[1:0], power[0]};
+    wire [15:0]    gt_status = {qlock, stable, rx_done, tx_done, rxbuf[5:3], 2'b00, power[1], rxbuf[2:0], align_bad, align_done, power[0]};
     // each flag through its own synchronizer before they are combined: a glitch here must not let the module send
-    wire [4:0]     ok_s;
-    cdc_sync #(.W(5)) u_ok (.clk(cfg), .d({qlock, rx_done, tx_done, power}), .q(ok_s));
-    wire [1:0]     ok = {2{&ok_s[4:2]}} & ok_s[1:0];
+    wire [6:0]     ok_s;
+    cdc_sync #(.W(7)) u_ok (.clk(cfg), .d({~align_bad, align_done, qlock, rx_done, tx_done, power}), .q(ok_s));
+    wire [1:0]     ok = {2{&ok_s[6:2]}} & ok_s[1:0];
     re_core #(.W(W), .WPC(8), .IFP(4), .CODE_AW(13), .CAP_AW(13), .TABLE("ddc.mem"), .BOARD(2), .CFG_HZ(125000000), .SWING(20)) u_core (
         .cfg_clk(cfg), .cfg_rstn(aresetn),
         .s_axi_awaddr(awaddr[15:0]), .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wvalid(wvalid), .s_axi_wready(wready),
@@ -48,7 +48,7 @@ module zcu102_top #(
         .s_axi_rdata(rdata), .s_axi_rresp(rresp), .s_axi_rvalid(rvalid), .s_axi_rready(rready),
         .tx_dis(tx_dis), .scl_low(), .sda_low(), .rate_sel(), .scl(2'b11), .sda(2'b11), .tx_fault(2'b00), .los(2'b00), .mod_abs(2'b00),
         .gt_reset(gt_reset), .gt_status(gt_status), .gt_ok(ok), .gt_ctrl(gc),
-        .clk(clk), .stamp(1'b0), .txdata(txdata), .rxdata(rxdata));
+        .clk(clk), .clk_bad(!tx_active), .stamp(1'b0), .txdata(txdata), .rxdata(rxdata));
     // the two cages that this build does not use stay disabled
     assign sfp_enable = LOWER ? {~tx_dis[1], 1'b0, ~tx_dis[0], 1'b0} : {1'b0, ~tx_dis[1], 1'b0, ~tx_dis[0]};
 
@@ -59,7 +59,11 @@ module zcu102_top #(
     wire [1:0] txpol, rxpol;
     cdc_sync #(.W(4)) u_pol (.clk(clk), .d({gc[42], gc[19], gc[41], gc[18]}), .q({rxpol, txpol}));
     wire [1:0] eq = {gc[40], gc[17]};
+    // the alignment starts when the word clock runs, by the wizard's example
+    (* ASYNC_REG = "TRUE" *) reg [2:0] align_rst = 3'b111;
+    always @(posedge clk or negedge tx_active) if (!tx_active) align_rst <= 3'b111; else align_rst <= {align_rst[1:0], 1'b0};
     gth_core u_gth (
+        .gtwiz_buffbypass_tx_reset_in(align_rst[2]), .gtwiz_buffbypass_tx_start_user_in(1'b0), .gtwiz_buffbypass_tx_done_out(align_done), .gtwiz_buffbypass_tx_error_out(align_bad),
         .gtwiz_userclk_tx_reset_in(~(&txpma)), .gtwiz_userclk_tx_srcclk_out(), .gtwiz_userclk_tx_usrclk_out(), .gtwiz_userclk_tx_usrclk2_out(clk),
         .gtwiz_userclk_tx_active_out(tx_active), .gtwiz_userclk_rx_active_in(tx_active),
         .gtwiz_reset_clk_freerun_in(cfg), .gtwiz_reset_all_in(!por[POR] || gt_reset[2] || !aresetn),
@@ -74,7 +78,7 @@ module zcu102_top #(
         .rxpolarity_in(rxpol), .txpolarity_in(txpol),
         .rxusrclk_in({2{clk}}), .rxusrclk2_in({2{clk}}),
         .txdiffctrl_in({gc[27:23], gc[4:0]}), .txpostcursor_in({gc[32:28], gc[9:5]}), .txprecursor_in({gc[37:33], gc[14:10]}),
-        .gtpowergood_out(power), .rxbufstatus_out(rxbuf), .txbufstatus_out(txbuf), .rxoutclk_out(), .rxpmaresetdone_out(rxpma), .txpmaresetdone_out(txpma));
+        .gtpowergood_out(power), .rxbufstatus_out(rxbuf), .rxoutclk_out(), .rxpmaresetdone_out(rxpma), .txpmaresetdone_out(txpma));
 
     reg [27:0] beat = 28'd0;
     always @(posedge clk) beat <= beat + 28'd1;

@@ -131,12 +131,13 @@ So a start need not spoil a calibration: read the position in loopback, subtract
 
 - **Lane 0's sender stays**, over resets and loads. The one bit to and fro is the reading: the sampling point lies on an edge of the bit there.
 - **Lane 1's sender moves.** The word clock is lane 0's TXOUTCLK in both designs, and lane 1's serializer starts anywhere against it. This is ours, not the chips'.
-- **Rule until that is mended: what must keep a calibration goes into lane 0** (SFP0 of a ZCU102, SFP1 of the pod). Its receiver's place is read in loopback and subtracted; nothing else moves.
+- **Rule until that was mended (the same evening, below): what must keep a calibration goes into lane 0** (SFP0 of a ZCU102, SFP1 of the pod). Its receiver's place is read in loopback and subtracted; nothing else moves.
 - For lane 1 the window can be measured in 2 s and subtracted as well, but a reading that is one bit out is worth 0.1 ns between the clocks on a ZCU102 and 0.2 ns on a Brain-1. Better to mend the gateware: the transmit buffer
   bypassed and each lane's phase aligned to the word clock [UG576, UG482].
 - The first run on Brain-1 A went from 491 to 517, wider than one window. Its cause is not found; it used lane 1, whose sender moves with each reset of everything, and that is enough to explain it.
 
 The old run on ZCU102 1 from SFP2 to SFP0, 456 to 504 bits, fits only if two words slipped in during its third "everything" reset: the same two words as in the fault that has not come back.
+The counters could do that: count, code, oscillator and IF phase were four counters on a clock that such a reset cuts. They now wait at 0 until the clock is steady (`rtl/re_core.v`, `tb/tb_rest.v`: 300 cuts, 0 of 601 checks wrong; 600 wrong without it). In the bitstreams since 16:27 that day; in their starts on the boards the fault has not shown.
 
 ### The correction, built into the program and tried on every link
 
@@ -162,4 +163,54 @@ The old run on ZCU102 1 from SFP2 to SFP0, 456 to 504 bits, fits only if two wor
   by -0.004 times (59 resets), and what is left, 34 ps rms, is what the two clocks wander in the pause of 0.1 s (`resets/diff.py`, `diff_fit.py`).
 - Two faults met on the way. A late answer on the network left the two boards with different stretches, which ended a measurement; `follow()` now asks again, up to three times. And one of 47 starts between the Brain-1s failed with "has lost
   the other one's code": not explained, most likely left alone for too long by a busy PC. Starting again helps.
-- **Still open:** lane 1's sender, as above. The flight time is right on lane 1, because the loopback holds the sender's share too; the clocks' difference there is wrong by it after a new load or a reset of the transmitters.
+- **Open when this was written, mended below:** lane 1's sender. The flight time is right on lane 1, because the loopback holds the sender's share too; the clocks' difference there is wrong by it after a new load or a reset of the transmitters.
+
+### Lane 1's sender, mended
+
+Both designs now bypass the transmitters' elastic buffers, and the transceiver aligns each lane's serializer to the one word clock [UG576, UG482]. "Ready", and with it the permission to send, waits for the alignment. The same test as above
+(`resets/tx.py`, 16 resets of the receivers each), first and last bit of the window:
+
+| Board | Event | Lane 0 | Lane 1 |
+|---|---|---|---|
+| Brain-1 A | 6 resets of the transmitters | 460 to 464 ... 478 to 480 | 461 to 464 ... 477 to 480 |
+| Brain-1 B | 3 loads | 461 to 463 ... 477 to 479 | 461 to 466 ... 479 to 480 |
+| Brain-1 A, counters mended too | 6 resets of everything | 460 to 462 ... 478 to 479 | 460 to 463 ... 478 to 480 |
+| **ZCU102 2**, counters mended too | 6 resets of everything | 327 to 329 ... 345 to 346 | 327 to 329 ... 345 to 346 |
+| **ZCU102 1**, the same | 5 resets of everything | 327 to 328 ... 344 to 346 | 327 to 328 ... 345 to 346 |
+| Brain-1 B, the same | 5 resets of everything | 461 to 462 ... 477 to 480 | 461 to 465 ... 477 to 480 |
+
+- **Lane 1 now lies where lane 0 lies**, after every reset and load. Before, it began anywhere from 491 to 510 on Brain-1 A, and at 389 to 403 on ZCU102 2. (With 16 resets not every one of the ten places is seen, so a window that seems short at one end is no move; its true ends lie
+  at 460 to 462 and 478 to 480.)
+- **The window still begins a bit earlier or later from one reset to the next, on both lanes**, 0.4 ns on a Brain-1, 0.2 ns on a ZCU102. That bit is not the sender's: see the ring below.
+- The delay through the loopback is shorter without the buffer: the middle of the places is 470 bits instead of 504 on a Brain-1, 337 instead of 407 on a ZCU102. `rabbit.py` knows both (`OWN`); **an old bitstream and the new
+  program do not fit together**, and it says so when a place lies outside its window.
+- ZCU102 2 to Brain-1 A with the new bitstreams, 12 fresh starts: flight time 139.186 ns, spread 18.5 ps (before the correction 2808 ps), as good as with the old ones. It is 14.7 ns shorter, by the buffers.
+- `bits` now lets the clock recovery bring the sampling to the middle before it compares: 0 bits wrong, beside an edge or elsewhere, of 1052160 and 551680.
+
+### The whole ring at once: do the clocks add up?
+
+All four copper links at the same time, two lanes of each board in use. The clock differences round the ring, (Z1 - B) - (Z1 - Z2) - (Z2 - A) - (A - B), must add up to a constant: the clocks fall out, and what stays is what the two lanes of
+each board delay differently. A sender or receiver that comes out of a reset at another place would move the sum (`ring/closure.py`). New bitstreams on all four boards.
+
+| Before each start | Starts | The sum |
+|---|---|---|
+| Receivers reset | 7 | 28 to 65 ps |
+| Everything reset | 7 | -42 to 1 ps |
+| Receivers reset | 3 | -33 to -8 ps |
+| All four boards loaded afresh | 3 | 30, 38, -11 ps |
+
+- **All 20 starts lie between -42 and 65 ps**, sd 32 ps, without any calibration. A single bit is 200 ps on a ZCU102 and 400 ps on a Brain-1.
+- **The odd bit is not the senders'.** The place read in loopback is sometimes odd, sometimes even. If that bit were a sender's move, the sum would follow it with a slope of 1: it is 0.04 +- 0.02 over the 10 starts with new senders
+  (`ring/parity.py`). So the correction takes the bit off, and it costs nothing.
+- **What the ring cannot see:** a move that both lanes of a board make together, and any fixed error of a single link.
+- **The links must be evaluated over the same few milliseconds.** Read 10 ms apart, the sum scattered by 900 ps, because the Brain-1s' clocks wander that much; over a common stretch it scatters by 2 to 39 ps from round to round. A ZCU102
+  keeps only 8 ms of records, so only about a third of the rounds had a stretch in common, some starts only one round.
+- **Lost codes:** with four links driven by one PC, a start failed again and again with "has lost the other one's code" (9 failures beside 7 good starts in one run), nearly always between the Brain-1s. With two links at a time: none in
+  14 starts each. That fits a link left alone for too long, as suspected before; it is not proved. A host that tracks on the board itself would not have it.
+- Second lanes alone, 14 fresh starts each: ZCU102 1 to 2 84.382 ns, spread 11 ps; Brain-1 A to B 198.936 ns, spread 84 ps, sd 23 ps.
+
+### Lent to the ECP5-white-rabbit session, 15:52 to 17:00
+
+It ran CERN's White Rabbit design on both ZCU102s over the 3 m cable (they lock; the round trip came back within 16 ps over six reloads), and its own core on the Brain-1s against CERN's node over the 1 m cable (they lock, whichever leads).
+**After its loads over JTAG, Linux answered on neither ZCU102.** ZCU102 2 had to be cut off without a clean shutdown: its root and the old system on partition 4 check clean, the boot partition had only its "not closed" mark. ZCU102 1 answered neither on its console nor to the kernel's emergency keys, and was cut off too; its system partition mounted without a repair, its boot partition had the same mark. Not explained.
+Loads with `fpgautil` from Linux have not done that in dozens of times.

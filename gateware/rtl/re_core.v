@@ -40,6 +40,7 @@ module re_core #(
     input  wire [1:0]    gt_ok,
     output wire [45:0]   gt_ctrl,           // 23 bits a lane (re_lane.v, register 04)
     input  wire          clk,               // word clock
+    input  wire          clk_bad,           // any moment: the word clock is stopped or not yet steady, as in a reset of the transmitters. Tie to 0 where that cannot be
     input  wire          stamp,             // in the word clock: its rising edge keeps the word count (a second's beginning, an event)
     output wire [2*W-1:0] txdata,
     input  wire [2*RXW-1:0] rxdata
@@ -60,11 +61,16 @@ module re_core #(
     reg [CODE_AW-1:0] code_idx = {CODE_AW{1'b0}};
     reg               lo_idx = 1'b0;
     reg [4:0]         if_phase = 5'd0;
+    // The four belong together: everything that is measured supposes that they were 0 in the same word. A clock that is cut in the middle of a period can move one of them and not the
+    // others (once, on 2026-12-25, a ZCU102's code stood two words off its count until the next load), so all of them wait at 0 until the clock is steady again.
+    (* ASYNC_REG = "TRUE" *) reg [3:0] rest = 4'hF;
+    always @(posedge clk or posedge clk_bad) if (clk_bad) rest <= 4'hF; else rest <= {rest[2:0], 1'b0};
     always @(posedge clk) begin
         count    <= count + 40'd1;
         code_idx <= (code_idx == CODE_WORDS - 1) ? {CODE_AW{1'b0}} : code_idx + 1'b1;
         lo_idx   <= ~lo_idx;
         if_phase <= (if_phase == IFP - 1) ? 5'd0 : if_phase + 5'd1;
+        if (rest[3]) begin count <= 40'd0; code_idx <= {CODE_AW{1'b0}}; lo_idx <= 1'b0; if_phase <= 5'd0; end
     end
     wire [39:0] count_s;
     cdc_snapshot #(.W(40)) u_cnt (.src_clk(clk), .src_d(count), .dst_clk(cfg_clk), .dst_q(count_s));

@@ -41,7 +41,8 @@ save_bd_design
 generate_target all [get_files ps.bd]
 add_files -norecurse [make_wrapper -files [get_files ps.bd] -top]
 
-# ---- the transceiver: 2.5 Gb/s raw, 20 bits, both elastic buffers in use, everything on lane 0's transmit clock, the hold of the clock recovery brought out
+# ---- the transceiver: 2.5 Gb/s raw, 20 bits, everything on lane 0's transmit clock, the hold of the clock recovery brought out. The transmitters' elastic buffers are bypassed and the wizard
+# aligns each lane's serializer to that clock [UG482]: with the buffers, lane 1 came out of each reset anywhere in 20 bits (measured 2026-12-25, bringup/)
 create_ip -name gtwizard -vendor xilinx.com -library ip -module_name gtp_core
 set ip [get_ips gtp_core]
 foreach {k v} {
@@ -52,12 +53,12 @@ foreach {k v} {
     gt0_val_tx_data_width 20  gt0_val_rx_data_width 20  gt0_val_encoding None  gt0_val_decoding None  gt0_val_drp true  gt0_val_drp_clock 125
     gt0_val_rxusrclk TXOUTCLK  gt0_val_rxcomma_deten false  gt0_val_port_rxslide false
     gt0_val_port_loopback true  gt0_val_port_rxpolarity true  gt0_val_port_txpolarity true  gt0_val_port_rxcdrhold true
-    gt0_val_txdiffctrl true  gt0_val_txpostcursor true  gt0_val_txprecursor true  gt0_val_port_rxpmareset true  gt0_val_port_rxbufstatus true  gt0_val_port_txbufstatus true
+    gt0_val_txdiffctrl true  gt0_val_txpostcursor true  gt0_val_txprecursor true  gt0_val_port_rxpmareset true  gt0_val_port_rxbufstatus true  gt0_val_txbuf_en false
     gt0_val_rx_termination_voltage Programmable  gt0_val_rx_cm_trim 800
 } { if {[catch {set_property CONFIG.$k $v $ip} err]} { error "the wizard refuses $k = $v\n$err" } }
 generate_target all [get_files gtp_core.xci]
-# The wizard gives lane 1 a clock buffer of its own. Both lanes run on one PLL, so lane 0's word clock serves lane 1 as well (its elastic buffers take up the
-# phase), and the core then has one clock. common.tcl checks it again in the routed design.
+# The wizard gives lane 1 a clock buffer of its own. Both lanes run on one PLL, so lane 0's word clock serves lane 1 as well (its serializer is aligned to it, its
+# receive buffer takes up the phase), and the core then has one clock. common.tcl checks it again in the routed design.
 set f [glob $bdir/rabbit_brain1.gen/sources_1/ip/gtp_core/gtp_core_gt_usrclk_source.v]
 set h [open $f r]; set v [read $h]; close $h
 set n [regsub -all {(assign GT1_[TR]XUSRCLK2?_OUT\s*=\s*)gt1_txusrclk_i} $v {\1gt0_txusrclk_i} v]

@@ -1,0 +1,8 @@
+zcu102:ZCU102-2: 5 Gb/s, word clock 249.9987 MHz by the board's register clock
+start lane 0: 328..346, 9 places, 0 odd, 0 unread | lane 1: 327..345, 9 places, 16 odd, 0 unread
+4     lane 0: 328..346, 9 places, 0 odd, 0 unread | lane 1: 327..345, 8 places, 16 odd, 0 unread
+4     lane 0: 328..346, 9 places, 0 odd, 0 unread | lane 1: 329..345, 8 places, 16 odd, 0 unread
+4     lane 0: 328..342, 8 places, 0 odd, 0 unread | lane 1: 327..345, 7 places, 16 odd, 0 unread
+4     lane 0: 329..345, 7 places, 16 odd, 0 unread | lane 1: 328..346, 9 places, 0 odd, 0 unread
+4     lane 0: 327..345, 9 places, 16 odd, 0 unread | lane 1: 328..346, 9 places, 0 odd, 0 unread
+4     lane 0: 327..345, 8 places, 16 odd, 0 unread | lane 1: 328..346, 8 places, 0 odd, 0 unread

@@ -46,3 +46,4 @@ sim/**/*.h5
 /design_reviews/*/work/*.json
 /design_reviews/*/work/pids.txt
 /design_reviews/*/work/blind_*
+NA/

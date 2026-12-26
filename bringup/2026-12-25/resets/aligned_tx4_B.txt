@@ -1,0 +1,7 @@
+brain1:BRAIN-1-B: 2.5 Gb/s, word clock 124.9979 MHz by the board's register clock
+start lane 0: 461..479, 9 places, 16 odd, 0 unread | lane 1: 462..480, 10 places, 0 odd, 0 unread
+4     lane 0: 461..479, 10 places, 16 odd, 0 unread | lane 1: 462..480, 6 places, 0 odd, 0 unread
+4     lane 0: 461..479, 10 places, 16 odd, 0 unread | lane 1: 461..479, 9 places, 16 odd, 0 unread
+4     lane 0: 462..478, 7 places, 0 odd, 0 unread | lane 1: 465..479, 7 places, 16 odd, 0 unread
+4     lane 0: 461..480, 9 places, 4 odd, 0 unread | lane 1: 461..477, 8 places, 16 odd, 0 unread
+4     lane 0: 461..477, 8 places, 16 odd, 0 unread | lane 1: 461..479, 8 places, 16 odd, 0 unread

@@ -43,14 +43,16 @@ module brain1_top (
     wire [2:0]       gt_reset;
     wire [1:0]       tx_dis, scl_low, sda_low, rate_sel, scl_in, sda_in;
     wire [1:0]       tx_fsm, rx_fsm, tx_done, rx_done;
-    wire [1:0]       txbuf [0:1];
     wire [2:0]       rxbuf [0:1];
     wire             lock, lost;
-    wire [15:0]      gt_status = {lost, lock, rxbuf[1], txbuf[1], rx_fsm[1], tx_fsm[1], rxbuf[0], txbuf[0], rx_fsm[0], tx_fsm[0]};
+    wire [15:0]      gt_status = {lost, lock, rxbuf[1], 2'b00, rx_fsm[1], tx_fsm[1], rxbuf[0], 2'b00, rx_fsm[0], tx_fsm[0]};
     // each flag through its own synchronizer before they are combined: a glitch here must not let the module send
-    wire [4:0]       ok_s;
-    cdc_sync #(.W(5)) u_ok (.clk(cfg), .d({lock, rx_done, tx_done}), .q(ok_s));
-    wire [1:0]       ok = ok_s[1:0] & ok_s[3:2] & {2{ok_s[4]}};
+    // tx_fsm: the start-up is over, the serializer's alignment to the word clock with it
+    wire [6:0]       ok_s;
+    cdc_sync #(.W(7)) u_ok (.clk(cfg), .d({tx_fsm, lock, rx_done, tx_done}), .q(ok_s));
+    wire [1:0]       ok = ok_s[1:0] & ok_s[3:2] & {2{ok_s[4]}} & ok_s[6:5];
+    reg              clk_bad = 1'b1;             // from a register: it resets the word clock's counters at any moment, so no glitch may reach it
+    always @(posedge cfg) clk_bad <= !(&tx_fsm);
     re_core #(.W(W), .WPC(4), .IFP(2), .CODE_AW(12), .CAP_AW(12), .TABLE("ddc.mem"), .BOARD(1), .CFG_HZ(125000000), .SWING(8)) u_core (
         .cfg_clk(cfg), .cfg_rstn(aresetn),
         .s_axi_awaddr(awaddr[15:0]), .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wvalid(wvalid), .s_axi_wready(wready),
@@ -58,7 +60,7 @@ module brain1_top (
         .s_axi_rdata(rdata), .s_axi_rresp(rresp), .s_axi_rvalid(rvalid), .s_axi_rready(rready),
         .tx_dis(tx_dis), .scl_low(scl_low), .sda_low(sda_low), .rate_sel(rate_sel), .scl(scl_in), .sda(sda_in), .tx_fault(sfp_tx_fault), .los(sfp_los), .mod_abs(sfp_mod_abs),
         .gt_reset(gt_reset), .gt_status(gt_status), .gt_ok(ok), .gt_ctrl(gc),
-        .clk(clk), .stamp(1'b0), .txdata(txdata), .rxdata(rxdata));
+        .clk(clk), .clk_bad(clk_bad), .stamp(1'b0), .txdata(txdata), .rxdata(rxdata));
     assign sfp_tx_disable = tx_dis;
     assign sfp_rate_select = rate_sel;
 
@@ -75,7 +77,7 @@ module brain1_top (
         .gt0_rxuserrdy_in(1'b1), .gt0_txuserrdy_in(1'b1), .gt0_rxcdrhold_in(gc[16]),
         .gt0_rxdata_out(rxdata[W-1:0]), .gt0_txdata_in(txdata[W-1:0]),
         .gt0_gtprxp_in(gtp_rxp[0]), .gt0_gtprxn_in(gtp_rxn[0]), .gt0_gtptxp_out(gtp_txp[0]), .gt0_gtptxn_out(gtp_txn[0]),
-        .gt0_rxbufstatus_out(rxbuf[0]), .gt0_txbufstatus_out(txbuf[0]), .gt0_dmonitorout_out(),
+        .gt0_rxbufstatus_out(rxbuf[0]), .gt0_dmonitorout_out(),
         .gt0_rxlpmhfhold_in(gc[17]), .gt0_rxlpmlfhold_in(gc[17]),
         .gt0_rxoutclkfabric_out(), .gt0_txoutclkfabric_out(), .gt0_txoutclkpcs_out(),
         .gt0_gtrxreset_in(1'b0), .gt0_gttxreset_in(1'b0), .gt0_rxlpmreset_in(1'b0), .gt0_rxpmareset_in(1'b0),
@@ -89,7 +91,7 @@ module brain1_top (
         .gt1_rxuserrdy_in(1'b1), .gt1_txuserrdy_in(1'b1), .gt1_rxcdrhold_in(gc[39]),
         .gt1_rxdata_out(rxdata[2*W-1:W]), .gt1_txdata_in(txdata[2*W-1:W]),
         .gt1_gtprxp_in(gtp_rxp[1]), .gt1_gtprxn_in(gtp_rxn[1]), .gt1_gtptxp_out(gtp_txp[1]), .gt1_gtptxn_out(gtp_txn[1]),
-        .gt1_rxbufstatus_out(rxbuf[1]), .gt1_txbufstatus_out(txbuf[1]), .gt1_dmonitorout_out(),
+        .gt1_rxbufstatus_out(rxbuf[1]), .gt1_dmonitorout_out(),
         .gt1_rxlpmhfhold_in(gc[40]), .gt1_rxlpmlfhold_in(gc[40]),
         .gt1_rxoutclkfabric_out(), .gt1_txoutclkfabric_out(), .gt1_txoutclkpcs_out(),
         .gt1_gtrxreset_in(1'b0), .gt1_gttxreset_in(1'b0), .gt1_rxlpmreset_in(1'b0), .gt1_rxpmareset_in(1'b0),

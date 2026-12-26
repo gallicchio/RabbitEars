@@ -48,7 +48,8 @@ save_bd_design
 generate_target all [get_files ps.bd]
 add_files -norecurse [make_wrapper -files [get_files ps.bd] -top]
 
-# ---- the transceiver: 5.0 Gb/s raw, 20 bits, both elastic buffers in use, QPLL0 (an LC oscillator, quieter than the channel's own)
+# ---- the transceiver: 5.0 Gb/s raw, 20 bits, QPLL0 (an LC oscillator, quieter than the channel's own). The transmitters' elastic buffers are bypassed and the wizard's controller aligns
+# both lanes' serializers to the one word clock [UG576]: with the buffers, lane 1 came out of each reset at another place, up to 12 bits off (measured 2026-12-25, bringup/)
 create_ip -name gtwizard_ultrascale -vendor xilinx.com -library ip -module_name gth_core
 set_property -dict [list \
     CONFIG.CHANNEL_ENABLE "$ch0 $ch1" CONFIG.TX_MASTER_CHANNEL $ch0 CONFIG.RX_MASTER_CHANNEL $ch0 \
@@ -57,9 +58,9 @@ set_property -dict [list \
     CONFIG.TX_REFCLK_SOURCE "$ch0 clk0 $ch1 clk0" CONFIG.RX_REFCLK_SOURCE "$ch0 clk0 $ch1 clk0" \
     CONFIG.TX_DATA_ENCODING RAW CONFIG.RX_DATA_DECODING RAW \
     CONFIG.TX_USER_DATA_WIDTH 20 CONFIG.TX_INT_DATA_WIDTH 20 CONFIG.RX_USER_DATA_WIDTH 20 CONFIG.RX_INT_DATA_WIDTH 20 \
-    CONFIG.TX_BUFFER_MODE 1 CONFIG.RX_BUFFER_MODE 1 CONFIG.RX_EQ_MODE LPM CONFIG.FREERUN_FREQUENCY 125 \
+    CONFIG.TX_BUFFER_MODE 0 CONFIG.LOCATE_TX_BUFFER_BYPASS_CONTROLLER CORE CONFIG.RX_BUFFER_MODE 1 CONFIG.RX_EQ_MODE LPM CONFIG.FREERUN_FREQUENCY 125 \
     CONFIG.LOCATE_TX_USER_CLOCKING CORE CONFIG.LOCATE_RX_USER_CLOCKING EXAMPLE_DESIGN CONFIG.RX_OUTCLK_SOURCE RXOUTCLKPMA \
-    CONFIG.ENABLE_OPTIONAL_PORTS {loopback_in rxcdrhold_in rxcdrovrden_in rxlpmgchold_in rxlpmhfhold_in rxlpmlfhold_in rxlpmoshold_in rxpolarity_in txpolarity_in txdiffctrl_in txpostcursor_in txprecursor_in rxbufstatus_out txbufstatus_out qpll0lock_out} \
+    CONFIG.ENABLE_OPTIONAL_PORTS {loopback_in rxcdrhold_in rxcdrovrden_in rxlpmgchold_in rxlpmhfhold_in rxlpmlfhold_in rxlpmoshold_in rxpolarity_in txpolarity_in txdiffctrl_in txpostcursor_in txprecursor_in rxbufstatus_out qpll0lock_out} \
 ] [get_ips gth_core]
 generate_target all [get_files gth_core.xci]
 

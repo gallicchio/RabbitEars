@@ -160,6 +160,11 @@ def bits(b, v):
                 raise Fault("a transceiver is not ready")
             x.set_ctrl(rabbit.PLAY | rabbit.RUN | rabbit.SEND)
             wait(1e-3)
+            g = y.rd(rabbit.GT)                                        # one clock: the sampling stays where the reset left it, on an edge perhaps, where nothing can be compared. The clock
+            y.wr(rabbit.GT, g & ~(1 << 16))                            # recovery brings it to the middle and is held again
+            wait(3e-3)
+            y.wr(rabbit.GT, g | 1 << 16)
+            wait(1e-3)
             for _ in range(6):                                         # a capture is a quarter of a slot long; one that meets the pause between two slots loses a little
                 m = y.compare()
                 if m:
@@ -178,7 +183,7 @@ def bits(b, v):
         x.set_ctrl(off=rabbit.SEND)
         if x is y:
             x.wr(rabbit.GT, x.rd(rabbit.GT) & ~(7 << 20))
-    print("   %d bits: %d wrong beside an edge (no fault: the sampling point is wherever the cable's length puts it), %d elsewhere (must be 0)" % tuple(total))
+    print("   %d bits: %d wrong beside an edge (some are no fault: the sampling point was brought to the middle once and then held), %d elsewhere (must be 0)" % tuple(total))
     for w, name in ((2, "the receivers"), (4, "everything")):
         print("   delays after resetting %s: %s" % (name, "all the same" if len(set(seen[w])) == 1 else "from %d to %d bits: it MOVES, by up to %.2f ns" % (min(seen[w]), max(seen[w]), (max(seen[w]) - min(seen[w])) / h.rate * 1e9)))
     if total[2]:

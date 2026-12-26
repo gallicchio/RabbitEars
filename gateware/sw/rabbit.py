@@ -423,11 +423,11 @@ class Lane:
         return dict(delay=(k + at * h.W) % n, inverted=inverted, bits=int(use.sum()), beside=int((bad & use & edge).sum()), wrong=int((bad & use & ~edge).sum()))
 
     def lateness(self):
-        """Where the receiver came out of its last reset, s, against the middle of its places (OWN): it stops at any of the 20 bits of a word, so the delay of everything received
+        """Where the receiver came out of its last reset, s, against the middle of its places (OWN): it stops at any second one of the 20 bits of a word, so the delay of everything received
         changes by up to 4 ns (ZCU102) or 8 ns (Brain-1) from start to start. two_way() takes it off. Read in the transceiver's own loopback, which leaves the place as it is
         (48 of 48 resets, 2026-12-25), with a mark of two words in place of the oscillator's pattern: a held pattern keeps TX_DISABLE high, so a module stays silent and permission
-        is not needed. It agreed with the code's own delay in 192 of 192 resets. The sender's share is in it too: on lane 1 that moves as well, and the clocks' difference is then wrong
-        by it (the flight time is not). A receiver without a transceiver (the ECP5 host's) has no such places."""
+        is not needed. It agreed with the code's own delay in 192 of 192 resets. The sender's share is in it too: were it to move, the clocks'
+        difference would be wrong (the flight time would not). It does not: a ring of four links added up within 107 ps over 20 starts. A receiver without a transceiver (the ECP5 host's) has no such places."""
         h, self.late = self.h, 0.0
         if h.W != 20:
             return 0.0
@@ -460,7 +460,10 @@ class Lane:
             pattern([int(x, 16) for x in h._mem("lo.mem")])
             self.wr(CTRL, self.ctrl)
             h.link.wait(20e-6 if h.link.simulated else 1e-3)
-        self.late = ((k + at * 20 - OWN[h.rate] + 20) % 40 - 20) / h.rate
+        place = (k + at * 20 - OWN[h.rate] + 20) % 40 - 20
+        if abs(place) > 13:                                            # 20 places, and a bit or two that the sender moves
+            raise Fault("lane %d: its receiver stands %+d bits from the middle of its places, more than it can: a bitstream of another version? Load the board again" % (self.n, place))
+        self.late = place / h.rate
         return self.late
 
     def search(self, span=600e3, centre=0.0, now=False):
@@ -838,7 +841,7 @@ def align(lane, begin, log=print):
 # The code's place in chips for one unit of (early - late) / (early + late), by the sender's line rate: its pattern decides. From tb/calibrate_code.py, in the
 # simulator with the filters' data sheet curves; to be measured again with real modules.
 MARK = (0xb769c, 0x7a230)                                              # 40 bits, no run above 4; turned against itself it matches by 0.1 at most
-OWN = {5.0e9: 404, 2.5e9: 510}                                         # bits, sender and receiver through the loopback: the middle of 388 ... 419 and of 491 ... 528 (2026-12-25)
+OWN = {5.0e9: 337, 2.5e9: 470}                                         # bits, sender and receiver through the loopback: the middle of 327 ... 346 and of 460 ... 480 (2026-12-25, senders without buffers)
 SLOPE = {5.0e9: 0.98, 2.5e9: 0.76}
 SLOPE_CABLE = {5.0e9: 0.94, 2.5e9: 0.90}                                # the same for if.mem over a cable
 

@@ -36,10 +36,10 @@ static std::map<std::string, double> P = {
     {"gtA", 1}, {"gtB", 1}, {"haltA", 0}, {"haltB", 0},                   // faults of a host: transceiver not ready; word clock stopped
     {"link", 0},  // link 0: A0-B0 and A1-B1; 1: the two modules of each host
     {"cable", 0},  // 1: no modules and no air: each cage's bits arrive at the other's as they are, late by delay and distance
-    {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 19. In the transceiver's own loopback (2 in register GT) as well
+    {"placeA0", 0}, {"placeA1", 0}, {"placeB0", 0}, {"placeB1", 0}        // where the last reset left each receiver: bits late, 0 to 40; rabbit.py takes 13 at most for true. In the transceiver's own loopback (2 in register GT) as well
 };
 
-static const uint64_t LOOP5 = 404 - 80, LOOP25 = 510 - 80;               // bits: rabbit.py's OWN, less the four words that the gateware's registers take
+static const uint64_t LOOP5 = 337 - 80, LOOP25 = 470 - 80;               // bits: rabbit.py's OWN, less the four words that the gateware's registers take
 static struct Scene { double distance, speed, accel, sig, nz, lat, offset, jitter; bool link, air, cable, fitted[2][2], gt[2], halt[2]; int place[2][2]; } S;
 static void refresh() {
     S.distance = P["distance"]; S.speed = P["speed"]; S.accel = P["accel"]; S.lat = P["delay"]; S.offset = P["offset"]; S.jitter = P["jitter"]; S.link = P["link"] > 0; S.air = P["air"] > 0; S.cable = P["cable"] > 0;
@@ -322,7 +322,8 @@ int main(int argc, char **argv) {
     for (int k = 0; k < 2; k++) h[k].ck.rng.seed((uint64_t)P["seed"] * 1009 + (uint64_t)k);
     clocks(); refresh();
     // a clock that starts late or early: the hosts' word counts begin at the reading 0 or later
-    for (auto &x : h) { x.n = x.base = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
+    for (auto &x : h) { x.n = (uint64_t)std::max(0.0, std::ceil((x.ck.T(0)) / x.Tw / 40) * 40); x.base = x.n + 4; // its counters rest for four words first (re_core.v)
+        x.with([&](auto &v) { v.cfg_rstn = 0; v.eval(); return 0; }); }
     auto slow = [&] { for (auto &x : h) for (auto &q : x.r) q.m.tau_rise = P["slowdis"] > 0 ? P["taudis"] : 20e-9 / 2.2; };
     slow();
     cur = &h[0];
