@@ -821,18 +821,22 @@ def acquire(lane, span, centre=0.0, now=False, mind=lambda: None):
     """Finds the code twice. One look knows the frequency to a few kilohertz; meanwhile the PC's sums and the network take tens of milliseconds, in which the code runs away by
     5 words a millisecond at 20 ppm. How far it went between two looks gives the clocks' rate, to 0.4 ppm in 10 ms, and the second look is quick."""
     def look(span, centre):
-        for tries in range(12):                                        # it does not know the slots yet: a look may fall into a gap
+        for tries in range(40):                                        # it does not know the slots yet: 47 % of the looks fall into a gap (measured 2026-12-26). With 12 of them one joining in a few thousand heard nothing
             m = lane.search(span=span, centre=centre, now=now)
             mind()
             if m["snr"] > 13:
                 return m
-            lane.h.link.wait(37e-6 * (1 + tries % 4))                  # not in step with the caller's slots
+            lane.h.link.wait(tries * 0.618 % 1 * 8 * lane.h.N / lane.h.fw)  # anywhere in a pair of slots, 256 us: at an even pace the looks could fall into the gaps again and again
         raise Fault("nothing heard: the best peak is %.1f dB above the mean" % m["snr"])
     m, h = look(span, centre), lane.h
-    h.link.wait(10e-3)
-    n = look(1.0, m["f"])
-    words = n["at"] - m["at"]
-    guess = m["f"] / h.fc * words
+    for again in range(8):
+        h.link.wait(10e-3)
+        n = look(1.1 * h.fw / h.N, m["f"])                             # three steps to each side: a look that caught only the end of a slot can be two steps off
+        words = n["at"] - m["at"]
+        if words < 0.06 * h.fw or again == 7:
+            break
+        m = n                                                          # too many looks between the two fell into gaps: the code may have gone round meanwhile, and nobody counted
+    guess = max(m, n, key=lambda x: x["snr"])["f"] / h.fc * words
     n["f"] = (guess + (n["phi"] - m["phi"] - guess + h.N / 2) % h.N - h.N / 2) / words * h.fc
     return n
 
