@@ -320,8 +320,17 @@ ZCU102 1 was restarted at 05:20 (Linux had been dead since CERN's design was loa
 PC hands the lanes over when it has joined them (`hand_over()`), and then only measures. The board also keeps the last 4096 records, each with the rates that held while it was made, and hands out the newest ones, where the gateware alone kept the oldest 512.
 - Simulator: 29 of 29 links, 109 faults, 0 not as they should be. Two links are new: clocks twice as noisy as Jason's Brain-1s and a PC that says nothing for 0.3 s. Both fail when the board's loop is taken away ("lane 0 has lost the other one's code").
 - ZCU102 1 to ZCU102 2 over the 3 m copper cable, silences of 0.1 to 1 s put in on purpose (`2026-12-26/silent.py`, 40 s each way): 0 of 71 lost, 7017 and 8913 corrections. With the PC following as before: 2 of 18 lost after 1 s, 0 of 45 after less (these two clocks are quieter than the
-  Brain-1's). A night with a Brain-1, where it matters most, is still to come.
-- It takes 6 % of one core while the PC is silent, 12 % at 94 measurements a second.
+  Brain-1's).
+- **ZCU102 1 to Brain-1 B over the 1 m cable, where it matters more (05:52):**
+
+| The PC silent for | the boards follow | the PC follows, as before |
+|---|---|---|
+| 0.10 s | 0 of 15 lost | 0 of 13 lost |
+| 0.25 s | 0 of 24 | 4 of 17 |
+| 0.40 s | 0 of 12 | 3 of 8 |
+| 1.00 s | 0 of 20 | 14 of 16 |
+
+- It takes 6 % of one core while the PC is silent, on the ZCU102 as on the Brain-1; at 95 measurements a second 12 % and 16 %.
 - By design the board still stops sending when no command has come for 3 s: a link does not outlive its PC.
 
 **Why the flight time moved from start to start: our own look into the loopback.** At every start `lateness()` asks where in its word each receiver stands, in the transceiver's own loopback, and lets the clock recovery run there; it stops at another place within a bit each time.

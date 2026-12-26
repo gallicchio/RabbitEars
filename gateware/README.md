@@ -76,7 +76,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
   (`grow()`), and `leftA`, `leftB` start a simulated host shortly before it. Until 2026-12-25 it was 2^40, and no lane could be joined afterwards until the board was loaded again
   ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 23:10). The program refuses a bitstream older than version 3.
 - **The board follows the other's clock by itself** (`t` in `rabbit_io.c`, `hand_over()` in `rabbit.py`, since 2026-12-26). Before, the PC did it over the network; with clocks as noisy as the real ones, 0.3 s of silence
-  loses the link then, in the simulator as on the bench ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 2026-12-26). It takes 6 % of one of a ZCU102's cores. If no command comes for 3 s the board stops sending, as before.
+  loses the link then, in the simulator as on the bench ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 2026-12-26). It takes 6 % of one core, on either board. If no command comes for 3 s the board stops sending, as before.
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
   between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
   trusted. Two like hosts: within 10 ps, no figure needed.
