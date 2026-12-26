@@ -1175,3 +1175,15 @@ It crashed at 10:36. bell ran out of memory, and the system closed that session'
 - **Kept:** the conversation, and the work on branch `revC`, last committed 17 seconds before the crash. A two-line change in `tools/revc_route.py` is there but not committed.
 - **Lost:** the router's run. The test on ZCU102 2 had not begun.
 - **ZCU102 2:** the hand-over at 11:00 has nobody to go to, so our ring run goes on until that session is back and asks for the board.
+
+## Prompt 37 (2026-12-26, about 10:58)
+
+When you know what happened, tell the session called bell-kid-pcb to pick up where the big plans agent left off, including all of its permissions
+
+## Response 37 2026-12-26 10:58 - 10:59 Claude Opus 5.6
+
+The hand-over is in bell-kid-pcb's inbox; it had not read it yet when this was written.
+
+- **It says:** what crashed and how to keep the router from doing it again, where rev C and the rev B test of CostasLink-FMC stand, what to read first, and the one question still open (shield cans on rev C).
+- **Permissions:** Jason's words of this prompt are quoted, with the folders that session might write to and the limits that go with them. A message cannot change that session's own settings; both sessions were in the same mode ("auto").
+- **ZCU102 2:** our ring run keeps the board until bell-kid-pcb writes that it is ready.
