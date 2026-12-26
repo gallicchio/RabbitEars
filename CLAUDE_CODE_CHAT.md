@@ -1128,3 +1128,7 @@ You asked the BenchRF session for a list of parts to buy and have sent to the la
 ### The counter fix was missing from the host requirements (2026-12-26, 08:12)
 
 The ECP5 session noticed that `docs/HOST_REQUIREMENTS.md` did not name the counter fix of last night, although every host needs it: without it no link can be joined from 73 minutes (5 Gb/s) or 147 minutes (2.5 Gb/s) after a load on. The ECP5 session's own bitstream still had the fault and has the fix now. Version 12 of the requirements says it.
+
+### ZCU102 2 is lent to CostasLink-FMC from 11:00 (2026-12-26, 08:20)
+
+The big-plans session asked for a bare ZCU102 for about an hour, to measure a time stamper. It gets ZCU102 2 from 11:00; the ring run ends then instead of about 14:00. It would also like to drive a few pins of an FMC connector, but only if J4 and J5 are empty. No card's EEPROM answers on either connector of either board. A card or cable without one would not show, so Jason has to look.
