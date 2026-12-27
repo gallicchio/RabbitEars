@@ -432,3 +432,17 @@ All four links were joined again and again, 20 minutes at a time, and at a failu
 - **"Did not pull in":** the first line of both failures has an impossible frequency, 272 and 276 ppm, where the clocks are 10 and 22 ppm apart. The frequency comes from how far the code ran between two looks. A look that catches only the end of a slot knows the place well (none of 3200 was wrong) but the frequency only to one
   or two steps of 15.6 kHz, and with 120 ms between the looks that is enough to miscount one code length on a cable (83 ppm a step at 187.5 MHz). With modules a step is 2.7 ppm, so there it would hardly happen.
 - **Mended in `acquire()`:** up to 40 looks; the waits between them go over the whole pair of slots; the frequency from the stronger one of the two looks; and a new first look when more than 60 ms lie between the two.
+
+### The night in the ring: 4100 starts, none failed (2026-12-26, 13:25, to 2026-12-27, 07:31)
+
+One start every 16 s for 18.1 hours, on the copper ring of four links between the two ZCU102s and the two Brain-1s. A start drops all four links and joins them again; the transceivers are not reset. Ten measurements each. Data: `2026-12-26/ring/night.csv`.
+
+| | |
+|---|---|
+| Starts, and failures | 4100, and 0 (before the two repairs of 26 December: 7 of 1172). By chance alone 0 would still be seen in 1 of 20 such nights if 0.07 % of the starts failed |
+| Sum round the ring | mean -10.13 ps, 0.88 ps rms from start to start, all between -13.7 and -5.7 ps |
+| Means of 60 starts | -10.61 to -9.73 ps, 0.17 ps rms; the single starts alone would give 0.11 |
+| Measurements left out | 170 of 41000, for too few records of one link in the stretch that all four share; at most 2 in one start |
+
+- **What it says:** the hosts' gateware, the board program and `rabbit.py` join and measure through a night without help. The sum does not wander by more than 1 ps.
+- **What it does not say:** nothing about the radio; no module has arrived. The sum's offset of -10 ps is not explained: it changes by some tens of picoseconds when a board is loaded or its transceivers are reset, as noted above.

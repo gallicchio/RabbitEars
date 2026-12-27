@@ -1377,3 +1377,13 @@ A search for network addresses, e-mail addresses and the like in the new commits
 **Two small corrections**, both in the last commit: the review prompt named a script that I had replaced, and `gateware/README.md` gave far too short a time for the tests.
 
 **Not in this push:** the ring test's data, `bringup/2026-12-26/ring/night.csv`. It is still being written, until about 07:40 tomorrow, and will be a commit of its own.
+
+### The night's ring test has ended (2026-12-27, 07:32)
+
+(Not prompted.)
+
+- **4100 starts in 18.1 hours, none failed.** Before the repairs of 26 December it was 7 of 1172.
+- **The sum round the ring of four links** stayed at -10.1 ps, 0.88 ps rms from start to start. Averaged over 60 starts it moved by less than 1 ps all night.
+- **Limits:** these are copper cables between the hosts, not the radio. The transceivers were not reset between starts; a reset moves the sum by some tens of picoseconds.
+- **The last simulated link case, `ssh`,** passed too, in 9 minutes: 35 of 35.
+- The four boards are given back to the other sessions. The data is `bringup/2026-12-26/ring/night.csv`, the write-up is at the end of `bringup/BRINGUP_LOG.md`.
