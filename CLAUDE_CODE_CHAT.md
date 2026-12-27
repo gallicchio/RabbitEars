@@ -1236,3 +1236,17 @@ The table is `gen/lands.json`; `tools/lands_placed.py` checks the sides, nets an
 - **How we would see it:** the check before first power measured only at the contacts, and the regulator hides the 3.0 V rail from there. `docs/BRINGUP.md`, section 1, now asks for the resistance across C201 and a look at the two pins under a glass.
 - **For the next board:** `PLAN.md`, section 8, item 13: move that via, and let KiCad check for 0.09 mm. The board files stay as they were ordered.
 - `PLAN.md` still said that neither bitstream had been loaded; corrected.
+
+## Prompt 40 (2026-12-26, about 15:59)
+
+Push and merge
+
+## Response 40 2026-12-26 15:59 - 16:00 Claude Opus 5.6
+
+Everything is on GitHub, on `main`:
+
+- **RabbitEars:** 24 commits, and one more with this entry. There were no side branches to merge.
+- **ai-pcb-design:** 24 commits, other sessions' among them. Its own checks passed first.
+- **lab-instrument-control:** the notes on the power strip and its outlets, which had waited for Jason to look over, are committed. GitHub had one newer commit, a setup note; it is merged in.
+- **How:** SSH to GitHub does not work from this session, because its key agent belonged to a login that has ended. The pushes went through the GitHub command-line tool, which is logged in as Jason. No setting was changed.
+- **Not included:** the night ring's data file, which is still growing. It is committed when the run ends, at about 07:40 on 2026-12-27.
