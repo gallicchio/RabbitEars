@@ -248,7 +248,7 @@ FED = [("L401", 0.032, "U304", "OUT+", 3.1), ("L403", 0.032, "U304", "OUT-", 3.1
 
 def collectors(c):
     """The outputs that are fed through a coil are supply pins too, and the rule check of model.py does not see them: at the lowest supply, each coil
-    at 70 C and 10 mV for the copper on the way (sim/supply_drop.py), do they keep their least voltage?"""
+    at 70 C and 10 mV for the copper on the way (sim/supply_path.py --rails: 5 of it behind the ferrites), do they keep their least voltage?"""
     out = []
     for coil, amp, chip, pin, least in FED:
         i, l = c.parts[chip], c.parts[coil]

@@ -1250,3 +1250,57 @@ Everything is on GitHub, on `main`:
 - **lab-instrument-control:** the notes on the power strip and its outlets, which had waited for Jason to look over, are committed. GitHub had one newer commit, a setup note; it is merged in.
 - **How:** SSH to GitHub does not work from this session, because its key agent belonged to a login that has ended. The pushes went through the GitHub command-line tool, which is logged in as Jason. No setting was changed.
 - **Not included:** the night ring's data file, which is still growing. It is committed when the run ends, at about 07:40 on 2026-12-27.
+
+## Prompt 41 (2026-12-26, about 16:44)
+
+The design seems to have stabilized. Do another big top to bottom design review yourself, from concept all the way down to PCB pads and mechanical issues. Look for every relevant lesson in ~/pcbs/ai-pcb-design, where my lessons on circuit, schematic, and PCB design live. Feel free to modify or add to ai-pcb-design as you learn new things. Look at my other PCBs in ~/pcbs/ and communicate with the other Claude sessions, who are reviewing other boards.before ordering. Be sure to log this, along with all other prompts in the CHAT, and log your response there and put it in the chat.
+
+## Response 41 2026-12-26 16:44 - 17:04 Claude Opus 5.6
+
+I found no fault in the circuit, the pads or the shell. There is one fault at the gold contacts, and JLCPCB may still be able to fix it, so **please send them the e-mail below today.**
+
+### The fault: ground copper in front of the 3.3 V contacts
+
+A strip of ground copper, 0.2 mm wide, lies between the board's edge and contacts 15 and 16, the host's 3.3 V. Only solder mask covers it. JLCPCB's page on gold fingers says that the mask is opened over that whole area and that no copper may be there. If they open it, pushing a module into a running host shorts the host's 3.3 V to ground for a moment. Once the module is seated, nothing touches.
+
+They must not simply clear all the copper there. Contact 6 on the bottom, which tells the host that a module is present, gets its ground only through the same kind of strip. So the request is for the top only.
+
+Text for JLCPCB, as a reply in the impedance thread, with the picture `mfg/jlcpcb_order/2026-12-24/remove_strip_top.png`:
+
+> One small change to this order, if the boards are not made yet. On the TOP copper layer of both boards there is a thin strip of copper between the board edge and the 5th and 6th gold finger from the top (red boxes in the picture). Please remove that strip, 0.50 to 0.70 mm from the edge, in front of these two fingers only. Please change nothing on the BOTTOM layer or the inner layers: one finger on the bottom gets its ground through the copper there. If you cannot remove the strip, please keep it covered with solder mask. Please tell me if the boards are already made.
+
+If they are already made, we look at that edge under a glass and scrape the strip away if it is bare. The first insertion is done with the host's power off.
+
+### Other findings, all handled
+
+| Finding | What I did |
+|---|---|
+| The bring-up plan was wrong for a good board in three places: the jack's pin always reads as a short to ground, the I2C test needs pull-ups that only a host has, and one probe point was at the wrong coil | corrected |
+| The check that no live copper comes near the shell had read an older board | it now reads the present one; repeated, still no fault |
+| The supply sum left out vias and the ground's way back: 21 mV instead of 12 | the amplifier gets 3.163 V from 3.20 V at the contacts and needs 3.15. A ZCU102 needs 3.24 V on its rail; ours read 3.30 and 3.31 |
+| Two small parts under the board reach 0.1 to 0.2 mm into the mouth of the host's connector | they fit by the drawings; checked at the first insertion |
+| Two pictures in `docs/images` showed older boards | drawn again |
+
+GPT-6.3 Astra had mentioned the strip and the two small parts on 24 December, inside its tables. I had taken up only its numbered findings. I read its whole report again; nothing else was missed.
+
+### Checked and right
+
+- **Concept:** the link budget stands: +17 dBm out, and 0.26 ps of noise per 100 µs slot at 1 km (computed). Still open until modules arrive: drift with temperature, and the mixer at 5.8 GHz.
+- **Circuit:** every chip's pins and limits against its data sheet. KiCad's checks pass with nothing ignored except seven overlaps that are on purpose.
+- **Copper and pads:** every net is one piece, and all 135 footprints match their parts. The fault that cost CostasLink rev A 20 to 30 dB at the same amplifier is not here.
+- **Shell:** all fit checks pass, the latch included. It is not ordered yet.
+
+### Other sessions and lessons
+
+- **ECP5-white-rabbit** asked whether its second cage suits our module: it does. I also told it about the contact edge. **DroneSAR** got what our order has taught us so far.
+- **ai-pcb-design** has four additions: copper at card edges, checks that read an old board, side remarks in reviews, and bring-up plans read against the netlist. BenchPower used the one on side remarks at once and found a missed remark in its own reviews.
+
+### Still running
+
+The ring test has made 825 starts without a failure and ends at about 07:40 tomorrow.
+
+The full report is `design_reviews/2026-12-26_Claude-Opus-5.6_author/REPORT.md`.
+
+Sources: [JLCPCB: gold fingers](https://jlcpcb.com/help/article/jlcpcb-gold-fingers), [JLCPCB: bevel design](https://jlcpcb.com/blog/considerations-for-gold-finger-bevel-design)
+
+Shall I push the new commits on `main` of RabbitEars and of ai-pcb-design to GitHub?

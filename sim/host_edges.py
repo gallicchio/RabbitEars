@@ -55,7 +55,7 @@ def supply(name, L, Rl, Ch, esr, n, slot=128e-6, send=0.55, rest=0.30, src=0.005
     h, m = np.array(h[len(h) // 2:]) * 1e3, np.array(m[len(m) // 2:]) * 1e3
     f0 = 1 / 2 / np.pi / np.sqrt(L * (Ch + Cm))
     print("  %-44s resonance %5.1f kHz | contacts %6.1f to %6.1f mV | module's 3.3 V %6.1f to %6.1f mV | host needs %.3f V for 3.15 at the amplifier"
-          % (name, f0 / 1e3, h.min(), h.max(), m.min(), m.max(), 3.15 + 0.012 - m.min() / 1e3))      # 12 mV on the board's copper: sim/supply_drop.py, 0.42 A, warm
+          % (name, f0 / 1e3, h.min(), h.max(), m.min(), m.max(), 3.15 + 0.021 - m.min() / 1e3))      # 21 mV in the copper, contacts to amplifier and back, warm: sim/supply_path.py
 
 
 if __name__ == "__main__":

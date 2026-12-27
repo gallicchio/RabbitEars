@@ -55,7 +55,10 @@ rabbitears.py cable  zcu102:petalinux@ADDRESS/0 brain1:root@ADDRESS/0 n=1000    
 |---|---|
 | Resistance, contact 15 or 16 to contact 1 | more than 100 ohm once the capacitors are charged |
 | Resistance across C201, the 3.0 V rail to ground, both directions | no short, and alike on all four modules. The regulator stands between this rail and the contacts, so the line above does not see it |
-| Jack's pin to its body | open or a short, by the filter's make; write it down |
+| **The contact edge under a glass, both faces**, with special care in front of contacts 15 and 16 (top, 5th and 6th from pin 11) | green solder mask from the bevel to the tips of the shorter contacts, or no copper there. A strip of ground copper lies 0.5 to 0.7 mm from the edge in front of 15 and 16, the host's 3.3 V. **If bare copper shows in front of these two, scrape it away before the module goes into any host:** the host's spring would short 3.3 V to ground on its way in |
+| **Contact 6 to contact 1** (bottom) | a short. Contact 6 says "module present" to the host, and its only ground is the strip in front of the contacts on the bottom. Open: that strip was removed or bevelled away. Join contact 6 to the ground copper behind it with a thin wire |
+| Jack's pin to its body | **a short**, below 1 ohm: L201 (10 nH) goes from the pin to ground. Open: L201 is missing or stands on end |
+| The 54 parts of size 0201 and the coils, under a glass | flat, both ends in solder. Many have wide ground copper at one end and a thin line at the other, which can pull a part upright in the oven. The four of 0.3 pF (C121, C131, C321, C331) no measurement at DC can find |
 | D501's stripe, both boards of the panel | toward pad 1 |
 | T301's mark, under a glass | at the end toward the jack. JLCPCB had no drawing of this part when it was ordered |
 | Eight pins of each limiter, under a glass | no bridge |
@@ -71,7 +74,11 @@ A supply at 3.35 V, limited to 100 mA, a load on the jack, TX_DISABLE open.
 | 3.0 V rail | 2.955 to 3.045 V |
 | TX_ON (R509) | low. **If it is high, stop** |
 | Jack, spectrum analyser, 1 to 12 GHz | nothing above the analyser's noise |
-| I2C | four addresses answer: identity, ADC, thermometer, first limiter |
+| I2C, **with a resistor of 2.2 to 10 k from SCL and from SDA to 3.3 V**: the module has none, they are the host's | four addresses answer: identity 0x50, ADC 0x10, thermometer 0x48, first limiter 0x44 |
+| 3.0 V rail on an oscilloscope, at C905 | still, below 20 mV p-p. Its regulator's capacitors stand 4 to 5 mm away along the copper, and the maker wants them close: a steady wave here would be the regulator itself |
+
+**The first time in a host: with the host's power off.** Push the bare board in to its full depth: C901 and R511 stand on the underside right at the mouth of the host's connector (0.1 to 0.2 mm inside it by the drawings, where its
+chamfer leaves about 0.7 mm and they are 0.35 mm tall). If it stops about 0.5 mm early, look there. Pull it out, look at the contacts for a scratch through the solder mask, then insert it again and switch the host on.
 
 ## 3. The interlock
 
@@ -102,7 +109,7 @@ So on every module, once, with two probes: **RX_ON (U502 pin 4) against TX_ON (R
 
 | Measure | How | Expect |
 |---|---|---|
-| Local oscillator at the mixer | a probe on the line beside L401's end, or the mixer's gain against the limiter's three swings | about -2 dBm at 900 mV |
+| Local oscillator at the mixer | a probe at C307 (the oscillator's line into U304 pin 15), or the mixer's gain against the limiter's three swings | about -2 dBm at 900 mV |
 | Image | 5437.5 and 5812.5 MHz at the jack, equal power | the same gain within 1 dB: the filters pass both |
 | Receiver's noise figure | noise source at the jack, on and off | 5 dB; 8 with the image |
 | 6000 MHz for the oscillator instead of 5625 | the host's pattern only | more drive at the mixer; judge by the noise figure |

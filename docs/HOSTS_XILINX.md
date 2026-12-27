@@ -13,7 +13,7 @@ chips' documents and from simulation (2026-12-24). The gateware is in [`gateware
 | Cages | four; two are used (SFP0, SFP2) | two |
 | TX_DISABLE | inverted by a transistor, slow edge: **needs the new gate U501** | straight from the FPGA, 3.3 V |
 | TX_FAULT, RX_LOS, MOD_ABS | only on test points: the FPGA cannot see them | on FPGA pins |
-| 3.3 V at the cage | 22 uF where H6 asks for 100: enough if UTIL_3V3 is 3.23 V or more | the pod's circuit is not known here; the rail may be 3.135 to 3.465 V: **measure first** |
+| 3.3 V at the cage | 22 uF where H6 asks for 100: enough if UTIL_3V3 is 3.24 V or more | the pod's circuit is not known here; the rail may be 3.135 to 3.465 V: **measure first** |
 
 One board of either kind with two modules on its one clock is the first step of [`BRINGUP.md`](BRINGUP.md) section 6. A Brain-1 against a ZCU102 is the case of two clocks: the
 two rates speak the same signal on the air.
@@ -36,7 +36,7 @@ two rates speak the same signal on the air.
 - **Nothing holds the transistor off while the FPGA has no configuration.** The figure shows no resistor at its gate. H9(c) cannot be promised by the board, so software disarms over I2C before
   it loads anything, and a module is armed only by the program that watches it.
 - **The supply** (`sim/host_edges.py`): 4.7 uH and 22 uF ring with the module's own capacitors at about 17 kHz. In slots of 128 us the contacts move by -50 to +37 mV. The amplifier keeps its
-  3.15 V if UTIL_3V3 is 3.23 V or more. **Never run steady slots of 25 to 40 us on this host:** they drive the resonance, and at 30 us the swing is 0.5 V.
+  3.15 V if UTIL_3V3 is 3.24 V or more. **Never run steady slots of 25 to 40 us on this host:** they drive the resonance, and at 30 us the swing is 0.5 V.
 - **One bitstream serves all four cages** (since 2026-12-25; 0.948 ns of 4 to spare), as two halves that count one word clock alike: SFP0 with SFP2, and SFP1 with SFP3. A reset of the transceivers reaches all four. Its pins are those of Jason's earlier design, which ran on this board; that design also measured
   the 156.25 MHz reference (156.2508 MHz) and passed 1.6 x 10^11 bits a lane at 8.125 Gb/s without error through a 2 m passive cable.
 - **The XCZU9EG needs an Enterprise licence for Vivado on the computer that builds.** Without one, `build.tcl ... standin` builds the same design for an XCZU7EV, for its timing only.
@@ -46,7 +46,7 @@ two rates speak the same signal on the air.
 
 - **The clock is free.** The pod's 125 MHz oscillator feeds the transceiver, so a second host's time against it is measured and not steered.
 - **The pod's schematic** was not read: Opal Kelly gives it after a free sign-in. What it would settle: the coils and capacitors of the cages' 3.3 V, and pull-ups on the side-band lines.
-  With 4.7 uH and 5 uF, a poor case, the rail would have to be 3.28 V.
+  With 4.7 uH and 5 uF, a poor case, the rail would have to be 3.29 V.
 - **SYZYGY's 3.3 V may be as low as 3.135 V,** below what the amplifier needs, or as high as 3.465, above the 3.45 of H6. Measure it with a module's load before arming.
 
 ## Both: the receiver as a one-bit sampler

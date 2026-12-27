@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does the shell's metal come near copper that is not ground? Every place within 0.45 mm of the board's faces (mech/shell.py) against the copper as laid.
 
-    ~/.local/micromamba/envs/em/bin/python tools/check_shell.py       after gen/board.py, mech/shell.py and sim/field/model.py export"""
+    ~/.local/micromamba/envs/em/bin/python tools/check_shell.py       after gen/board.py and mech/shell.py; it reads the board as it is now"""
 import json
 import os
 import sys
@@ -9,9 +9,11 @@ import sys
 from shapely.geometry import Point, Polygon, box
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = os.environ.get("FIELD_BASE") or os.path.join(ROOT, "build", "field")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import copper_now                                                       # noqa: E402
+
 touch = json.load(open(os.path.join(ROOT, "build", "mech_touch.json")))
-cu = json.load(open(os.path.join(BASE, "copper.json")))
+cu = copper_now.load()
 EDGE, SIDE = 5.7, 0.15                                                  # the board's half width; what the board may sit off its middle
 bad, n = [], 0
 for layer, rects in touch.items():

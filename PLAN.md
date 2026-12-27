@@ -190,8 +190,8 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    board of 100 x 80 mm, 29 K in a switch with fans, and 53 K alone on a bench in still air (34 K with black tape on it): bare
    aluminium hardly radiates, and it is bare because an anodised face would not touch the cage. The host's own heat comes on top.
 4. **The power amplifier's supply has almost no room.** It is specified from 3.15 V [ds]. From the 3.20 V that H6 asks of the host,
-   the load switch takes up to 15 mV (0.55 A [est] in 28 mohm at worst [ds]) and the copper on In2 17 mV at 70 C [sim,
-   `sim/supply_drop.py`]. That leaves 18 mV for the vias, the ground's way back and the short pours, which are not in the sum.
+   the load switch takes up to 15 mV (0.55 A [est] in 28 mohm at worst [ds]) and all the copper 21 mV at 70 C [sim, `sim/supply_path.py`: every layer and via from the contacts to the
+   amplifier, 20 mV, and back through ground, 1 mV]. That leaves 13 mV, of which the host connector's springs may take about 11 [est, 30 mohm each].
    An SFP host that gives 3.135 V, the usual 5 % limit, is already below it.
 5. **The shell** is designed and checked on the computer, not made: two milled aluminium parts, 6 g, two screws
    ([`mech/ORDER.md`](mech/ORDER.md)). Fifteen sizes are held closer than the shop's ordinary class. The cover's place, on which the latch depends, is set by the jack's washer. Try the first pair in a real cage, above all the latch, before ordering more. The shop's pages do not say that it
@@ -222,5 +222,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     (`gateware/tb/test_faults.py`; the nearest RX_ON copper is 4.4 mm away); a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
     goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs;
     the ground via in pin 4 of U201 moved at least 0.01 mm away from pin 3 (the solder mask between that via's pad and pin 3's opening is 0.081 mm, JLCPCB asks 0.09), `solder_mask_to_copper_clearance` 0.09 in the KiCad project so that
-    its rule check looks for this, and the plots measured before the order (`tools/mask_dams.py` of ECP5-white-rabbit).
+    its rule check looks for this, and the plots measured before the order (`tools/mask_dams.py` of ECP5-white-rabbit);
+    **no copper on any layer in front of the contacts** (from the board's edge to 0.2 mm behind the longest signal contact's tip), a ground via behind contact 6 of its own, since today its only ground is the strip in front, and a
+    check of both in `gen/board.py`; R511 and C901 at least 0.5 mm further from the contacts; the filtered supply of the receive limiter (`3V3_LIM`) by the short way instead of 24 mm round the transmit limiter.
 14. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.
