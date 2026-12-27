@@ -1460,3 +1460,36 @@ I corrected both, so these are no longer exactly the files you ordered:
 The change is in the board's script and in the KiCad file too, so all three agree. KiCad's checks, the pad check and the shell check show 0 faults.
 
 **Don't order from these files yet.** JLCPCB still shows 0 of the ONET8501P. My advice stands: keep the present order, and upload the new files only as a file replacement, once Jenny confirms in writing that your 8 chips stay reserved.
+
+## Prompt 46 (2026-12-27, about 10:33)
+
+I'm replying:
+
+> Thanks. I see. Here are my preferences in order:
+> 1. New Gerber files (attached), which do not change the outline or the assembly.
+> 2. If you can reserve the 8 ONET8501P parts for me, please cancel the order and I'll do it again.
+> 3. If you cannot swap the gerber files amd cannot reserve the 8 ONET8501P parts, I guess we'll have to cancel the order and deal with global sourcing.
+
+## Response 46 2026-12-27 10:33 Claude Opus 5.6
+
+**Please change point 3 before you send it.** If JLCPCB can do neither, the better fallback is to keep the order and have the boards made from the original files. The strip can be scraped off by hand on four modules. Cancelling would give up the 8 chips, and I haven't found a confirmed source for more.
+
+Point 1 is right: the outline, drill holes, solder mask, parts list and placement are the same as ordered. In point 2, I'd ask for the confirmation *before* the order is cancelled. I also added the impedance change you've already approved, so that it isn't asked again:
+
+> Hi Jenny,
+>
+> Thanks. I see. Here are my preferences, in order:
+>
+> 1. Please use the new Gerber file (attached) for this same order. The outline, drill holes, solder mask, parts list and placement are the same as before. Only the top copper and the impedance table have changed.
+> 2. If that is not possible, please use your file replacement service. Before you cancel anything, please confirm in writing that the 8 pieces of ONET8501PRGTR (C2058621) from this order stay reserved for me. Then I will place the order again with the new file.
+> 3. If neither is possible, please do not cancel. Please make the boards from the original files.
+>
+> In every case, the impedance change from my earlier e-mail is approved: 12 mil lines with 8.2 mil spacing, on stack-up JLC06101H-7628A. Please send me the production file to confirm before you start.
+>
+> Jason
+
+**The file to attach** is `mfg/release/RabbitEars_gerbers.zip`.
+
+**If you've already sent yours,** one more line is enough:
+
+> A correction to point 3: if you can neither swap the files nor reserve the 8 parts, please do not cancel. Please make the boards from the original files.
