@@ -1493,3 +1493,46 @@ Point 1 is right: the outline, drill holes, solder mask, parts list and placemen
 **If you've already sent yours,** one more line is enough:
 
 > A correction to point 3: if you can neither swap the files nor reserve the 8 parts, please do not cancel. Please make the boards from the original files.
+
+## Prompt 47 (2026-12-27, about 10:34)
+
+I sent the email with your suggestion and the new gerbers. What goes wrong with the original files? What will I need to do on my end once the boards come back?
+
+## Response 47 2026-12-27 10:34 - 10:35 Claude Opus 5.6
+
+### What goes wrong with the original files
+
+**Only one thing, and only when you plug a module into a host that is switched on.** The host's two 3.3 V springs slide over the strip of ground copper just before they reach their contacts. If the strip is bare, the host's 3.3 V is shorted to ground for that moment, and again when you pull the module out. The host may reset, or its supply or springs may be damaged.
+
+Once the module is seated, nothing touches, and the radio works the same with either set of files. The wrong gap in the impedance table no longer matters, because you've already approved JLCPCB's trace width.
+
+### When the boards arrive
+
+**Only if they were made from the original files:**
+
+1. Look at the edge in front of the middle two of the ten gold contacts, on the top. The top is the side with the antenna jack's center pad.
+2. If you see a thin line of bare metal there, 0.2 mm wide, scrape it away with a sharp knife, without touching the contacts just behind it.
+3. If green solder mask covers it, leave it. But plug and unplug with the host's power off every time, because the springs may wear through the mask.
+
+**In either case, for each module:**
+
+1. **Break the boards apart** and sand both long sides flush.
+2. **Look at the small parts under a magnifier:** all flat, no solder bridges.
+3. **Solder on the antenna jack.** JLCPCB doesn't fit it.
+4. **Measure with a multimeter:**
+
+| Between | Expect | If not |
+|---|---|---|
+| contact 15 or 16 and contact 1 | more than 100 ohm | don't power it |
+| contact 6 and contact 1 | a short | add a thin wire from contact 6 to ground |
+| the jack's pin and its body | a short | a coil is missing or standing on end |
+
+5. **First power from a bench supply:** 3.35 V, limited to 100 mA at first, with a 50 ohm load on the jack.
+6. **Plug it into a ZCU102 or Brain-1 with the host's power off,** then switch the host on. Keep the 50 ohm load on the jack. From there I can run the tests remotely.
+
+The full list, with every expected value, is in `docs/BRINGUP.md`, sections 1 and 2.
+
+### What you can do now
+
+- **Order the 6 antenna jacks:** Amphenol 132289, LCSC C3172723. No radio test can start without them.
+- **Send me JLCPCB's production file** before you approve it, and I'll check the contact edge.
