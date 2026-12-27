@@ -1387,3 +1387,49 @@ A search for network addresses, e-mail addresses and the like in the new commits
 - **Limits:** these are copper cables between the hosts, not the radio. The transceivers were not reset between starts; a reset moves the sum by some tens of picoseconds.
 - **The last simulated link case, `ssh`,** passed too, in 9 minutes: 35 of 35.
 - The four boards are given back to the other sessions. The data is `bringup/2026-12-26/ring/night.csv`, the write-up is at the end of `bringup/BRINGUP_LOG.md`.
+
+## Prompt 44 (2026-12-27, about 08:13)
+
+The reply to the email:
+
+> I apologize, but at this time, we are only able to make adjustments to the impedance line width and spacing. We do not offer modifications for other non-impedance lines. If you need to remove the strip from the file, you will need to make that modification yourself.
+>
+> Would it be acceptable to cancel the current order so that you can place a new one with the updated file?
+>
+> Regarding the issue you mentioned on December 26th, we will follow up with our engineering team to ensure they review and respond as soon as possible. Once we receive their feedback, we will get back to you promptly.
+
+Should I cancel? If i cancel, are there enough components to order again, or would i need to do global sourcing for this board too?
+
+## Response 44 2026-12-27 08:13 - 08:16 Claude Opus 5.6
+
+**No, don't cancel.** We can fix the strip by hand on four modules, but cancelling could lose the one chip that JLCPCB can't replace.
+
+### Are there enough parts?
+
+For four modules, every part but one is in stock this morning. The exception is the limiter **ONET8501P: you need 8 and JLCPCB shows 0**, most likely because your order holds the last 8.
+
+- **If you cancel in the ordinary way:** the JLCPCB pages I had read don't say whether those 8 stay yours.
+- **If you lose them:** yes, you'd need global sourcing or parts of your own, for this chip only. TI has discontinued it. The one seller I found has a minimum of 152 pieces, and I couldn't confirm that stock.
+
+### What keeping the order means
+
+The strip only matters if JLCPCB leaves it bare, and then only when a module goes into a host that is switched on. When the modules arrive, we look at that edge under a glass and scrape the strip away if it is bare. The first insertion is done with the host's power off. Both are already in `docs/BRINGUP.md`.
+
+### Reply to Jenny
+
+> Hi Jenny,
+>
+> Please do not cancel the order. Please make the boards from the files you already have.
+>
+> 1. The strip of copper near the gold fingers can stay. Please keep it covered with solder mask if you can. If your process needs the mask open there, that is acceptable, but please tell me. Please do not remove any copper near the gold fingers, on the top or on the bottom.
+> 2. Please go ahead with the impedance change from my earlier e-mail: 12 mil lines with 8.2 mil spacing, on stack-up JLC06101H-7628A.
+> 3. Please send me the production file to confirm before you start.
+>
+> Thank you,
+> Jason
+
+### If you'd still rather have it fixed
+
+Ask Jenny for a **file replacement**, not a cancellation. JLCPCB then refunds the old order and reserves its parts for 48 hours, but only promises them "whenever possible". So first get it in writing that the 8 ONET8501P stay reserved for you, and tell me, so that I can make the corrected files before the 48 hours start.
+
+Sources: [JLCPCB: file replacement for assembly orders](https://jlcpcb.com/help/article/pcba-order-file-replacement-service-guide), [JLCPCB: assembly terms](https://jlcpcb.com/help/article/Terms-and-Conditions-of-JLCPCB-Assembly-Service), [Octopart search for the limiter](https://octopart.com/search?q=NET8)
