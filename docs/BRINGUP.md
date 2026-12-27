@@ -126,6 +126,7 @@ So on every module, once, with two probes: **RX_ON (U502 pin 4) against TX_ON (R
 | Harmonic at 11.625 GHz | 25 dB or more below the amplifier's own | |
 | Jack with TX_DISABLE high and a carrier played | below -50 dBm | it is above: the first gate of the next board matters more |
 | Lines at 5.0 GHz and from 5350 to 5460 MHz, with the timing pattern | 20 dB or more below the strongest 100 kHz of the signal | above: the pattern's high and low bits are not equally long. 2 ps of difference is enough [`gateware/sw/patterns.py`; an outside reviewer had said 5] |
+| **Does the module's current move the host's clock?** It draws 250 mA more while it sends. Run `cable` on a copper cable between this host and a second one, in the cage beside the module, and let the module send (`slots=T-`) and rest by turns, 10 s each, six times | the clocks' difference the same in both, within 1 ppb. 10 ppb would be 1.3 ps over a slot of 128 µs | more than 4 ppb: a supply for the cage of its own. CostasLink rev A's reference moved by 7 to 16 ppb with a step of 76 mA beside it [measured there] |
 | Time from TX_DISABLE's rise to silence | under 1 µs | |
 | Receiver, time from the end of sending | under 4 µs | |
 | Everything again with 3 dB, then nothing on the jack, at reduced power | no tone that the pattern does not explain | any such tone: an oscillation |

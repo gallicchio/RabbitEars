@@ -1313,3 +1313,11 @@ Shall I push the new commits on `main` of RabbitEars and of ai-pcb-design to Git
 - **Moisture:** our order says "Bake Components: No". That is right for every part whose data sheet gives a level: all are 1 or 2, and baking starts to matter at 3. I found no level for the mixer, the switches, the balun, the EEPROM and one gate.
 - **Ground copper far from a via:** at most 2.4 mm behind the contacts, a small part of a wavelength at 5.8 GHz. BenchRF had 8.9 mm.
 - **Copper under metal:** the shell check of today covers it. The points on screw holes and the USB-C socket do not apply: we have neither.
+
+### Does the module's current move the host's clock? (2026-12-26, 17:21)
+
+(Not prompted. The big-plans session, now reviewing CostasLink-FMC, passed on a measurement of CostasLink rev A.)
+
+- **What they saw:** switching the modulator off and on, a step of 76 mA, moved that board's transmit frequency by 7 to 16 ppb.
+- **For us:** the module has no oscillator, but it draws 250 mA more while it sends, and the host's clock may feel that. 10 ppb would be 1.3 ps over one slot, and the target is 5 ps.
+- **New test:** `docs/BRINGUP.md`, section 5. A copper cable in the next cage reads the two hosts' clocks while the module sends and rests by turns.
