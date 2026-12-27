@@ -20,7 +20,7 @@ What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 
 ```bash
 gateware/sim/build.sh                                                    # the simulator, half a minute
-python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # about a minute each
+python3 gateware/tb/test_link.py; python3 gateware/tb/test_faults.py     # 35 cases: over 7 minutes, even eight at a time; 109 faults: under 5
 gateware/sw/board/build.sh                                               # rabbit_io for both boards -> build/out
 vivado -mode batch -source gateware/brain1/build.tcl                     # -> build/out/rabbit_brain1.bit
 vivado -mode batch -source gateware/zcu102/build.tcl                     # -> build/out/rabbit_zcu102.bin, all four cages; needs an Enterprise licence; ten minutes

@@ -1351,3 +1351,29 @@ Reply in the impedance thread and attach `mfg/jlcpcb_order/2026-12-24/remove_str
 > Thank you
 
 I checked the wording against the picture: the strip is in front of the 5th and 6th finger on both boards. The new commits are still not pushed.
+
+## Prompt 43 (2026-12-26, about 21:03)
+
+I sent the email. I'll do the pushing. Be sure that the latest, most correct version in committed.
+
+## Response 43 2026-12-26 21:03 - 21:18 Claude Opus 5.6
+
+Both repositories are ready to push: everything is committed on `main`, and there are no other branches.
+
+| Repository | Commits to push | State |
+|---|---|---|
+| RabbitEars | 6 | checked on a fresh clone, see below |
+| ai-pcb-design | 28, most from other sessions | its own check passes, 103 files; I did not read the others' commits |
+
+A search for network addresses, e-mail addresses and the like in the new commits of both found nothing.
+
+**Checked on a fresh clone of RabbitEars:**
+
+- **Board:** the committed scripts produce the committed board again, identical apart from KiCad's random IDs. Design rules, open connections and match with the schematic: 0 faults.
+- **Order files:** unchanged since the order, by their checksums. They still hold the strip of copper and the wrong gap in the impedance table; your two e-mails to JLCPCB correct those. For a next board the strip is on the list in `PLAN.md`, section 8.
+- **Shell, contacts and pads:** 0 faults.
+- **Gateware:** all 109 planted faults behave as they should, and 34 of 35 simulated links pass. The last one, `ssh`, ran out of my limit of 400 s and is running again with more time. Nothing under `gateware/` has changed since your last push.
+
+**Two small corrections**, both in the last commit: the review prompt named a script that I had replaced, and `gateware/README.md` gave far too short a time for the tests.
+
+**Not in this push:** the ring test's data, `bringup/2026-12-26/ring/night.csv`. It is still being written, until about 07:40 tomorrow, and will be a commit of its own.

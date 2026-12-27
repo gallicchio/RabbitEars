@@ -62,7 +62,7 @@ bell has 32 cores and 122 GB, shared with other long jobs, and tonight it is bus
 | `python3 mfg/make_release.py` | the whole order in `mfg/release/`. It reads JLCPCB's records from two files that git ignores: copy `tools/jlc_cache.json` and `mfg/jlc_footprint_cache.json` from the original folder first. The original's `mfg/release/` may be read as it is | 20 s |
 | `freecadcmd mech/shell.py` | the shell's two STEP files and every check of fit (after `gen/board.py`) | 15 s |
 | `$EM sim/field/chain.py` | the solved 5.8 GHz copper joined with the parts: matches, losses, leaks | 2 s |
-| `python3 sim/chain_budget.py`, `sim/pattern_mask.py`, `sim/heat.py`, `sim/supply_drop.py` | levels, gain, noise, current; the spectrum of a one-bit pattern; heat; the drop on the 3.3 V copper | 1 to 30 s |
+| `python3 sim/chain_budget.py`, `sim/pattern_mask.py`, `sim/heat.py`, `$EM sim/supply_path.py` | levels, gain, noise, current; the spectrum of a one-bit pattern; heat; the drop on the 3.3 V copper | 1 to 30 s |
 | `$EM sim/field/model.py ...` | solves the copper again (its head says how): 1 to 5 minutes a port on 2 threads for a window `w1` to `w6` | |
 
 - Run long jobs as `nice -n 19` on 4 threads at most. Keep their PIDs in `work/pids.txt` and stop only your own, by PID.
