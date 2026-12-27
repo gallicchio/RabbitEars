@@ -1406,9 +1406,9 @@ Should I cancel? If i cancel, are there enough components to order again, or wou
 
 ### Are there enough parts?
 
-For four modules, every part but one is in stock this morning. The exception is the limiter **ONET8501P: you need 8 and JLCPCB shows 0**, most likely because your order holds the last 8.
+For four modules, every part but one is free to order this morning, with other customers' orders already taken off. The exception is the limiter **ONET8501P: you need 8 and JLCPCB shows 0**, most likely because your order holds the last 8.
 
-- **If you cancel in the ordinary way:** the JLCPCB pages I had read don't say whether those 8 stay yours.
+- **If you cancel in the ordinary way:** the JLCPCB pages I read don't say whether those 8 stay yours.
 - **If you lose them:** yes, you'd need global sourcing or parts of your own, for this chip only. TI has discontinued it. The one seller I found has a minimum of 152 pieces, and I couldn't confirm that stock.
 
 ### What keeping the order means
@@ -1431,5 +1431,7 @@ The strip only matters if JLCPCB leaves it bare, and then only when a module goe
 ### If you'd still rather have it fixed
 
 Ask Jenny for a **file replacement**, not a cancellation. JLCPCB then refunds the old order and reserves its parts for 48 hours, but only promises them "whenever possible". So first get it in writing that the 8 ONET8501P stay reserved for you, and tell me, so that I can make the corrected files before the 48 hours start.
+
+The lesson, not to cancel an order that holds the last of a chip, is now in ai-pcb-design.
 
 Sources: [JLCPCB: file replacement for assembly orders](https://jlcpcb.com/help/article/pcba-order-file-replacement-service-guide), [JLCPCB: assembly terms](https://jlcpcb.com/help/article/Terms-and-Conditions-of-JLCPCB-Assembly-Service), [Octopart search for the limiter](https://octopart.com/search?q=NET8)
