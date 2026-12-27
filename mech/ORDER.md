@@ -47,7 +47,7 @@ What of these, and of the measuring gear, is still to be bought, with numbers fo
 2. Break the board out of its panel and sand both long sides flush: the shell leaves 0.2 mm beside it. Solder the jack to the board by hand, a shim between each lower leg and the
    board, its flange square against the board's end.
 3. Lay the pad on the tray's raised block. Drop the board in from above, the jack into the open slot of the front wall.
-4. Washer and nut on the jack, finger tight and an eighth of a turn. The nut holds the jack to the wall, so that the antenna pulls on metal and not on solder.
+4. Washer and nut on the jack, finger tight and an eighth of a turn. **Two tools:** hold the jack's flange from above with pliers while the nut turns, and later hold the nut while an antenna or a cable is screwed on. Otherwise the board takes the twist. The nut holds the jack to the wall, so that the antenna pulls on metal and not on solder.
 5. Set the cover on about 2.2 mm to the rear of its place, so that the tray's two tabs come up through its notches, and push it forward **until its front edge meets the washer**.
    That is its place: the latch depends on it. Hold it there.
 6. Two screws.
