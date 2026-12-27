@@ -1321,3 +1321,11 @@ Shall I push the new commits on `main` of RabbitEars and of ai-pcb-design to Git
 - **What they saw:** switching the modulator off and on, a step of 76 mA, moved that board's transmit frequency by 7 to 16 ppb.
 - **For us:** the module has no oscillator, but it draws 250 mA more while it sends, and the host's clock may feel that. 10 ppb would be 1.3 ps over one slot, and the target is 5 ps.
 - **New test:** `docs/BRINGUP.md`, section 5. A copper cable in the next cage reads the two hosts' clocks while the module sends and rests by turns.
+
+### Two checks suggested by ECP5-white-rabbit (2026-12-26, 17:45)
+
+(Not prompted.)
+
+- **Bottlenecks in the supply, all loads at once:** none. The fullest via carries 0.2 A, where that session's rule allows 1.2 A. The most crowded copper carries 1.3 A per mm on the outer layers (rule 6.7) and 0.9 inside (rule 3.3). Computed, not measured.
+- **The jack's metal over its own line:** its flange stands off the board's edge; only its legs and its pin lie on the board.
+- **Its second cage still suits our module:** 3.216 V at the contacts at worst, against the 3.187 V we need (both computed). Its software now asks the module over I2C when contact 6 reads open, so a module with that contact open would still be found.
