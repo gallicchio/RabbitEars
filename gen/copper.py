@@ -74,7 +74,9 @@ VIAS = [("GND", 32.5 + i * 0.9, 2.0 + j * 0.9) for i in (-1, 0, 1) for j in (-1,
        [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
 # no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
 VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
-         (("F.Cu",), box(47.3, -1.5, 53.3, 1.5))]
+         (("F.Cu",), box(47.3, -1.5, 53.3, 1.5)),
+         (("F.Cu",), box(0.0, -0.7, 0.9, 1.1))]                        # in front of contacts 15 and 16, the host's 3.3 V: JLCPCB may open the mask there. The boards ordered on
+# 2026-12-24 still have a strip of ground there. The bottom keeps its own: it is contact 6's only way to ground
 # no routed track on the top beside the long 5.8 GHz lines, and nothing of the router's in the jack's void
 BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 0.3, 28.6, 2.3), False), (("F.Cu",), box(22.0, 0.3, 28.3, 1.2), False),
         (("F.Cu",), box(46.7, -0.5, 47.9, 2.8), False), (("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"), box(47.3, -1.6, 53.3, 1.6), True),

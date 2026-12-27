@@ -223,6 +223,6 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs;
     the ground via in pin 4 of U201 moved at least 0.01 mm away from pin 3 (the solder mask between that via's pad and pin 3's opening is 0.081 mm, JLCPCB asks 0.09), `solder_mask_to_copper_clearance` 0.09 in the KiCad project so that
     its rule check looks for this, and the plots measured before the order (`tools/mask_dams.py` of ECP5-white-rabbit);
-    **no copper on any layer in front of the contacts** (from the board's edge to 0.2 mm behind the longest signal contact's tip), a ground via behind contact 6 of its own, since today its only ground is the strip in front, and a
+    (done on the top in front of contacts 15 and 16, 2026-12-27) **no copper on any layer in front of the contacts** (from the board's edge to 0.2 mm behind the longest signal contact's tip), a ground via behind contact 6 of its own, since today its only ground is the strip in front, and a
     check of both in `gen/board.py`; R511 and C901 at least 0.5 mm further from the contacts; the filtered supply of the receive limiter (`3V3_LIM`) by the short way instead of 24 mm round the transmit limiter.
 14. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.

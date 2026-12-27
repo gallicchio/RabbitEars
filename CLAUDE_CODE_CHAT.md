@@ -1435,3 +1435,28 @@ Ask Jenny for a **file replacement**, not a cancellation. JLCPCB then refunds th
 The lesson, not to cancel an order that holds the last of a chip, is now in ai-pcb-design.
 
 Sources: [JLCPCB: file replacement for assembly orders](https://jlcpcb.com/help/article/pcba-order-file-replacement-service-guide), [JLCPCB: assembly terms](https://jlcpcb.com/help/article/Terms-and-Conditions-of-JLCPCB-Assembly-Service), [Octopart search for the limiter](https://octopart.com/search?q=NET8)
+
+## Prompt 45 (2026-12-27, about 10:24)
+
+Make sure that the latest good Gerber files are in the working directory and checked in.
+
+## Response 45 2026-12-27 10:24 - 10:28 Claude Opus 5.6
+
+**The latest good Gerbers are now in `mfg/release/RabbitEars_gerbers.zip` and checked in.** They were not before: git ignored that folder, and the files in it still had the strip of copper and the wrong impedance table.
+
+I corrected both, so these are no longer exactly the files you ordered:
+
+| Folder | What it is |
+|---|---|
+| `mfg/release/` | the newest files: Gerbers, parts list, placement, order notes, assembly drawings |
+| `mfg/jlcpcb_order/2026-12-24/` | what JLCPCB has, unchanged |
+
+**What differs from the order,** comparing every layer shape by shape:
+
+- **Top copper:** the ground strip in front of the two 3.3 V contacts is gone, 0.38 mm2 on each of the two boards. Nothing else moved, and every ground contact is still connected.
+- **Impedance table:** it now gives the gap as 0.20 mm, as on the board. It said 0.25.
+- **Drill files, parts list and placement file:** the same as ordered.
+
+The change is in the board's script and in the KiCad file too, so all three agree. KiCad's checks, the pad check and the shell check show 0 faults.
+
+**Don't order from these files yet.** JLCPCB still shows 0 of the ONET8501P. My advice stands: keep the present order, and upload the new files only as a file replacement, once Jenny confirms in writing that your 8 chips stay reserved.

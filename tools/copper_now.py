@@ -19,10 +19,10 @@ def load():
     if base:
         print("copper of %s" % os.path.join(base, "copper.json"))
         return json.load(open(os.path.join(base, "copper.json")))
-    out = os.path.join(ROOT, "build", "copper_now.json")
-    if os.path.exists(out):
-        os.remove(out)
+    out = os.path.join(ROOT, "build", "copper_now.%d.json" % os.getpid())                 # its own file: two checks may run at the same time
     r = subprocess.run(list(kienv.python()) + [os.path.join(ROOT, "sim", "field", "export.py"), os.path.join(ROOT, "hardware", "RabbitEars.kicad_pcb"), out], capture_output=True, text=True)
     if not os.path.exists(out):
         sys.exit("no copper came out of KiCad:\n" + r.stdout[-500:] + r.stderr[-500:])
-    return json.load(open(out))
+    d = json.load(open(out))
+    os.replace(out, os.path.join(ROOT, "build", "copper_now.json"))
+    return d

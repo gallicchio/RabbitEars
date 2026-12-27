@@ -55,6 +55,7 @@ any other host must give.
 | how it works, and what was decided | [`PLAN.md`](PLAN.md) |
 | the circuit | `hardware/RabbitEars.kicad_pro` in KiCad 10, or [`gen/circuit.py`](gen/circuit.py), with the reasons beside the parts |
 | what was sent to the factory | [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md) |
+| the newest Gerber, parts and placement files | [`mfg/release/`](mfg/release/) |
 | the milled shell | [`mech/ORDER.md`](mech/ORDER.md) |
 | switching it on for the first time | [`docs/BRINGUP.md`](docs/BRINGUP.md) |
 | putting this radio onto another board | [`docs/COPY_ONTO_A_BOARD.md`](docs/COPY_ONTO_A_BOARD.md) |

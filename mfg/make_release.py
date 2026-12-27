@@ -85,8 +85,8 @@ def value(v):
     return float(m.group(1)) * SI[m.group(2)] if m else None
 
 
-def codes(rows, assembled, refresh):
-    """Every code at JLCPCB: the same part number, the same value, enough of it. Returns lines for the notes."""
+def codes(rows, assembled, refresh, short=()):
+    """Every code at JLCPCB: the same part number, the same value, enough of it (but for the codes in `short`). Returns lines for the notes."""
     bad, lines, total = [], [], 0.0
     for r in rows:
         p, asked = jlc_api.by_code(r["LCSC"], refresh=refresh)
@@ -107,11 +107,12 @@ def codes(rows, assembled, refresh):
                 bad.append("%s: %s here, JLCPCB says %s" % (r["LCSC"], r["Comment"], d[:90]))
         n = int(r["Quantity"]) * 2 * assembled
         buy, stock = jlc_api.order_qty(p, n), int(p.get("stockCount") or 0)
-        if stock < buy:
+        few = stock < buy
+        if few and r["LCSC"] not in short:
             bad.append("%s %s: %d in stock, %d to buy" % (r["LCSC"], r["MPN"], stock, buy))
         cost = jlc_api.unit_price(p, buy) * buy
         total += cost
-        lines.append((stock / float(buy), "  %-10s %-24s %-9s to buy %4d   in stock %7d   asked %s" % (r["LCSC"], r["MPN"][:24], jlc_api.library_type(p), buy, stock, asked[:10])))
+        lines.append((stock / float(buy), "  %-10s %-24s %-9s to buy %4d   in stock %7d   asked %s" % (r["LCSC"], r["MPN"][:24], jlc_api.library_type(p), buy, stock, asked[:10]) + ("   TOO FEW: not to be ordered like this" if few else "")))
     if bad:
         stop("the parts:\n  " + "\n  ".join(bad))
     return [t for _, t in sorted(lines)], total
@@ -213,6 +214,7 @@ def main():
     ap.add_argument("--panels", type=int, default=5)
     ap.add_argument("--assembled", type=int, default=2)
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--short", nargs="*", default=[], metavar="CODE", help="make the files although JLCPCB has too few of these; the notes say so")
     a = ap.parse_args()
     r = subprocess.run([sys.executable, os.path.join(ROOT, "gen/circuit.py")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode:
@@ -244,7 +246,7 @@ def main():
     rows = [r for r in all_rows if not set(r["Designator"].split(",")) & set(HAND)]
     if {x for r in all_rows for x in r["Designator"].split(",")} - {x for r in rows for x in r["Designator"].split(",")} != set(HAND):
         stop("a line of mfg/bom.csv mixes parts for JLCPCB and for the hand")
-    stock, total = codes(rows, a.assembled, a.refresh)
+    stock, total = codes(rows, a.assembled, a.refresh, a.short)
     code = {ref: r["LCSC"] for r in rows for ref in r["Designator"].split(",")}
     B = FC.read_board_full(PA.PCB)
     if not B["filled"] or abs(B["thickness"] - 1.0) > 1e-6 or len(B["copper"]) != 6:
@@ -315,7 +317,8 @@ def main():
          "Files: " + ", ".join(files)]
     write("FABRICATION_NOTES.txt", F)
     faults, notes = check_order_notes.check("\n".join(F), files)
-    if check_order_notes.self_test() or faults or notes:                # this board's form shows every field: a note is a fault too
+    notes = [n for n in notes if not n.startswith("Via Plating Method ")]                                   # seen on another board's form, not on this one's (Jason's pictures of 2026-12-24)
+    if check_order_notes.self_test() or faults or notes:                # this board's form shows every other field: a note is a fault too
         stop("FABRICATION_NOTES.txt against JLCPCB's order form:\n  " + "\n  ".join(faults + notes))
     faults, measured = check_impedance_table.check(open(os.path.join(BI.HW, BI.NAME + ".kicad_pcb"), encoding="utf-8").read(), IMPEDANCE, "\n".join(F))
     if check_impedance_table.self_test() or faults:

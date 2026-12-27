@@ -29,7 +29,8 @@ __pycache__/
 # JLCPCB parts data, cached by the tools: theirs, and fetched again when stale.
 /tools/jlc_cache.json
 /mfg/jlc_footprint_cache.json
-mfg/release/
+# The newest order package is checked in; its Gerbers are in the zip, so the loose copies are not.
+/mfg/release/gerbers/
 
 # Simulation scratch.
 sim/**/out/

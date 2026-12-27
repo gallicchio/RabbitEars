@@ -1,0 +1,77 @@
+FOOTPRINT vs ORDERED PART -- does the part fit the copper?
+=========================================================
+
+board  build/panel/RabbitEars-panel.kicad_pcb
+BOM    RabbitEars_bom.csv
+run    2026-12-27T10:27:17-08:00
+317 footprint(s) placed, 992 drill(s) on the board
+
+  ok C122837     Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9 UDFN-8_L2.0-W2.0-P 2 placement(s) bottom
+  ok C76935      C_0201_0603Metric                            C0201              12 placement(s) bottom
+  ok C15195      C_0402_1005Metric                            C0402              4 placement(s) bottom
+  ok C19702      C_0603_1608Metric                            C0603              6 placement(s) bottom
+  ok C963429     SOT-23-5                                     TSOT-23-5_L2.9-W1. 2 placement(s) bottom
+  ok C76891      L_0402_1005Metric                            L0402              4 placement(s) bottom
+  ok C76934      C_0201_0603Metric                            C0201              26 placement(s)
+  ok C76934      C_0201_0603Metric                            C0201              14 placement(s) bottom
+  ok C2058621    VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm       WQFN-16_L3.0-W3.0- 4 placement(s)
+  ok C1523       C_0402_1005Metric                            C0402              6 placement(s)
+  ok C1523       C_0402_1005Metric                            C0402              8 placement(s) bottom
+  ok C85872      C_0201_0603Metric                            C0201              32 placement(s)
+  ok C25120      R_0402_1005Metric                            R0402              6 placement(s)
+  !! C2651072    TDK_DEA165538                                FILTER-SMD_0603-3P 6 placement(s)
+       PADS  part has 3 pad position(s), footprint has 4
+       land  worst pad-centre miss 0.238 mm (pad 1) at 0 deg, 3 pad(s) matched by name
+  ok C210262     SKY65404-31_QFN-6_1.5x1.5mm                  DFN-6_L1.5-W1.5-P0 8 placement(s)
+  ok C76927      C_0201_0603Metric                            C0201              8 placement(s)
+  ok C25118      R_0402_1005Metric                            R0402              8 placement(s)
+  ok C144811     R_0201_0603Metric                            R0201              2 placement(s)
+  ok C470929     pSemi_QFN-24-1EP_4x4mm_P0.5mm_EP2.75mm       VQFN-24_L4.0-W4.0- 2 placement(s)
+  ok C471153     QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm          QFN-20_L4.0-W4.0-P 2 placement(s)
+  ok C161418     C_0201_0603Metric                            C0201              8 placement(s) bottom
+  ok C270630     R_0402_1005Metric                            R0402              4 placement(s) bottom
+  ok C25771      R_0402_1005Metric                            R0402              2 placement(s) bottom
+  ok C114953     Infineon_TSNP-6                              TSNP-6_L1.1-W0.7-P 4 placement(s)
+  ok C2835388    TDK_DEA165538_2263                           FILTER-SMD_0603-3P 2 placement(s)
+  ok C90642      L_0402_1005Metric                            L0402              2 placement(s)
+  ok C531385     TDK_HHM17                                    FILTER-SMD_6P-L1.6 2 placement(s)
+  ok C106228     R_0201_0603Metric                            R0201              4 placement(s)
+  ok C459909     QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm       QFN-16_L4.0-W4.0-P 2 placement(s)
+  ok C11702      R_0402_1005Metric                            R0402              2 placement(s) bottom
+  ok C913544     L_0402_1005Metric                            IND-SMD_L1.0-W0.6  2 placement(s)
+  ok C913544     L_0402_1005Metric                            IND-SMD_L1.0-W0.6  2 placement(s) bottom
+  ok C1012787    L_0402_1005Metric                            IND-SMD_L1.0-W0.5  4 placement(s)
+  ok C1576       C_0402_1005Metric                            C0402              4 placement(s)
+  ok C167469     L_0402_1005Metric                            L0402              2 placement(s)
+  ok C167469     L_0402_1005Metric                            L0402              2 placement(s) bottom
+  ok C1557       C_0402_1005Metric                            C0402              2 placement(s)
+  ok C1557       C_0402_1005Metric                            C0402              2 placement(s) bottom
+  ok C113123     L_0402_1005Metric                            L0402              2 placement(s) bottom
+  ok C56585      C_0402_1005Metric                            C0402              2 placement(s) bottom
+  ok C2151367    Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9 WSON-8_L2.0-W2.0-P 2 placement(s) bottom
+  ok C25102      R_0402_1005Metric                            R0402              4 placement(s) bottom
+  ok C25084      R_0402_1005Metric                            R0402              2 placement(s) bottom
+  ok C25900      R_0402_1005Metric                            R0402              2 placement(s) bottom
+  ok C25744      R_0402_1005Metric                            R0402              18 placement(s) bottom
+  ok C25741      R_0402_1005Metric                            R0402              4 placement(s) bottom
+  ok C548392     SOT-363_SC-70-6                              SC-88-6_L2.0-W1.3- 2 placement(s) bottom
+  ok C8523       D_SOD-523                                    SOD-523F_L1.2-W0.8 2 placement(s) bottom
+  !! C35740      SOT-353_SC-70-5                              SC-70-5_L2.1-W1.3- 2 placement(s) bottom
+       land  worst pad-centre miss 0.316 mm (pad 4) at 180 deg, 5 pad(s) matched by name
+  ok C2867992    VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm       WQFN-16_L3.0-W3.0- 2 placement(s) bottom
+  ok C565361     SOT-23-5                                     SOT-23-5_L3.0-W1.7 2 placement(s) bottom
+  ok C699536     WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm           WSON-6_L2.0-W2.0-P 2 placement(s) bottom
+
+worth a look: land x2
+  land  a pad centre out by less than half a millimetre
+  datum the two libraries measure from different zeroes, and
+        JLCPCB places THEIR zero where the CPL says: the JLCPCB
+        CPL is moved by it (make_release.py), the native one not
+  names the pads line up but the pin NUMBERS disagree
+  tab   JLCPCB draws a tab as a second pad of the same number; fitted by the leads
+
+PROBLEMS: PADS x1
+
+HOLE is a stop-the-order problem: the part cannot sit down on the
+copper at all, and no amount of paste fixes it.  PADS and LAND want
+a human with the two drawings side by side.
