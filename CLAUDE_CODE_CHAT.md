@@ -1329,3 +1329,25 @@ Shall I push the new commits on `main` of RabbitEars and of ai-pcb-design to Git
 - **Bottlenecks in the supply, all loads at once:** none. The fullest via carries 0.2 A, where that session's rule allows 1.2 A. The most crowded copper carries 1.3 A per mm on the outer layers (rule 6.7) and 0.9 inside (rule 3.3). Computed, not measured.
 - **The jack's metal over its own line:** its flange stands off the board's edge; only its legs and its pin lie on the board.
 - **Its second cage still suits our module:** 3.216 V at the contacts at worst, against the 3.187 V we need (both computed). Its software now asks the module over I2C when contact 6 reads open, so a module with that contact open would still be found.
+
+## Prompt 42 (2026-12-26, about 20:58)
+
+Put the suggested text of the email here in the chat
+
+## Response 42 2026-12-26 20:58 - 20:59 Claude Opus 5.6
+
+Reply in the impedance thread and attach `mfg/jlcpcb_order/2026-12-24/remove_strip_top.png`:
+
+> Hello,
+>
+> One small change to this order, if the boards are not made yet.
+>
+> On the TOP copper layer of both boards on the panel there is a thin strip of copper between the board edge and the 5th and 6th gold finger from the top (red boxes in the attached picture). Please remove that strip, 0.50 to 0.70 mm from the edge, in front of these two fingers only.
+>
+> Please change nothing on the BOTTOM layer or the inner layers: one finger on the bottom gets its ground through the copper there.
+>
+> If you cannot remove the strip, please keep it covered with solder mask. Please tell me if the boards are already made.
+>
+> Thank you
+
+I checked the wording against the picture: the strip is in front of the 5th and 6th finger on both boards. The new commits are still not pushed.
