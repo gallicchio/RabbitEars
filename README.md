@@ -3,7 +3,7 @@
 **An open 5.8 GHz radio in an SFP module, for keeping two clocks together through the air.** Plug one into each of two hosts, screw on a drone FPV antenna,
 and the hosts measure the time between them by sending in turn both ways, while one of them flies.
 
-> **Status, 2026-12-24: rev A is ordered. It is not tested.** No board exists yet: four assembled modules and six bare boards are being made. Nothing has been
+> **Status, 2026-12-27: rev A is ordered. It is not tested.** No board exists yet: four assembled modules and six bare boards are being made. Nothing has been
 > powered, transmitted or measured, and the shell has never been in a cage. Every figure on this page is computed, simulated or from a data sheet.
 > **Please do not build from these files** until the measured column below is filled in.
 

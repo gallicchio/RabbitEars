@@ -1536,3 +1536,25 @@ The full list, with every expected value, is in `docs/BRINGUP.md`, sections 1 an
 
 - **Order the 6 antenna jacks:** Amphenol 132289, LCSC C3172723. No radio test can start without them.
 - **Send me JLCPCB's production file** before you approve it, and I'll check the contact edge.
+
+## Prompt 48 (2026-12-27, about 23:37)
+
+They would not use the new gerber files. I could not reserve the 8 ONET8501P parts. I had to continue with the order.
+
+## Response 48 2026-12-27 23:37 - 23:39 Claude Opus 5.6
+
+**That's fine: continuing was the right choice.** You keep the 8 limiter chips, and the radio works the same with the original files. All four modules will have the strip of ground copper in front of the 3.3 V contacts, so two things follow:
+
+1. **Always plug and unplug these modules with the host's power off.** Then the strip can't short anything, even if it's bare. For the ZCU102s and Brain-1s, tell me first and I'll shut them down properly and switch off their outlets.
+2. **Look at the strip once on each module, before it goes into any host.** It's on the top, 0.5 to 0.7 mm from the edge, in front of the middle two of the ten gold contacts.
+   - **Bare metal, copper or gold colored:** scrape it away with a sharp knife, in case someone forgets the first rule. It's 0.2 mm wide and 1.8 mm long, and the two contacts begin 0.2 mm behind it.
+   - **Covered by solder mask:** leave it.
+   - **On the bottom, scrape nothing.** Contact 6 there gets its ground only through its own strip.
+
+### What I still need from you
+
+- **JLCPCB's production file,** if they send one, before you approve it. I'll check that the contacts are whole and that the bottom strip is still there.
+- **A picture of T301 and T1301** from Order History, DFM Analysis. JLCPCB had no drawing of this part when you ordered, so its orientation hasn't been checked in their preview.
+- **The 6 antenna jacks:** Amphenol 132289, LCSC C3172723. No radio test can start without them.
+
+I've updated the bring-up steps, the order notes and the host requirements to say that the original files are being made. The corrected design stays on `main` for any later order.

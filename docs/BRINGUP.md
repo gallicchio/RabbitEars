@@ -3,9 +3,10 @@
 Only section 0, without a module, has been done (2026-12-25). Every figure is computed or from a data sheet unless it says measured, and each step says what
 to expect and when to stop. Log what is measured in `bringup/BRINGUP_LOG.md`, with the module's serial number.
 
-**Three rules**
+**Four rules**
 
 - **Conducted first.** A 50 ohm load or an attenuator on the jack until section 5 is passed. The amplifier has never been seen working into an open jack.
+- **Plug and unplug the four modules of rev A only with the host's power off.** They have a strip of ground copper in front of the 3.3 V contacts (section 1).
 - **Passive antennas only.** The jack is no source of supply, and the filter behind it is not made for DC.
 - **Two modules facing each other over a cable need 60 dB or more between them:** +17 dBm on one side, and a receiver that wants -45 dBm or less on the other.
 
@@ -55,7 +56,7 @@ rabbitears.py cable  zcu102:petalinux@ADDRESS/0 brain1:root@ADDRESS/0 n=1000    
 |---|---|
 | Resistance, contact 15 or 16 to contact 1 | more than 100 ohm once the capacitors are charged |
 | Resistance across C201, the 3.0 V rail to ground, both directions | no short, and alike on all four modules. The regulator stands between this rail and the contacts, so the line above does not see it |
-| **The contact edge under a glass, both faces**, with special care in front of contacts 15 and 16 (top, 5th and 6th from pin 11) | green solder mask from the bevel to the tips of the shorter contacts, or no copper there. A strip of ground copper lies 0.5 to 0.7 mm from the edge in front of 15 and 16, the host's 3.3 V. **If bare copper shows in front of these two, scrape it away before the module goes into any host:** the host's spring would short 3.3 V to ground on its way in. If mask covers it, plug and unplug with the host's power off all the same: the springs slide over that mask every time and may wear it through. Boards made from the files of 2026-12-27 have no strip there |
+| **The contact edge under a glass, both faces**, with special care in front of contacts 15 and 16 (top, 5th and 6th from pin 11) | green solder mask from the bevel to the tips of the shorter contacts, or no copper there. **The four modules and six bare boards of the first order all have the strip** (JLCPCB took no corrected files): ground copper, 0.5 to 0.7 mm from the edge, 1.8 mm long, from contact 14 to contact 17, in front of 15 and 16, the host's 3.3 V. **If bare metal, copper or gold, shows there, scrape it away before the module goes into any host:** the host's spring would short 3.3 V to ground on its way in and out. The two contacts begin 0.2 mm behind it. Nothing else hangs on this strip. If mask covers it, leave it: the springs slide over that mask every time and may wear it through, so the host's power stays off for plugging and unplugging all the same. **On the bottom scrape nothing:** contact 6 needs its strip, see the next line |
 | **Contact 6 to contact 1** (bottom) | a short. Contact 6 says "module present" to the host, and its only ground is the strip in front of the contacts on the bottom. Open: that strip was removed or bevelled away. Join contact 6 to the ground copper behind it with a thin wire |
 | Jack's pin to its body | **a short**, below 1 ohm: L201 (10 nH) goes from the pin to ground. Open: L201 is missing or stands on end |
 | The 54 parts of size 0201 and the coils, under a glass | flat, both ends in solder. Many have wide ground copper at one end and a thin line at the other, which can pull a part upright in the oven. The four of 0.3 pF (C121, C131, C321, C331) no measurement at DC can find |
