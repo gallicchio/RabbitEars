@@ -658,6 +658,15 @@ class Module:
         v = a << 8 | b
         return (v - (v >> 15 << 16)) * 0.0078125
 
+    def cool(self, most=80.0):
+        """The temperature, C; at 80 C or more (TX_FAULT's limit too) the module is shut and the program ends. Without its shell a sending module gets there in minutes
+        (sim/heat_bare.py). On the way out the board's helper disarms the other lanes."""
+        t = self.temperature()
+        if t >= most:
+            self.shut()
+            raise Fault("lane %d: the module is at %.0f C, %.0f at most: disarmed. Give it its shell, or air from a fan" % (self.lane.n, t, most))
+        return t
+
     def limiter(self, reg, val=None):
         if val is None:
             return self.i2c(0x44, (reg,), 1)[0]

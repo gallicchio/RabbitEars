@@ -5,6 +5,22 @@ orders it himself, one or two pairs (Prompt 5, 2026-12-24). Two let both ends of
 
 ![the shell](shell.png)
 
+## Which way to make it
+
+**Milled aluminium, after a trial in printed resin.** The shell has 0.15 mm of room on each side in the tightest cage, and the latch, the pad's seat and the screws hang on +-0.05 mm.
+
+| Way | Holds | For this shell |
+|---|---|---|
+| **CNC milling, 6061** | +-0.05 mm where the drawing asks; walls 0.8 mm recommended, about 0.5 in good conditions [JLCCNC] | **the real one,** for 1 to some tens of pairs |
+| Resin print (SLA) | +-0.2 mm, walls 0.5 to 0.8 mm for small parts [JLC3DP] | **a trial of the fit and the latch in an empty cage,** before the metal is paid for. Resin carries no heat and shields nothing: never run a module in it |
+| Metal print (SLM) | +-0.3 mm, walls 1.5 mm at this size, a rough skin [JLC3DP] | no: too thick, too coarse, and every fit would have to be milled afterwards |
+| Zinc die casting, as in bought modules | what the trade uses | only for thousands: it needs a mould. No shop was found that sells empty shells singly, and none would have our jack's front |
+
+The trial: both STEP files to a resin printer, one pair, no threads (cut M2 by hand or hold it with tape). Into an empty cage, host's power off: does it go in, click, hold a gentle pull and come out with the strip (step 7 below)? If the latch is wrong, the post is one number in
+`mech/shell.py`. Then order the metal.
+
+The makers' pages were read on 2026-12-28: [JLCCNC's milling](https://jlccnc.com/capabilities/cnc-machining-service), [thin walls](https://jlccnc.com/blog/thin-wall-cnc-machining), [JLC3DP's limits](https://jlc3dp.com/help/article/212-3D-Printing-Design-Guideline).
+
 ## The two milled parts
 
 At [jlccnc.com](https://jlccnc.com) (or any milling service: the files are ordinary). One line for each part;

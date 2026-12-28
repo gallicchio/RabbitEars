@@ -71,15 +71,28 @@ A supply at 3.35 V, limited to 100 mA, a load on the jack, TX_DISABLE open.
 
 | Measure | Expect |
 |---|---|
-| Current | near 290 mA at the end: raise the limit in steps while the board stays cool |
+| Current | near 290 mA at the end: raise the limit in steps while the board stays cool (with a fan, see below) |
 | 3.0 V rail | 2.955 to 3.045 V |
 | TX_ON (R509) | low. **If it is high, stop** |
 | Jack, spectrum analyser, 1 to 12 GHz | nothing above the analyser's noise |
 | I2C, **with a resistor of 2.2 to 10 k from SCL and from SDA to 3.3 V**: the module has none, they are the host's | four addresses answer: identity 0x50, ADC 0x10, thermometer 0x48, first limiter 0x44 |
 | 3.0 V rail on an oscilloscope, at C905 | still, below 20 mV p-p. Its regulator's capacitors stand 4 to 5 mm away along the copper, and the maker wants them close: a steady wave here would be the regulator itself |
 
-**The first time in a host: with the host's power off.** Push the bare board in to its full depth: C901 and R511 stand on the underside right at the mouth of the host's connector (0.1 to 0.2 mm inside it by the drawings, where its
-chamfer leaves about 0.7 mm and they are 0.35 mm tall). If it stops about 0.5 mm early, look there. Pull it out, look at the contacts for a scratch through the solder mask, then insert it again and switch the host on.
+**A fan blows on the bare board from the first moment on.** It draws 1 W even when it only listens, and in still air that alone makes it 50 to 70 K warmer than the room [computed, `sim/heat_bare.py`; good to a third].
+
+### Without the shell in a host's cage
+
+The first tests can be done this way. The connector holds the board, and nothing else does.
+
+1. **Host's power off** (section 1), for putting in and for taking out.
+2. **Tape (polyimide) over the underside's parts,** from the wide part's beginning to the jack, not over the contacts nor over the bare patch under the power amplifier. The tallest part there, U902, stands 0.8 mm above the cage's floor and carries 3.3 V.
+3. **Not to the stop.** The shell would halt the board with 9.0 mm of it, without the jack, outside the cage's front. Mark a line on both faces 9.0 mm from the board's jack end and push until it stands at the cage's front, 9.0 to 9.5 mm out. 0.3 mm deeper, R511
+   on the underside (0.35 mm tall) meets the connector's chamfer, and about 0.4 mm deeper C901 does [TE's drawing 1888247]. The board is 9.2 mm wide at its contacts and the slot 9.3: find it without force, the board level and 2.3 mm above the cage's floor.
+4. **A soft thermal pad, 3 mm thick and about 10 x 10 mm,** between the board's underside and the cage, in the last 10 mm before the cage's front. It carries the board and takes the power amplifier's heat to the cage.
+5. **Nothing may hang on the jack:** lay the attenuator and the cable on a support, tape them down. No antenna on a bare board.
+6. **Sending.** Without the pad the thermometer goes toward 65 K above the air with half of the slots sending: about a minute from listening to 80 C. With the pad it stays near 15 K [both computed]. `power`, `send` and `link` disarm the module at 80 C and stop.
+
+What needs the shell: long runs, everything about drift with temperature, antennas, anything that moves.
 
 ## 3. The interlock
 

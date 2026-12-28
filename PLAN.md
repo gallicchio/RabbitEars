@@ -189,6 +189,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    instead it would be hundreds, so **the pad is not optional**. The shell stands about 16 K above the air in a cage on a
    board of 100 x 80 mm, 29 K in a switch with fans, and 53 K alone on a bench in still air (34 K with black tape on it): bare
    aluminium hardly radiates, and it is bare because an anodised face would not touch the cage. The host's own heat comes on top.
+   **Without a shell** (`sim/heat_bare.py`) the board alone stands 50 to 70 K above still air while it only listens: a fan on the bench, a soft pad to the cage in a host ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 2). The programs disarm a module at 80 C.
 4. **The power amplifier's supply has almost no room.** It is specified from 3.15 V [ds]. From the 3.20 V that H6 asks of the host,
    the load switch takes up to 15 mV (0.55 A [est] in 28 mohm at worst [ds]) and all the copper 21 mV at 70 C [sim, `sim/supply_path.py`: every layer and via from the contacts to the
    amplifier, 20 mV, and back through ground, 1 mV]. That leaves 13 mV, of which the host connector's springs may take about 11 [est, 30 mohm each].

@@ -1558,3 +1558,46 @@ They would not use the new gerber files. I could not reserve the 8 ONET8501P par
 - **The 6 antenna jacks:** Amphenol 132289, LCSC C3172723. No radio test can start without them.
 
 I've updated the bring-up steps, the order notes and the host requirements to say that the original files are being made. The corrected design stays on `main` for any later order.
+
+## Prompt 49 (2026-12-28, about 00:13)
+
+Can I test the boards without the metal case? Can you put a bare board into the SFP slot? Either way, what's the best way to manufacture the metal shell?
+
+## Response 49 2026-12-28 00:13 - 00:29 Claude Opus 5.6
+
+**Yes to both, for the first tests.** You can start without the shell, and a bare board can go into the SFP slot. Heat is the main limit. **For the real shell, use CNC-milled aluminum, but try a cheap resin print first.**
+
+### On the bench
+
+**Keep a fan on the board whenever it's powered.** It uses about 1 W even when only receiving. I estimate that in still air it would run 50 to 70 °C above room temperature.
+
+### In the SFP slot
+
+1. **Turn the host's power off** before putting it in or taking it out.
+2. **Cover the parts on the underside with Kapton tape.** Leave the contacts and the bare metal patch uncovered.
+3. **Don't push it all the way in.** Mark a line 9 mm from the antenna end and stop when it reaches the front of the cage. Much deeper, a resistor on the underside hits the connector.
+4. **Slide a soft thermal pad under it,** 3 mm thick and about 10 x 10 mm, just inside the cage's front. It holds the board level and carries heat to the cage.
+5. **Support the cable and attenuator,** because only the connector holds the board. Don't put an antenna on a bare board.
+
+Without the pad, I estimate the board would reach 80 °C after about a minute of transmitting. Our programs only displayed the temperature, so I added a stop: they now turn the transmitter off at 80 °C. That works in the simulator but hasn't been tried on a real module.
+
+You still need the shell for long runs, timing drift against temperature, antennas and anything that moves.
+
+### Making the shell
+
+| Method | Accuracy | Verdict |
+|---|---|---|
+| **CNC-milled 6061 aluminum** (JLCCNC) | ±0.05 mm | **Use this for the real shells** |
+| **Resin print** | ±0.2 mm | **Use this first, to test the fit** |
+| Metal 3D print | ±0.3 mm | Too coarse: the shell has only 0.15 mm of room on each side |
+| Die casting | not checked | Needs a mold, so it only pays off for thousands |
+
+The latch is the least certain part. I'd do it in this order:
+
+1. **Print one cover and one tray in resin,** on campus or at JLC3DP, from the two STEP files in `mech/`.
+2. **Try them in an empty ZCU102 cage** with the power off. They should slide in, click, hold a gentle pull and come out again. Never run a module in the resin shell, because it traps heat.
+3. **If they fit, order two aluminum pairs from JLCCNC.** The settings are in `mech/ORDER.md`. If the latch is wrong, tell me and I'll change the design first.
+
+There's time to do this before the boards arrive. The bare-board steps are in `docs/BRINGUP.md`, section 2, and I've updated the lab buying list.
+
+Sources: [JLCCNC milling](https://jlccnc.com/capabilities/cnc-machining-service), [JLCCNC thin walls](https://jlccnc.com/blog/thin-wall-cnc-machining), [JLC3DP design guideline](https://jlc3dp.com/help/article/212-3D-Printing-Design-Guideline)

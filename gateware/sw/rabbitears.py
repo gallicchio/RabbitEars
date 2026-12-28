@@ -16,6 +16,7 @@ The two halves of a ZCU102 are in one bitstream, count one word clock alike and 
                                    Of an optical module also its own view of TX_DISABLE and of the 3.3 V
     look    BOARD/LANE             is there a module, which one, how warm; its lines, its interlock's half that needs no transmission. Sends nothing
     pattern BOARD/LANE what=code|lo|quiet seconds=10      the chain plays it, the module stays disarmed: docs/BRINGUP.md section 4
+                                   power, send and link stop, disarmed, when a module reaches 80 C
     power   BOARD/LANE from=31.75 to=0 step=4             INTO A LOAD: arms, checks both halves of the interlock, then the detector against the attenuator
     send    BOARD/LANE att=20 seconds=10 slots=T-         INTO A LOAD, for the spectrum analyser and the oscilloscope: slots "T-" half the time, "T" 98 % of it
     listen  BOARD/LANE             looks for another module's code and says how strong and how far off in frequency
@@ -280,7 +281,7 @@ def power(b, v):
     att, end, step = (float(v.get(k, d)) for k, d in (("from", 31.75), ("to", 0), ("step", 4)))
     while att >= end - 1e-9:
         m.attenuate(att)
-        print("   %5.2f dB   detector %+.3f V over idle   %.1f C" % (att, m.detector(24) - idle, m.temperature()))
+        print("   %5.2f dB   detector %+.3f V over idle   %.1f C" % (att, m.detector(24) - idle, m.cool()))
         if att == end:
             break
         att = max(end, att - step)
@@ -299,8 +300,12 @@ def send(b, v):
         ln.slots(s)
         ln.run()
         ln.set_ctrl(rabbit.SEND)
-    print("   sending %s at %.2f dB for %s s" % (s, att, v.get("seconds", 10)))
-    ln.h.link.wait(float(v.get("seconds", 10)))
+    left = float(v.get("seconds", 10))
+    print("   sending %s at %.2f dB for %g s" % (s, att, left))
+    while left > 0:                                                    # looks at the thermometer every second
+        m.cool()
+        ln.h.link.wait(min(1.0, left))
+        left -= 1.0
     g = ln.guard()
     m.disarm()
     print("   done; %s" % ("the guard TRIPPED" if g["tripped"] else "%.1f C" % m.temperature()))
@@ -327,7 +332,7 @@ def link(b, v):
         m.attenuate(float(v.get("att", 10)))
         ln.slots("-")
         ln.set_ctrl(rabbit.SEND)
-    measure(x, y, v, "link.csv", lambda: (x.m.temperature(), y.m.temperature()))
+    measure(x, y, v, "link.csv", lambda: (x.m.cool(), y.m.cool()))
     for ln in (x, y):
         ln.m.disarm()
 
