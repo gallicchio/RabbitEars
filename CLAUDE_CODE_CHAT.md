@@ -1627,3 +1627,54 @@ Two independent readers compared every box with the data sheets and calculations
 The simulated tests still pass: all 35 radio and cable links, and 109 deliberate faults.
 
 It's committed on `main`, ready for you to push. The shared design guide has a new commit too, with what the readers taught us.
+
+## Prompt 51 (2026-12-29, about 11:56)
+
+Go through all of the comments in the schematics. Fix any problems with the schematic or PCB and fix any inconsistencies between the schematic, PCB, and comments and README.md.
+
+## Response 51 2026-12-29 11:56 - 12:16 Claude Opus 5.6
+
+**The schematic, board, comments and README now agree, and I fixed the known faults in the board's copper.** The circuit is unchanged, so the schematic still describes the four modules on their way to you. The corrected board is a new revision, **A.1**, and it isn't ordered.
+
+I went through every text on the seven pages. An independent reader also held them against the board file, the README and the data sheets.
+
+### README
+
+- It said the ZCU102 and Brain-1 gateware was "built, never loaded". Both have run on your boards since December 25, over plain SFP cables.
+- It didn't say that the board in the files differs from the one you ordered. A table now compares the two, including the rule to plug and unplug rev A only with the host's power off.
+
+### Schematic comments
+
+I corrected or completed 18 texts. The ones that matter:
+
+- A slot is 128 us, not "about 100", and the host uses about 3750 code chips of it, not 3000.
+- At 5.8 GHz the attenuator's data sheet only vouches for 1 dB steps, not 0.25 dB.
+- The switch-on order left out setting up the thermometer.
+- The sheets now say that the limiter is out of production and that TDK doesn't recommend the filter or the balun for new designs.
+
+### Board, rev A.1
+
+| | Ordered rev A | Rev A.1 |
+|---|---|---|
+| Copper in front of the contacts | ground strip that can short the host's 3.3 V | none |
+| "Module present" contact | grounded only through that strip | has its own ground via |
+| Narrowest solder mask beside an opening | 0.081 mm (JLCPCB asks for 0.09) | 0.100 mm |
+| Antenna switch's ground via | 1.25 mm from its pin | 0.5 mm; about 0.3 dB less transmit loss (computed) |
+| Supply to the second limiter | 24 to 30 mm detour | 3 to 4 mm |
+| Printing | no name | name, revision, date, and "WP" at the test pad |
+
+The board file's own title also still said "floorplan, no copper yet".
+
+### Not fixed
+
+- **The thermometer is in the wrong place for correcting timing drift.** It sits 6 mm from the power amplifier, but 17 to 32 mm from the parts whose drift it should correct. It still works as an overheating alarm. The next board should get a second one.
+- **The other improvements need a new circuit,** such as letting software read back the receiver's switch line. They're in `PLAN.md`, section 8, item 13.
+- **Rev A.1 can't be ordered as it stands.** JLCPCB has none of the limiters and only 9 of the 82 nH coils left. Your current order isn't affected.
+
+### Checks
+
+KiCad finds no errors, no open connections and no difference between schematic and board. Seven small parts moved or turned, and no 5.8 GHz or 5 Gb/s line changed. I didn't rerun the gateware simulations, because the netlist they read is identical.
+
+KiCad's own solder mask rule misses the 0.081 mm spot, so the release script now measures the plotted files instead. That lesson is in the shared design guide.
+
+Both repositories are committed on `main`, ready for you to push.

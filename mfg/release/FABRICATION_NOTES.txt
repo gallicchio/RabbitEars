@@ -1,4 +1,4 @@
-RabbitEars rev A: the order at JLCPCB (written 2026-12-27)
+RabbitEars rev A.1: the order at JLCPCB (written 2026-12-29)
 
 1. Upload RabbitEars_gerbers.zip with Add gerber file (or Re-Upload).
 2. Set the form from top to bottom. A line marked >> is not the form's default.
@@ -95,15 +95,15 @@ BY HAND AFTERWARDS
   J2: the SMA jack: made for a 1.57 mm board, soldered by hand with 0.57 mm shims under its lower legs.
   Break the boards out and sand the sides flush: the shell leaves 0.2 mm beside the board. Order the jacks (C3172723) and the shims apart.
 
-PARTS for 4 modules: 208 US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:
-  C2058621   ONET8501PRGTR            Extended  to buy    8   in stock       0   asked 2026-12-27   TOO FEW: not to be ordered like this
-  C1012787   LQW15AW82NG80D           Extended  to buy   10   in stock      59   asked 2026-12-27
-  C459909    LTC5510                  Extended  to buy    4   in stock      25   asked 2026-12-27
-  C471153    TQP5525                  Extended  to buy    4   in stock      95   asked 2026-12-27
-  C210262    SKY65404-31              Extended  to buy   16   in stock    1281   asked 2026-12-27
-  C548392    74LVC1G57GW              Extended  to buy    6   in stock     690   asked 2026-12-27
-  C85872     GJM0335C1E3R3BB01D       Extended  to buy   74   in stock   10644   asked 2026-12-27
-  C2651072   DEA165538BT-2236B1-H     Extended  to buy   12   in stock    3024   asked 2026-12-27
+PARTS for 4 modules: 216 US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:
+  C2058621   ONET8501PRGTR            Extended  to buy    8   in stock       0   asked 2026-12-29   TOO FEW: not to be ordered like this
+  C1012787   LQW15AW82NG80D           Extended  to buy   92   in stock       9   asked 2026-12-29   TOO FEW: not to be ordered like this
+  C459909    LTC5510                  Extended  to buy    4   in stock      25   asked 2026-12-29
+  C471153    TQP5525                  Extended  to buy    4   in stock      95   asked 2026-12-29
+  C210262    SKY65404-31              Extended  to buy   16   in stock    1279   asked 2026-12-29
+  C548392    74LVC1G57GW              Extended  to buy    6   in stock     675   asked 2026-12-29
+  C85872     GJM0335C1E3R3BB01D       Extended  to buy   74   in stock   10564   asked 2026-12-29
+  C470929    PE43711B-Z               Extended  to buy    4   in stock     979   asked 2026-12-29
 
 CHECKED: these notes against JLCPCB's form of 2026-12-24, line by line; KiCad's check clean on the board and the panel; every code's part number and value; 25 chips laid down from JLCPCB's drawings; no part wants a hole that is not there.
 Files: IMPEDANCE_TABLE.txt, RabbitEars-panel-B_Cu.gbr, RabbitEars-panel-B_Mask.gbr, RabbitEars-panel-B_Paste.gbr, RabbitEars-panel-B_Silkscreen.gbr, RabbitEars-panel-Edge_Cuts.gbr, RabbitEars-panel-F_Cu.gbr, RabbitEars-panel-F_Mask.gbr, RabbitEars-panel-F_Paste.gbr, RabbitEars-panel-F_Silkscreen.gbr, RabbitEars-panel-In1_Cu.gbr, RabbitEars-panel-In2_Cu.gbr, RabbitEars-panel-In3_Cu.gbr, RabbitEars-panel-In4_Cu.gbr, RabbitEars-panel-NPTH-drl_map.gbr, RabbitEars-panel-NPTH.drl, RabbitEars-panel-PTH-drl_map.gbr, RabbitEars-panel-PTH.drl, RabbitEars-panel-job.gbrjob

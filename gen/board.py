@@ -66,6 +66,45 @@ def bare(b):
     b.Add(s)
 
 
+def name(b):
+    """The board's name, revision and month, printed on the underside beside the jack, where no part stands, and what TP501 is. Rev A carries none of it."""
+    for x, y, turn, words in ((45.75, 0.0, 90, BI.NAME), (47.05, 0.0, 90, BI.BOARD_REV + " " + BI.BOARD_DATE[:7]), (35.75, -4.2, 0, "WP")):
+        t = pcbnew.PCB_TEXT(b)
+        t.SetText(words)
+        t.SetPosition(V(x, y))
+        t.SetLayer(pcbnew.B_SilkS)
+        t.SetMirrored(True)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(1.0), mm(1.0)))
+        t.SetTextThickness(mm(0.15))
+        t.SetTextAngleDegrees(turn)
+        b.Add(t)
+
+
+def in_front(b):
+    """Copper in front of the contacts: none on the outer layers up to copper.FRONT but the contacts themselves, none on the inner ones up to 0.9 mm.
+    The host's springs slide over that strip, 3.3 V among them, and the edge is bevelled there. And each ground contact has a via of its own behind it."""
+    out = []
+    for n, layer in copper.LAYER.items():
+        front = mm(OX + (copper.FRONT if n in ("F.Cu", "B.Cu") else 0.9)) - 2000
+        for z in b.Zones():
+            if not z.GetIsRuleArea() and z.IsOnLayer(layer):
+                p = z.GetFilledPolysList(layer)
+                if p.OutlineCount() and p.BBox().GetLeft() < front:
+                    out.append("%s of %s reaches x = %.2f, in front of the contacts" % (n, z.GetNetname(), pcbnew.ToMM(p.BBox().GetLeft()) - OX))
+        for t in b.GetTracks():
+            if t.IsOnLayer(layer) and t.GetBoundingBox().GetLeft() < front:
+                out.append("a track or via of %s on %s in front of the contacts" % (t.GetNetname(), n))
+    grounds = [p for f in b.GetFootprints() if f.GetReference() == "J1" for p in f.Pads() if p.GetNetname() == "GND"]
+    ends = [(t.GetStart(), t.GetEnd()) for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+    vias = [t.GetPosition() for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+    for p in grounds:
+        box = p.GetBoundingBox()
+        far = [q for a, c in ends for i, q in ((a, c), (c, a)) if box.Contains(i) and any((q - v).EuclideanNorm() < 1000 for v in vias)]
+        if not far:
+            out.append("contact %s has no ground via of its own" % p.GetNumber())
+    return out
+
+
 def width_at(x):
     return P.TONGUE[1] if x < P.TONGUE[0] else P.BODY_W if x < P.BEZEL else P.NOSE_W
 
@@ -97,11 +136,12 @@ def main():
     b.SetCopperLayerCount(6)
     b.GetDesignSettings().SetBoardThickness(mm(1.0))
     tb = b.GetTitleBlock()
-    tb.SetTitle(BI.NAME + ": floorplan, no copper yet")
-    tb.SetDate(BI.DATE)
-    tb.SetRevision(BI.REV)
+    tb.SetTitle(BI.NAME + ": " + BI.TAGLINE)
+    tb.SetDate(BI.BOARD_DATE)
+    tb.SetRevision(BI.BOARD_REV)
     outline(b)
     bare(b)
+    name(b)
     nets = {}
     for n in c.nets:
         nets[n] = pcbnew.NETINFO_ITEM(b, n)
@@ -165,6 +205,7 @@ def main():
         return 1 if faults else 0
 
     # ---- does it hold?
+    faults += in_front(b)
     cy, body = {}, {}
     for r, f in fps.items():
         under = P.AT[r][3] == "B"

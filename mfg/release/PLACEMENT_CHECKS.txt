@@ -1,4 +1,4 @@
-RabbitEars rev A: what to look at in JLCPCB's placement preview
+RabbitEars rev A.1: what to look at in JLCPCB's placement preview
 
 Every chip below was laid on our pads by computer from JLCPCB's own drawing, with the numbers of the upload file, pin 1 on pin 1. In the preview of
 2026-12-24 every dot stood at our pad 1, both sides, measured from Jason's screenshots. After a change look again: each dot at the silkscreen's mark. The second board's parts are the same with 1000 added.

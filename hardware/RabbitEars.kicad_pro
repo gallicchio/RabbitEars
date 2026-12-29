@@ -10,7 +10,7 @@
         "min_copper_edge_clearance": 0.28,
         "min_hole_clearance": 0.2,
         "min_hole_to_hole": 0.25,
-        "solder_mask_to_copper_clearance": 0.0
+        "solder_mask_to_copper_clearance": 0.09
       },
       "rule_severities": {
         "courtyards_overlap": "ignore",

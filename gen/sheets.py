@@ -117,7 +117,7 @@ def host(c):
                    ("TD-", "It is the radio signal itself, or the mixer's tone: page 3."),
                    ("RD+", "13, 12: RD, out to the host. One bit: a square wave near 187.5 MHz whose edges carry the received phase."),
                    ("RD-", "It is not data: a clock recovery would chase it and must be held (HOST_REQUIREMENTS, H4)."),
-                   ("TX_DISABLE", "3: low in our transmit slots, high while we listen; it changes about every 100 us. Rests high (R501, page 7)."),
+                   ("TX_DISABLE", "3: low in our transmit slots, high while we listen; it changes every 128 us. Rests high (R501, page 7)."),
                    ("TX_FAULT", "2: high when the module is too hot, and until its thermometer is set up once (page 7)."),
                    ("LOS", "8: high when little is heard (the second limiter, page 6). At long range it says so all the time: do not gate on it."),
                    ("MOD_ABS", "6: grounded. That tells the host that a module is here."),
@@ -128,14 +128,15 @@ def host(c):
     word(109.22, xy(j, "RS1")[1] + 0.8, "9: ground in an SFP, but RS1 in an SFP+ host, which may drive it: 100 k, not a short.", size=1.8)
     yb = 182.88
     note(20.32, yb, "J1 is the board's own edge, gold on copper: nothing to buy, nothing to solder. The names are the host's (INF-8074i, table 1): "
-         "TD comes in here, RD goes out.\nThe ground contacts reach furthest, then the supply, then the signals: that is the order in which they meet the host's springs.", cols=42)
+         "TD comes in here, RD goes out.\nThe ground contacts (all but 6) reach furthest, then the supply, then the signals: that is the order in which they meet the host's springs.", cols=42)
     why(101.6, yb, "WHY AN SFP MODULE\nA node with an SFP cage can have behind it all that a radio lacks here: a fast transceiver, a clock that is the node's own time, 3.3 V and I2C. "
         "It must run our gateware at 5 or 2.5 Gb/s: an ordinary White Rabbit switch will not do.", cols=42)
     warn(182.88, yb, "3.20 TO 3.45 V, 650 mA AT THE CONTACTS\nMeasure it there, with the current flowing. Below 3.20 V the power amplifier falls under the 3.15 V it is specified from; "
          "3.45 V is the IF amplifier's limit. Aim at 3.35 (docs/HOST_REQUIREMENTS.md, H6).", cols=44)
-    warn(182.88, 210.82, "THE FIRST FOUR MODULES: IN AND OUT ONLY WITH THE HOST'S POWER OFF\nA strip of ground copper lies in front of their contacts 15 and 16, "
-         "and the cage's 3.3 V springs slide over it: a short to ground. Seated, nothing touches (docs/BRINGUP.md, section 1).", cols=44)
-    why(101.6, 210.82, "WHY TX_DISABLE SAYS WHOSE TURN IT IS\nEvery SFP cage has this line, and it is the only one we can use as a quick one. (Some hosts put a slow transistor in it, the ZCU102 for one: page 7.) To an ordinary SFP it means \"laser off\". Here low means that we send, "
+    warn(182.88, 210.82, "REV A, ORDERED 2026-12-24: IN AND OUT ONLY WITH THE HOST'S POWER OFF\nIn front of contacts 15 and 16 it has a strip of ground copper, "
+         "and the cage's 3.3 V springs slide over it: a short to ground wherever the solder mask is missing or worn. Seated, nothing touches (docs/BRINGUP.md, section 1). "
+         "Rev A has no name printed on it. A board marked \"A.1\" has this circuit and no strip.", cols=44)
+    why(101.6, 210.82, "WHY TX_DISABLE SAYS WHOSE TURN IT IS\nEvery SFP cage has this line, and it is the only one we can use as a quick one. (Some hosts put a slow transistor in it, the ZCU102 for one; U501, page 7, bears slow edges.) To an ordinary SFP it means \"laser off\". Here low means that we send, "
         "high that we listen. It counts only once software has armed the module (page 7).", cols=42)
 
     x0 = 279.4
@@ -163,7 +164,7 @@ def host(c):
     note(xr, TOP + 15.24, "TPS22965, a switch that is always told to close (ON is tied to its input). The capacitor at CT sets how fast.\n"
          "While we send, about 0.55 A (estimate), it drops 9 mV, or 15 with the greatest resistance in its sheet, 28 milliohm.", cols=60)
     why(xr, 81.28, "WHY SLOWLY\nBehind it 31 uF stand empty. Closed at once, they would pull the host's 3.3 V down, and with it the module's neighbours. "
-        "10 nF makes 3V3 rise at 3.9 ms a volt, and the capacitors take about 8 mA (computed). The mixer asks for the same: a rise of more than 1 ms [ds].", cols=60)
+        "10 nF makes 3V3 rise at 4 ms a volt or slower, and the capacitors take 8 mA at most (computed). The mixer asks for the same: a rise of more than 1 ms [ds].", cols=60)
 
     y1 = TOP + 73.66
     section(x0, y1, 231.14, 71.12, "THE QUIET 3.0 V", "3V3 -> regulator -> the small amplifiers, the control")
@@ -183,7 +184,7 @@ def host(c):
     note(xr, y1 + 15.24, "TPS7A2030, 3.0 V and up to 300 mA. About %d mA while we listen, %d while we send. It feeds the first limiter, the four small 5.8 GHz amplifiers, the attenuator, the switches and all of page 7." % (LV.V3_LISTENING, LV.V3_SENDING), cols=60)
     why(xr, y1 + 38.1, "WHY A REGULATOR FOR 0.3 V\nFrom slot to slot the power amplifier turns on and off, and 3V3 steps with its 0.4 A. "
         "An amplifier's delay moves with its supply, and delay in the common chain is clock error, nearly one for one (page 3). "
-        "The regulator makes the steps much smaller: by some 80 dB at 1 kHz and 70 at 10 kHz, less for their fast edges [ds, curve at 100 mA].", cols=60)
+        "The regulator makes the steps much smaller: by some 80 dB at 1 kHz and 70 at 10 kHz, less for their fast edges [ds, curve at 100 mA]. What is left is its own load: 27 mA more while we listen, some 2 mV (estimate). The same in every slot, it is a constant.", cols=60)
 
     y2 = y1 + 73.66
     section(x0, y2, 231.14, 71.12, "TWO FILTERED BRANCHES", "3V3 -> a ferrite bead each -> the receiver's last stages")
@@ -234,11 +235,11 @@ def chain(c):
     sig(20.32, 63.5, "5.0 Gb/s, one bit, 100 ohm between the two; 500 to 1200 mV peak to peak", at=(33.02, y), cols=22)
     sig(91.44, 63.5, "%s in the part near 5.8 GHz, of 450 mV peak to peak a side (computed)" % dbm(LV.CARRIER), at=(129.54, y), cols=22)
     yb = 190.5
-    note(20.32, yb, "ONET8501P, a limiting amplifier for 10 Gb/s: from 20 mV to 2 V in, edges of 25 ps out (typical; 35 at most) [ds].\n"
+    note(20.32, yb - 5.08, "ONET8501P, a limiting amplifier for 10 Gb/s: from 20 mV to 2 V in, edges of 25 ps out (typical; 35 at most) [ds].\n"
          "- RATE1 high, RATE0 low: its widest setting, 11 GHz.\n"
          "- DIS rests high (R503, page 7): nothing comes out until software pulls CHAIN_OFF low.\n"
          "- Its sheet does not say at which swing it wakes. Software sets 900 mV over I2C, address 0x44, register 3.\n"
-         "- C111 slows the loop that takes its own offset away. The unused output ends in 50 ohm like the other.", cols=62)
+         "- C111 slows the loop that takes its own offset away. The unused output ends in 50 ohm like the other.\n- TI has ended its production (last orders December 2025): a later board needs another (PLAN.md, section 8, item 7).", cols=62)
     why(20.32, yb + 33.02, "WHY 5.8 GHz CAN COME OUT OF A 5 Gb/s LINE\nA one-bit pattern repeats its spectrum about every multiple of its rate. A tone at 812.5 MHz in the pattern comes again at "
         "5000 + 812.5 = 5812.5 MHz, weaker, and in step with the host's clock. The filters keep that copy. So the carrier's phase is the node's time.", cols=62)
     why(20.32, yb + 63.5, "WHY REMAKE THE EDGES\nThat copy lives in the edges. A host's board, connector and cage soften them, each host in its own way. "
@@ -271,7 +272,7 @@ def chain(c):
         "3.3 pF in the 0201 size resonates near 5 GHz with its own inductance: at 5.8 GHz it is close to a piece of wire.", cols=52)
     warn(x1 + 106.68, yb + 55.88, "WHAT DRIFTS HERE IS CLOCK ERROR\nThis chain makes both what we send and the tone we listen with, so its delay does not cancel between the two directions: "
          "6 ps of drift in one module are 5.9 ps of clock error. Hence the quiet 3.0 V, the few parts and the thermometer (page 7).", cols=52)
-    why(x1 + 5.08, yb + 81.28, "WHY THIS FILTER\nIt is steep for its size, 1.6 x 0.8 mm, and three fit into the module. It is a passive ceramic part: nothing in it moves with the supply.", cols=52)
+    why(x1 + 5.08, yb + 81.28, "WHY THIS FILTER\nIt is steep for its size, 1.6 x 0.8 mm, and three fit into the module. It is a passive ceramic part: nothing in it moves with the supply. TDK marks it not for new designs, so a later board needs another.", cols=52)
     why(x1 + 106.68, yb + 81.28, "WHY THIS AMPLIFIER\nIt runs from the quiet 3.0 V, adds little noise and has a pin that turns it off. The receiver needs all three (page 5). So one type serves in all "
         "four places, with one match to work out.", cols=52)
 
@@ -318,7 +319,7 @@ def transmit(c):
     sig(20.32, 73.66, "%s from the common chain (page 3)" % dbm(LV.TX_1), at=(40.64, y), cols=22)
     sig(99.06, 73.66, "%s at the least attenuation" % dbm(LV.PA_IN), at=(e[0] - 9 * G, y), cols=14)
     yb = 180.34
-    note(20.32, yb, "PE43711, in steps of 0.25 dB, set by software through three slow lines (ATT_LE, ATT_CLK, ATT_SI, page 7).\n"
+    note(20.32, yb, "PE43711, set by software through three slow lines (ATT_LE, ATT_CLK, ATT_SI, page 7).\n- It takes steps of 0.25 dB, but at 5.8 GHz only steps of 1 dB are sure to go the right way [ds].\n"
          "- It wakes at 31.75 dB, the least power [ds].\n- P/S is high: its serial port decides. The pins for setting it by hand are grounded.", cols=58)
     why(20.32, yb + 27.94, "WHY IN FRONT OF THE POWER AMPLIFIER\nHere the signal is small: the attenuator's own loss, some 2.6 dB, costs gain and not power already made, and almost nothing is burnt in it. "
         "Behind the amplifier every dB would be lost from the power already made.", cols=58)
@@ -363,8 +364,8 @@ def transmit(c):
     why(x1 + 5.08, yb + 55.88, "WHY SIX CAPACITORS\nThe current jumps by 0.4 A at every slot. 10 uF stand on each side of the last stage's supply, 100 nF at the first two, and 220 pF with 2 ohm on each side: "
         "the 2 ohm keep capacitors and copper from ringing. All six are the maker's circuit [ds].", cols=64)
     warn(x1 + 5.08, yb + 81.28, "The power amplifier needs up to 0.8 us to fall silent [ds]: the receiver waits for that (page 7).", cols=64)
-    why(x1 + 5.08, yb + 93.98, "WHY THIS AMPLIFIER\nThe cage has 3.3 V and nothing higher, and this one is specified there. It covers 4.9 to 5.925 GHz and turns on and off in 0.4 us [ds], "
-        "short beside a slot of 100.", cols=64)
+    why(x1 + 5.08, yb + 93.98, "WHY THIS AMPLIFIER\nThe cage has 3.3 V and nothing higher, and this one is specified there. It covers 4.9 to 5.925 GHz and turns on and off in 0.4 us (typical; 0.8 at most) [ds], "
+        "short beside a slot of 128.", cols=64)
 
     x2 = x1 + 134.62
     section(x2, TOP, 160.02, h, "TO THE ANTENNA", "switch -> filter -> jack, both ways")
@@ -488,7 +489,7 @@ def receive(c):
     o = xy(m, "OUT+")
     sig(o[0] - 10.16, 81.28, "187.5 MHz, a pair of 244 ohm; %s at 1 km (computed)" % dbm(LV.IF_MIX), at=(o[0] + 0.5 * G, o[1]), cols=22)
     sig(x2 + 7.62, lo[1] + 10.16, "The tone from page 3: 5625 MHz, %s (computed). The mixer asks for -6 to +6 [ds, to 5 GHz]." % dbm(LV.LO_AT_MIXER), at=lo, cols=26)
-    note(x2 + 5.08, 60.96, "HHM1752A2, a balun: one line of 50 ohm becomes a pair of 200. R303, R304 are links and C304 stays off: places to tune on the bench. The board's copper alone matches the pair "
+    note(x2 + 5.08, 60.96, "HHM1752A2, a balun: one line of 50 ohm becomes a pair of 200. TDK marks it not for new designs. R303, R304 are links and C304 stays off: places to tune on the bench. The board's copper alone matches the pair "
          "to the mixer: 0.2 dB lost, against 5.5 with the parts that look right on paper (computed, sim/field).", cols=60)
     yb = 187.96
     note(x2 + 5.08, yb, "LTC5510, a mixer with a little gain. Its maker lists it to 6 GHz, but gives gain and noise only to 3, and curves to 6 (page 26, at 5 V); we run it from 3.3. 1 k at IADJ sets 90 mA. "
@@ -549,7 +550,7 @@ def intermediate(c):
     down("L406", e[0] + 3 * G, y)
     down("C406", e[0] + 8 * G, y)
     lo = LV.IF_LOSS
-    sig(x1 + 46.99, 66.04, "Mixer to amplifier, lattice included: %.1f dB lost at 187.5 MHz, %.0f at 100 and at 400 (computed)" % (-lo[187.5], -max(lo[100.0], lo[400.0])),
+    sig(x1 + 46.99, 66.04, "Mixer to amplifier, lattice included: %.1f dB lost at 187.5 MHz, %d or more at 100 and at 400 (computed)" % (-lo[187.5], -max(lo[100.0], lo[400.0])),
         at=(e[0] + 10.5 * G, y), cols=30)
     note(x1 + 5.08, yb - 20.32, "Its middle is at 212.5 MHz. Our 187.5 stands lower, where it loses 0.5 dB more; hosts of 2.5 Gb/s need that place (page 5).", cols=52)
     why(x1 + 5.08, yb, "WHY FILTER HERE\nThe limiter at the end keeps one bit, and in one bit the loudest wins. So what we do not want has to go before it. The signal fills some 50 MHz; "
@@ -580,7 +581,7 @@ def intermediate(c):
     note(x2 + 5.08, yb - 5.08, "R401, R402 and R403 are a pad of 3 dB. It keeps the amplifier's largest output within the 2.5 V that the limiter's input stands [ds].", cols=62)
     why(x2 + 5.08, yb + 12.7, "WHY AMPLIFY THE NOISE\nThe limiter must decide on what the antenna brought, not on its own noise. Behind amplifier and pad the receiver's noise alone is "
         "%.1f mV rms at the limiter's input, and in it a signal from 1 km, %.0f dB weaker (computed)." % (LV.NOISE_MV, LV.NOISE - LV.LIM), cols=62)
-    why(x2 + 5.08, yb + 40.64, "WHY A SIGNAL BELOW THE NOISE IS ENOUGH\nThe host knows the code. Every slot holds some 3000 chips of it, and what agrees with them adds up in step, the noise only as the root of their number. "
+    why(x2 + 5.08, yb + 40.64, "WHY A SIGNAL BELOW THE NOISE IS ENOUGH\nThe host knows the code and uses some 3750 chips of it in every slot. What agrees with them adds up in step, the noise only as the root of their number. "
         "At 1 km that leaves 0.12 ps of noise in a loop of 1 kHz (computed).", cols=62)
 
     section(x3, TOP, 154.94, h, "ONE BIT BACK TO THE HOST", "limiting amplifier -> RD")
@@ -709,7 +710,7 @@ def control(c):
         "first receive amplifier, which stands +1 dBm while it is on [ds].", cols=74)
     warn(xC + 5.08, yb - 12.7, "AT BOTH EDGES THE HOST MUST HELP\nWhen TX_DISABLE falls, the amplifier wakes about as fast as the antenna switch turns; when it rises, the amplifier works on for up to 0.8 us. "
          "So the host plays nothing near 5.8 GHz from 1 us before each edge to 1 us after it (H9).", cols=74)
-    note(xC + 5.08, yb + 12.7, "Of a slot of about 100 us the wait takes about 3 at most. The host uses what it hears from 4 us after the edge.", cols=74)
+    note(xC + 5.08, yb + 12.7, "Of a slot of 128 us the wait takes about 3 at most. The host uses what it hears from 4 us after the edge.", cols=74)
 
     y2 = TOP + hA + 2.54
     h2 = 86.36
@@ -726,7 +727,7 @@ def control(c):
     S_power_down("3V0", *max((e.pin("1"), e.pin("2")), key=lambda z: z[1]))
     finish(m, shapes={"SDA": "bidirectional"})
     note(96.52, y2 + 17.78, "AT24C02, address 0x50. SFP hosts read this memory to learn what is plugged in: maker, name, power. Once written at bring-up, ours says that this is a radio.\n"
-         "It is locked by R510. Hold TP501 to ground while writing it.", cols=50)
+         "It is locked by R510. While writing it, hold TP501 to ground: the bare square on the underside, 1 mm wide.", cols=50)
     why(96.52, y2 + 45.72, "WHY LOCKED\nA host that writes to the wrong address would wipe out what the module is.", cols=50)
 
     section(xB, y2, 152.4, h2, "THERMOMETER", "good to 0.2 degrees -> TX_FAULT")
@@ -735,9 +736,9 @@ def control(c):
     finish(t, shapes={"SDA": "bidirectional"})
     note(xB + 76.2, y2 + 17.78, "TMP117, address 0x48. Its ALERT is the SFP's TX_FAULT: high above 80 C, until it is below 70 again.", cols=39)
     warn(xB + 76.2, y2 + 38.1, "Two bits and two limits have to be written into its own memory once (H10). Until then a new module reports a fault.", cols=39)
-    why(xB + 5.08, y2 + 62.23, "WHY SO GOOD A ONE: the common chain drifts with its temperature, and that drift does not cancel (page 3). What we cannot cancel we want to correct.", cols=80)
-    note(xC + 5.08, y2 + 5.08, "SWITCHING IT ON, IN THIS ORDER (H10)\n- TX_DISABLE high.\n- U503: values first, then outputs.\n- Attenuator at 31.75 dB, the least power.\n- The first time only: ARM_N low while TX_DISABLE and CHAIN_OFF are high. TX_ON_S must read low; if not, ARM_N high again, and stop.\n"
-         "- First limiter to 900 mV, then CHAIN_OFF low.\n- ARM_N low last.", cols=74)
+    why(xB + 5.08, y2 + 62.23, "WHY SO GOOD A ONE: the common chain drifts with its temperature, and that drift does not cancel (page 3). What we cannot cancel we want to correct. It stands on the underside, 6 mm from the power amplifier and 17 to 32 mm from the parts of that chain: well placed to raise the alarm. How well it follows the chain is to be measured.", cols=80)
+    note(xC + 5.08, y2 + 5.08, "SWITCHING IT ON, IN THIS ORDER (H10)\n- TX_DISABLE high.\n- U503: values first, then outputs.\n- Attenuator at 31.75 dB, the least power.\n- The first time only: ARM_N low while TX_DISABLE and CHAIN_OFF are high. TX_ON_S must read low; if not, ARM_N high again (CHAIN_OFF stays high), and stop.\n"
+         "- A new module, once: the thermometer's two bits and two limits, and the identity.\n- First limiter to 900 mV, then CHAIN_OFF low.\n- ARM_N low last.", cols=74)
 
 
 def S_power_down(net, x, y):
@@ -751,6 +752,6 @@ ALL = [
     ("chain", "the common chain", "Remakes the edges, keeps the 5.8 GHz: the signal to send, or the mixer's tone.", chain),
     ("transmit", "transmit and antenna", "How much, the power, and the one antenna.", transmit),
     ("receive", "receive and mixer", "Guards the receiver, lifts the signal, moves it down to 187.5 MHz.", receive),
-    ("intermediate", "the 187.5 MHz way back", "Filter, 20 dB, and one bit for the host.", intermediate),
+    ("intermediate", "the 187.5 MHz way back", "Filter, 22 dB, and one bit for the host.", intermediate),
     ("control", "control and interlock", "Two keys to transmit; what software sets, reads and is warned by.", control),
 ]

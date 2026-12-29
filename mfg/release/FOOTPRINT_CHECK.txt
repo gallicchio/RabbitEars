@@ -3,8 +3,8 @@ FOOTPRINT vs ORDERED PART -- does the part fit the copper?
 
 board  build/panel/RabbitEars-panel.kicad_pcb
 BOM    RabbitEars_bom.csv
-run    2026-12-27T10:27:17-08:00
-317 footprint(s) placed, 992 drill(s) on the board
+run    2026-12-29T12:13:18-08:00
+317 footprint(s) placed, 988 drill(s) on the board
 
   ok C122837     Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9 UDFN-8_L2.0-W2.0-P 2 placement(s) bottom
   ok C76935      C_0201_0603Metric                            C0201              12 placement(s) bottom

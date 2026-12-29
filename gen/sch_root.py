@@ -162,7 +162,7 @@ def draw(root, c, sheets, pages, cross, shapes):
     root.circle(xj + 10.5, yj, 0.5, width=0.6)
     xw = X3 + W3 + 40.64
     sig(xj + 4.0, yj - 30.48, "about %s out at full power, %s in at 1 km (typical parts, computed)" % (LV.dbm(LV.JACK), LV.dbm(LV.FAR)), cols=16, at=None)
-    note(xw, Y1, "WHAT IT DOES\nNode A sends for about 100 us while B listens, then the other way round, thousands of times a second. Each measures when the other's signal comes in. Half the difference is "
+    note(xw, Y1, "WHAT IT DOES\nNode A sends for 128 us while B listens, then the other way round, thousands of times a second. Each measures when the other's signal comes in. Half the difference is "
          "the clocks' error, half the sum the distance. The aim is 5 ps rms, 20 ps over a flight.", cols=42)
     why(xw, Y1 + 32, "WHY ONE ANTENNA AND ONE CARRIER, IN TURNS\nThen both directions go the same way: through one antenna, past the same reflections. What they add is the same for both and cancels in the clocks' difference (not in the distance).", cols=42)
     why(xw, Y1 + 60, "WHY NO FPGA AND NO OSCILLATOR HERE\nThe host has both. Its transceiver runs from the node's own clock, so the carrier it plays is the node's time already. And a module of plain radio parts "

@@ -1303,7 +1303,7 @@
 		)
 		(uuid "5bf3d5cc-813c-2d5a-28bc-952aabdd5c80")
 	)
-	(text_box "WHAT IT DOES\nNode A sends for about 100 us while B\nlistens, then the other way round,\nthousands of times a second. Each measures\nwhen the other's signal comes in. Half the\ndifference is the clocks' error, half the\nsum the distance. The aim is 5 ps rms, 20\nps over a flight."
+	(text_box "WHAT IT DOES\nNode A sends for 128 us while B listens,\nthen the other way round, thousands of\ntimes a second. Each measures when the\nother's signal comes in. Half the\ndifference is the clocks' error, half the\nsum the distance. The aim is 5 ps rms, 20\nps over a flight."
 		(exclude_from_sim no)
 		(at 502.92 66.04 0)
 		(size 85.09 30.48)

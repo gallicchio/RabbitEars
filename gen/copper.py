@@ -50,7 +50,11 @@ SLOW = [("RX_LOAD", "F.Cu", 0.2, ["U301.3", (42.7, -2.35), "R301.1"]),
         ("3V3_RX", "B.Cu", 0.25, ["C408.1", "U401.1"]), ("3V3_RX", "B.Cu", 0.25, ["C408.1", (20.5, -1.35)]), ("3V3_RX", "In3.Cu", 0.25, [(20.5, -1.35), (20.5, -4.2), (21.27, -4.95), (22.32, -4.95)]),
         ("3V0", "B.Cu", 0.25, ["U504.4", (31.1, -2.7)]),
         ("3V3_RX", "In3.Cu", 0.3, ["L407.1", (24.75, -4.95), (22.32, -4.95)]), ("3V3_RX", "F.Cu", 0.2, ["U304.6", "U304.7"]),
-        ("SS", "In3.Cu", 0.15, ["U901.6", (9.78, -0.38), (11.55, -0.38), (12.1, -0.93)])]
+        ("SS", "In3.Cu", 0.15, ["U901.6", (9.78, -0.38), (11.55, -0.38), (12.1, -0.93)]),
+        # the receive limiter's own supply, by the short way (rev A took it 24 mm round the transmit limiter): ferrite, pin 9, pin 12, and pin 15, which only wants to be high
+        ("3V3_LIM", "B.Cu", 0.3, ["FB902.2", (10.1, -3.62), (9.85, -3.87), (9.5, -3.87), (9.2, -3.6), "C422.1"]), ("3V3_LIM", "F.Cu", 0.25, ["C422.1", (8.95, -2.95), "U402.9"]),
+        ("3V3_LIM", "In3.Cu", 0.3, ["C422.1", (8.92, -1.5)]), ("3V3_LIM", "F.Cu", 0.25, [(8.92, -1.5), "U402.12"]),
+        ("3V3_LIM", "F.Cu", 0.127, [(9.4, -1.45), (9.48, -1.2), (9.48, -0.8), (9.56, -0.56), (9.56, -0.155), (10.6, -0.155), (10.85, -0.405)])]
 E = 0.3                                                 # copper to the board's edge
 (TL, TW), H, N_ = PL.TONGUE, PL.BODY_W / 2 - E, PL.NOSE_W / 2 - E
 Q = TW / 2 - E
@@ -68,15 +72,19 @@ ZONES = [("GND", "F.Cu", BOARD, 0, 0.2), ("GND", "B.Cu", BOARD, 0, 0.15), ("GND"
          ("VHOST", "F.Cu", box(3.6, -0.5, 7.0, 1.12), 3, 0.15), ("VHOST", "B.Cu", box(4.75, -0.5, 7.75, 1.35), 3, 0.1),
          ("3V3", "B.Cu", box(8.93, -0.3, 11.05, 1.4), 3, 0.1), ("3V3", "F.Cu", box(37.3, -0.52, 39.95, 1.25), 3, 0.1)]
 # a pad's via where it was when the router's copper (routes.json) was laid round it
-HELD = {("U201", "6"): (30.385, 4.329), ("C404", "2"): (15.4, -0.07), ("C501", "2"): (31.228, 2.496)}
+HELD = {("U201", "6"): (30.385, 4.329), ("C404", "2"): (15.4, -0.07), ("C501", "2"): (31.228, 2.496),
+        ("U201", "4"): (30.85, 2.25),                                   # 0.12 mm of solder mask to pin 3's opening (rev A: 0.081, JLCPCB asks 0.09)
+        ("U203", "2"): (43.62, 2.17),                                   # the first switch's ground, 0.5 mm from its pin (rev A: 1.25)
+        ("U901", "5"): (9.15, -0.35), ("U402", "13"): (9.9, -0.79)}     # they make room for 3V3_LIM's thin line to U402's pin 15
 VIAS = [("GND", 32.5 + i * 0.9, 2.0 + j * 0.9) for i in (-1, 0, 1) for j in (-1, 0, 1)] + [("GND", 45.9, 2.1225), ("GND", 45.9, 2.5775)] + [       # under U201, whose footprint came with holes of its own; in FL201's middle land
-        ("IADJ", "R302.1"), ("3V0", 31.1, -2.7), ("3V0", "U103.6"), ("3V3_RX", 20.5, -1.35), ("3V3_RX", "L407.1"), ("3V3_RX", 22.32, -4.95), ("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
-       [("3V3", *q) for q in ((9.95, 0.82), (9.95, 0.0), (10.45, 0.0), (10.45, 0.5), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
+        ("IADJ", "R302.1"), ("3V0", 31.1, -2.7), ("3V0", "U103.6"), ("3V3_RX", 20.5, -1.35), ("3V3_RX", "L407.1"), ("3V3_RX", 22.32, -4.95), ("3V0", "U302.6"), ("3V0", 44.95, -1.5), ("3V3_LIM", "C422.1"), ("3V3_LIM", 8.92, -1.5), ("SS", 9.25, 0.15), ("SS", 12.1, -0.93)] + [("VHOST", *q) for q in ((4.95, -0.3), (4.95, 0.75), (5.55, -0.3))] + \
+       [("3V3", *q) for q in ((9.95, 0.67), (9.95, 0.21), (10.4, 0.21), (10.4, 0.67), (37.9, 0.2), (38.37, 0.2), (38.85, 0.2), (39.32, 0.2))]
 # no fill: under the jack's pad down to the bottom's ground, and under the fast contacts down to In2's ground
 VOIDS = [(("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(47.55, -1.55, 53.3, 1.55)), (("In1.Cu",), box(1.1, 1.8, 4.1, 3.4)), (("In1.Cu",), box(1.1, -3.0, 4.1, -1.4)),
          (("F.Cu",), box(47.3, -1.5, 53.3, 1.5)),
-         (("F.Cu",), box(0.0, -0.7, 0.9, 1.1))]                        # in front of contacts 15 and 16, the host's 3.3 V: JLCPCB may open the mask there. The boards ordered on
-# 2026-12-24 still have a strip of ground there. The bottom keeps its own: it is contact 6's only way to ground
+         (("F.Cu", "B.Cu"), box(0.0, -4.6, 1.5, 4.6)), (("In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu"), box(0.0, -4.6, 0.9, 4.6))]   # nothing in front of the contacts, where the host's
+# springs slide and the edge is bevelled. Rev A, ordered on 2026-12-24, has a strip of ground there: in front of contacts 15 and 16 it shorts the host's 3.3 V, and it was contact 6's only way to ground
+FRONT = 1.5
 # no routed track on the top beside the long 5.8 GHz lines, and nothing of the router's in the jack's void
 BARS = [(("F.Cu",), box(43.75, -2.4, 44.7, 1.2), False), (("F.Cu",), box(27.95, 0.3, 28.6, 2.3), False), (("F.Cu",), box(22.0, 0.3, 28.3, 1.2), False),
         (("F.Cu",), box(46.7, -0.5, 47.9, 2.8), False), (("F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"), box(47.3, -1.6, 53.3, 1.6), True),
@@ -343,8 +351,7 @@ class Copper:
                         if near or self.via_ok("GND", *q):
                             best = (d, near[0][1:3] if near else q, bool(near))
             if best is None:
-                if p["num"] != "6":                                     # it only tells the host that a module is there: the pour reaches it (KiCad's check)
-                    self.faults.append("no room for a ground via behind contact %s" % p["num"])
+                self.faults.append("no room for a ground via behind contact %s" % p["num"])
                 continue
             if not best[2]:
                 self.via("GND", *best[1])

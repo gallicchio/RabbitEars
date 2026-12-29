@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """hardware/RabbitEars.kicad_pro: the rules KiCad checks the board by. JLCPCB's multilayer limits (jlcpcb.com/capabilities) are
-0.09 mm for track and gap and 0.2 mm for drills; these keep a little over them. The contacts reach the edge on purpose."""
+0.09 mm for track and gap and 0.2 mm for drills; these keep a little over them. It asks 0.09 mm from an opening in the solder mask to the next copper too. The contacts reach the edge on purpose."""
 import json
 import os
 import sys
@@ -13,7 +13,7 @@ RF_NETS = ("PAT_P", "PAT_1", "CH_1", "CH_1A", "CH_2", "CH_2A", "CH_3", "CH_3A", 
            "RX_4", "RX_4A", "RX_5", "RX_5A", "RX_6", "RX_7", "MB_P", "MB_N", "MM_P", "MM_N", "MIX_P", "MIX_N", "LO_P", "LO_N")
 
 RULES = dict(min_clearance=0.1, min_track_width=0.1, min_through_hole_diameter=0.2, min_via_diameter=0.4, min_via_annular_width=0.1,
-             min_copper_edge_clearance=0.28, min_hole_clearance=0.2, min_hole_to_hole=0.25, solder_mask_to_copper_clearance=0.0)
+             min_copper_edge_clearance=0.28, min_hole_clearance=0.2, min_hole_to_hole=0.25, solder_mask_to_copper_clearance=0.09)
 
 
 def write():

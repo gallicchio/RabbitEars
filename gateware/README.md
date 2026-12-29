@@ -1,7 +1,7 @@
 # The host's gateware and programs
 
 What a host needs to play the modem for RabbitEars modules, for three boards: a **ZCU102**, a **Brain-1** with the SZG-DUALSFP pod, and the open **ECP5 host**
-(`~/pcbs/ECP5-white-rabbit`, which has its own top around the same core). Nothing here has touched hardware. What is simulated and what is not is listed below.
+(`~/pcbs/ECP5-white-rabbit`, which has its own top around the same core). It has run on two ZCU102s and two Brain-1s over plain SFP cables since 2026-12-25 ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md)), never yet with a module; the ECP5 host has not run. What is simulated and what is not is listed below.
 What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 
 | Folder | What |

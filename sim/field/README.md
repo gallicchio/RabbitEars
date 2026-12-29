@@ -32,3 +32,6 @@ so on (`model.py`'s head), and `chain.py save`.
   transmitter has 35 dB where the shell gives 60. So the electronics can be tested before a shell exists.
 - **After the outside reviews** the antenna filter got its own lands and the attenuator's ground vias were laid anew. `w4` and `jack` were solved again on that board; the other
   windows hold no changed 5.8 GHz copper and are the first run's. The jack comes out at -24.0 dB and 0.29 dB of loss, where it was -23.4 and 0.30.
+- **Rev A.1 (2026-12-29)** moves no 5.8 GHz line, but the first switch's ground via stands 0.5 mm from its pin instead of 1.25, and the via in the attenuator's pin 4 a little aside. `w4`, `w5` and `w6` solved again on that
+  board, at 5.8125 GHz: power amplifier to switch -0.13 dB (rev A -0.24), switch to antenna filter -0.20 (-0.38), switch to switch -0.21 (-0.29); everything else within 0.02 dB of the first run.
+  `results/` stays rev A's, the board that was ordered.

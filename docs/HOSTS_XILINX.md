@@ -1,6 +1,6 @@
 # RabbitEars in a ZCU102 and in a Brain-1
 
-Can the module work in two boards that Jason already has? **Yes, both, with gateware of our own.** Each asks for something. Nothing here is measured: it comes from the boards' and
+Can the module work in two boards that Jason already has? **Yes, both, with gateware of our own.** Each asks for something. Nothing here is measured with a module, and only what says so on a board: it comes from the boards' and
 chips' documents and from simulation (2026-12-24). The gateware is in [`gateware/`](../gateware/).
 
 | | ZCU102 | Brain-1 with the SZG-DUALSFP pod |
@@ -10,7 +10,7 @@ chips' documents and from simulation (2026-12-24). The gateware is in [`gateware
 | Reference clock | Si570, 156.25 MHz as it wakes, or the Si5328 | 125 MHz on the pod, fixed |
 | Can its clock be steered? | yes, over I2C | no: measure the difference and correct in numbers |
 | Out-of-band lines, ideal edges; the limit is -20 dB | -31.0 dB | -24.4 dB |
-| Cages | four; two are used (SFP0, SFP2) | two |
+| Cages | four, all served by one bitstream | two |
 | TX_DISABLE | inverted by a transistor, slow edge: **needs the new gate U501** | straight from the FPGA, 3.3 V |
 | TX_FAULT, RX_LOS, MOD_ABS | only on test points: the FPGA cannot see them | on FPGA pins |
 | 3.3 V at the cage | 22 uF where H6 asks for 100: enough if UTIL_3V3 is 3.24 V or more | the pod's circuit is not known here; the rail may be 3.135 to 3.465 V: **measure first** |

@@ -158,7 +158,7 @@ def main():
         elif name != "embedded_fonts":
             head.append(chunk)
     E = edges()
-    label = [text("RabbitEars rev %s" % BI.REV, OX + 14, TOP + 9.5), text("panel of 2: bevel this end, 45 deg", OX + 14, TOP + 12.0, 1.2)]
+    label = [text("RabbitEars rev %s" % BI.BOARD_REV, OX + 14, TOP + 9.5), text("panel of 2: bevel this end, 45 deg", OX + 14, TOP + 12.0, 1.2)]
     os.makedirs(OUT, exist_ok=True)
     with open(PCB, "w", encoding="utf-8") as f:
         f.write("(kicad_pcb\n" + "\n".join("\t" + c for c in head + body + second) + "\n" + "\n".join(l for p in E for l in lines(p)) + "\n"

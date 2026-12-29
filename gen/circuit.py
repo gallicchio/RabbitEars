@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RabbitEars rev A: the circuit, block by block, on the typed model of gen/model.py, and its checks.
 
-    python3 gen/circuit.py          checks it in four states; writes build/model.json, build/RabbitEars.net, mfg/bom.csv
+    python3 gen/circuit.py          checks it in five states; writes build/model.json, build/RabbitEars.net, mfg/bom.csv
 
 Blocks and references: 1xx the common chain (host's pattern to the 75 ohm tap), 2xx the transmit arm and the antenna,
 3xx the receive arm to the mixer, 4xx the IF and the return to the host, 5xx control, 9xx supplies.
@@ -29,9 +29,9 @@ BLOCK = C("3p3")                # series-resonant near 5 GHz in 0201: the DC blo
 
 
 def supplies(c):
-    """H6: 3.20 V or more at the contacts. The load switch starts the module slowly: 10 nF gives about 3.9 ms a volt (the data sheet's
-    formula is for 5 V bias, this has 3.3), so its 31 uF draw about 8 mA, and the mixer's supply rises slower than the 1 ms its data sheet asks. The timing chain and the RF switches
-    run from a quiet 3.0 V, so that the amplifier's 400 mA steps do not reach them; so do the attenuator and the I2C parts,
+    """H6: 3.20 V or more at the contacts. The load switch starts the module slowly: 10 nF gives 3.9 ms a volt by the data sheet's
+    formula and 4.8 by its table for 3.3 V, both at 5 V bias where this has 3.3, so its 31 uF draw 8 mA at most, and the mixer's supply rises slower than the 1 ms its data sheet asks. The timing chain and the RF switches
+    run from a quiet 3.0 V, so that little of the amplifier's 400 mA steps reaches them (some 80 dB less at 1 kHz, 70 at 10 kHz [ds]); so do the attenuator and the I2C parts,
     which draw 3 mA together, and the ADC measures against it."""
     c.block = "supplies"
     c.rail("VHOST", 3.3, lo=3.20, hi=3.45, source="the host, both contacts joined (H6); 3.45 is the IF amplifier's limit")
@@ -157,7 +157,8 @@ def receive(c):
 
 def intermediate(c):
     """187.5 MHz. The mixer's 244 ohm balanced output meets 50 ohm in a lattice of 82 nH and 6.8 pF, whose inductors carry the
-    mixer's 32 mA a side; a three-section band-pass, 120 MHz wide about 212.5 MHz; 20 dB; a 3 dB pad; the second limiter, at 2.2 GHz."""
+    mixer's 32 mA a side; a three-section band-pass about 212.5 MHz, designed 120 MHz wide, some 130 with the parts
+    fitted (sim/networks.py); 22 dB; a 3 dB pad; the second limiter, at 2.2 GHz."""
     c.block = "IF"
     c.two("L401", L("470n"), "3V3_RX", "IF_P")                           # OUT+'s supply
     c.two("L402", L("82n"), "IF_P", "IF_1")
@@ -206,7 +207,7 @@ def control(c):
     c.two("C505", C("220p"), "RX_WAIT", "GND")
     c.add("U502", lib.gate("inv"), A="RX_WAIT", Y="RX_ON", VCC="3V0", GND="GND")
     c.two("C501", C("100n"), "3V0", "GND")
-    # IO6 stays open, an analog input at power-up: rev A read RATE_SEL there, but a host at 3.45 V would lift it above its 3.0 V supply + 0.3
+    # IO6 stays open, an analog input at power-up: an earlier draft read RATE_SEL there, but a host at 3.45 V would lift it above its 3.0 V supply + 0.3
     c.add("U503", lib.ads7128(), AVDD="3V0", DVDD="3V0", GND="GND", DECAP="DECAP", SCL="SCL", SDA="SDA", IO0="PA_DET", IO1="ARM_N",
           IO2="CHAIN_OFF", IO3="ATT_LE", IO4="ATT_CLK", IO5="ATT_SI", IO6=None, IO7="TX_ON_S")
     c.two("R509", R("10k"), "TX_ON", "TX_ON_S")                          # software can read what the interlock decided, not drive it

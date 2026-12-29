@@ -7,7 +7,8 @@ antenna each.
 **Status (2026-12-24): the schematic is drawn (135 parts, 95 nets) and the board is placed and routed: KiCad's rule check
 finds no violation, no open connection and no difference from the schematic. The 5.8 GHz copper is solved as laid, a milled
 shell is designed, and two outside reviewers have gone through all of it ([`design_reviews/`](design_reviews/README.md)). The boards
-are ordered (2026-12-24, [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md): four modules and six bare boards); the shells are an order of their own. Nothing is built or measured.** Marks: [ds] a data
+are ordered (2026-12-24, [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md): four modules and six bare boards); the shells are an order of their own. No module is built or measured; the hosts' links have run over
+plain cables since 2026-12-25. The board file is rev A.1 since 2026-12-29: the same circuit, corrected copper, section 8, item 13.** Marks: [ds] a data
 sheet, [INF] the SFP agreement INF-8074i, [sim] a script in `sim/`, [est] an estimate.
 
 ## 1. Decisions
@@ -201,7 +202,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 6. **The jack:** Amphenol's 132289 is drawn for a 1.57 mm board and an SFP board is 1.0 mm. Its lower
    legs need 0.57 mm shims, or another jack.
 7. **The limiter is being discontinued.** TI's notice PDN 20251107003.3A (10 November 2025) names the ONET8501PRGTR: last orders at TI on 7 December 2025, last shipments on 7 December 2026, no
-   replacement named. The first four modules took the 8 that JLCPCB had; it has none now. Leftovers for a second order must be bought and sent in (`tools/consign_check.py` says how many). A later
+   replacement named. The first four modules took the 8 that JLCPCB had; it has none now, and on 2026-12-29 only 9 of the 82 nH coil L402, L403 (C1012787), where four modules take 8 and spares. Leftovers for a second order must be bought and sent in (`tools/consign_check.py` says how many). A later
    revision wants another chip. The nearest found is TI's ONET1151P: the same package and pins, except that 13 and 14 must stay open, which are RATE1 and RATE0 here and wired; 30 ps edges instead
    of 25; other registers; JLCPCB has none of it either. A search result shows it as active at TI; not confirmed.
 8. **Cost:** the parts are $51 a module for four, without the jack, at JLCPCB's catalogue prices. 36 of the 48 order lines
@@ -221,11 +222,12 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
 12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.9 mV rms, and its swing is full only from
     8 mV peak to peak (typical; 20 at most) [ds]. That is a sender about 250 m away. Below that it amplifies by 35 to 40 dB and no longer limits, so RD is smaller, and the host's own
     input makes the bit. Its sheet does not say at which swing it wakes, and nothing can write to this one: RD may be 300 mV peak to peak and not 600. Measure RD first ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 4).
-13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
+13. **For the next board.** *Done in the board file on 2026-12-29 as rev A.1, not ordered; the circuit is unchanged* ([what differs](mfg/jlcpcb_order/README.md)): no copper on any layer in front of the contacts and
+    a ground via of its own behind contact 6, both checked by `gen/board.py`; the via in pin 4 of U201 farther from pin 3, so that every opening in the solder mask has 0.100 mm to other copper in the plots (rev A: 0.081; JLCPCB asks 0.09),
+    checked by `tools/mask_dams.py` in every release; a ground via 0.5 mm from the first switch's pin; `3V3_LIM` 3 and 4 mm from its ferrite to the second limiter's two supply pins instead of 30 and 24; R511 and C901 0.5 and 0.3 mm farther from the contacts (U901 stands in C901's way); name, revision
+    and "WP" at TP501 in print. (C132's ground via stood in its pad already.)
+    **Still to do, each a change of the circuit or the placement:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
     (`gateware/tb/test_faults.py`; the nearest RX_ON copper is 4.4 mm away); a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
-    goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs;
-    the ground via in pin 4 of U201 moved at least 0.01 mm away from pin 3 (the solder mask between that via's pad and pin 3's opening is 0.081 mm, JLCPCB asks 0.09), `solder_mask_to_copper_clearance` 0.09 in the KiCad project so that
-    its rule check looks for this, and the plots measured before the order (`tools/mask_dams.py` of ECP5-white-rabbit);
-    (done on the top in front of contacts 15 and 16, 2026-12-27) **no copper on any layer in front of the contacts** (from the board's edge to 0.2 mm behind the longest signal contact's tip), a ground via behind contact 6 of its own, since today its only ground is the strip in front, and a
-    check of both in `gen/board.py`; R511 and C901 at least 0.5 mm further from the contacts; the filtered supply of the receive limiter (`3V3_LIM`) by the short way instead of 24 mm round the transmit limiter.
+    goes quiet; a trim for the oscillator's and the transmitter's share; another limiter (item 7); replacements for TDK's two parts that are not for new designs; **a second thermometer beside U102 and U103:** U505 stands 6 mm from the power amplifier
+    and 17 to 32 mm from the common chain whose drift it is to correct; C206 nearer to U202's pin 18 (3.4 mm now) and C904, C905 nearer to U902 (3.3 mm).
 14. **The identity** is written at bring-up by the host's I2C with TP501 grounded; `tools/identity.py` makes the 128 bytes, a vendor name "RabbitEars radio" among them.

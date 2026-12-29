@@ -105,7 +105,7 @@ def bpf(antenna=False):
 
 
 def sky65404():
-    """V_ENABLE: 2.5 to 3.5 V on, 0 to 0.2 V off (table 3), through the data sheet's 100 ohm."""
+    """V_ENABLE: 2.5 to 3.5 V on, 0 to 0.2 V off (table 3). The data sheet puts 100 ohm before it, we 47 (gen/circuit.py, lna)."""
     pins = [Pin(1, "V_ENABLE", IN, "VCC", vih=Level(v=2.5), vil=Level(v=0.2), abs_v=5.0, above_rail=1e9), Pin(2, "GND", GND),
             Pin(3, "RF_IN", ANA), Pin(4, "RF_OUT", ANA), Pin(5, "GND", GND), Pin(6, "VCC", PWR), Pin(7, "GND", GND)]
     return _part("SKY65404-31", pins, "C210262", "SKY65404-31: tables 1 to 4, figure 10", "5 GHz LNA",

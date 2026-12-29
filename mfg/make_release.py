@@ -286,7 +286,7 @@ def main():
             for ref in sorted(cpl, key=key):
                 r = cpl[ref][which]
                 w.writerow([ref, "%.3fmm" % r["X"], "%.3fmm" % r["Y"], r["side"].capitalize(), "%g" % r["R"]])
-    L = ["%s rev %s: what to look at in JLCPCB's placement preview" % (N, BI.REV), "",
+    L = ["%s rev %s: what to look at in JLCPCB's placement preview" % (N, BI.BOARD_REV), "",
          "Every chip below was laid on our pads by computer from JLCPCB's own drawing, with the numbers of the upload file, pin 1 on pin 1. In the preview of",
          "2026-12-24 every dot stood at our pad 1, both sides, measured from Jason's screenshots. After a change look again: each dot at the silkscreen's mark. The second board's parts are the same with 1000 added.", ""]
     for c, refs in sorted(look.items(), key=lambda t: key(sorted(t[1], key=key)[0])):
@@ -309,13 +309,17 @@ def main():
     said = {"zip": N + "_gerbers.zip", "bom": N + "_bom.csv", "cpl": N + "_cpl_jlcpcb_upload.csv", "w": PA.W, "h": PA.H, "panels": a.panels, "assembled": a.assembled, "thickness": B["thickness"],
             "min_via": MIN_VIA[round(d_min, 3)], "vias": " and ".join("%g/%g" % k for k in sorted(vias)), "codes": len(rows),
             "counts": [(r["LCSC"], r["MPN"].split(",")[0][:16], int(r["Quantity"]) * 2 * a.assembled) for r in rows if r["LCSC"] in ("C2058621", "C459909", "C471153", "C470929")]}
-    F = ["%s rev %s: the order at JLCPCB (written %s)" % (N, BI.REV, datetime.date.today()), ""] + order_form.lines(said) + order_form.after(said) + [
+    F = ["%s rev %s: the order at JLCPCB (written %s)" % (N, BI.BOARD_REV, datetime.date.today()), ""] + order_form.lines(said) + order_form.after(said) + [
          "BY HAND AFTERWARDS"] + ["  %s: %s." % kv for kv in HAND.items()] + [
          "  Break the boards out and sand the sides flush: the shell leaves 0.2 mm beside the board. Order the jacks (%s) and the shims apart." % next(r["LCSC"] for r in all_rows if r["Designator"] == "J2"), "",
          "PARTS for %d modules: %d US$ at JLCPCB's catalogue prices, before setup, board, assembly, duty and post. Shortest first:" % (2 * a.assembled, round(total))] + stock[:8] + [
          "", "CHECKED: these notes against JLCPCB's form of %s, line by line; KiCad's check clean on the board and the panel; every code's part number and value; %d chips laid down from JLCPCB's drawings; no part wants a hole that is not there." % (check_order_notes.FORM_DATE, len(proven) // 2),
          "Files: " + ", ".join(files)]
     write("FABRICATION_NOTES.txt", F)
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/mask_dams.py")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)     # KiCad's rule measures from the pad, not from its opening
+    if r.returncode:
+        stop("tools/mask_dams.py, the solder mask in the plots:\n" + r.stdout[-1500:])
+    print(r.stdout.strip().splitlines()[-1])
     faults, notes = check_order_notes.check("\n".join(F), files)
     notes = [n for n in notes if not n.startswith("Via Plating Method ")]                                   # seen on another board's form, not on this one's (Jason's pictures of 2026-12-24)
     if check_order_notes.self_test() or faults or notes:                # this board's form shows every other field: a note is a fault too

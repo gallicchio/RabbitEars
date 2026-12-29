@@ -22,7 +22,6 @@ GROUND = ["In1.Cu", "In4.Cu"]
 FILLS = ["F.Cu", "In2.Cu", "In3.Cu", "B.Cu"]
 COPPER = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
 ROUTE = ["F.Cu", "B.Cu", "In3.Cu"]
-VIA_D, VIA_DRILL = 0.45, 0.25
 
 
 def xsec():

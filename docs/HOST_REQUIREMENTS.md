@@ -10,7 +10,7 @@ host.
 (Prompt 2 in `CLAUDE_CODE_CHAT.md` here): "Yes, pass your ECP5 requirements to the other agent as
 a hard requirement from me."
 
-Version 14, 2026-12-27 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
+Version 15, 2026-12-29 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
 budget, not a data sheet, and may only get easier.
 
 ## The eleven requirements
@@ -39,7 +39,9 @@ module's shared path is 5.9 ps of clock error** (half of 1 + 5625/5812.5). Only 
 drift alike is removed. So:
 
 - Keep both modules and both transceivers at steady temperatures, log the module's thermometer and
-  the one beside DCU1, and expect to need a temperature correction.
+  the host's, and expect to need a temperature correction. (On the ECP5 node both thermometers stand 38 mm
+  or more from DCU1, so they show how the board warms and not the FPGA; on the module the thermometer stands
+  6 mm from the power amplifier and 17 to 32 mm from the shared path. How well either follows is to be measured.)
 - An experiment for the gateware, not a requirement: the local oscillator above the carrier, at
   6000 MHz, gives the mixer about 3.6 dB more drive and slightly less noise (computed), and turns the
   sign of the received phase over. It does not help the drift: the same 6 ps would be 6.1.
@@ -72,7 +74,7 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand 
 
 ## How the node uses it
 
-- **Transmit slot (about 100 µs):** TX_DISABLE low. The DCU1 lane plays the coded carrier. At
+- **Transmit slot (about 100 µs; 128 in our gateware):** TX_DISABLE low. The DCU1 lane plays the coded carrier. At
   5.0 Gb/s a tone at 812.5 MHz in the pattern has its image at 5812.5 MHz, which is what the
   module filters out and sends.
 - **Receive slot:** TX_DISABLE high. The lane plays a steady tone whose image is the module's
@@ -104,3 +106,4 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand 
 | 12 | 2026-12-26, about 08:12 | **nothing new for a board. Gateware: a must for every host,** left out of versions 10 and 11 by mistake; the ECP5 session noticed. The 40-bit word count has to begin again at 2^40 - 3776 = 1099511624000 words, a whole number of codes (of 8000 and of 4000 words). With a count that runs to 2^40, no lane can be joined any more from the first overflow on: 73 minutes after a load at 5 Gb/s, 147 minutes at 2.5 Gb/s. In `gateware/rtl/re_core.v` (`TURN`) since commit 623f6dc; the version in register 004 is then 3 or more. Software that works with word counts has to use the same turn (`TURN` in `rabbit.py`; the place that command `p` of `sw/board/rabbit_io.c` works out) |
 | 13 | 2026-12-26, about 11:45 | **nothing new for a board, nothing new in the gateware.** Software, H11: a link that lets a fade pass (version 11) must refuse to give a time meanwhile, in the measurement itself and not only in the loop around it. Ours did not: 5 of 747 starts on real boards gave a flight time that was wrong by 22 ns to 2.2 us, without a fault. `two_way()` now raises `Unheard` when the code of either side is below 0.4 of its usual level |
 | 14 | 2026-12-27, about 23:45 | **nothing new for a board, the gateware or the software. A rule for hands:** the four modules of rev A go in and out of a cage only with the host's power off. A strip of ground copper lies in front of their contacts 15 and 16, under solder mask at best, and the cage's 3.3 V springs slide over it. Once the module is seated nothing touches. JLCPCB took no corrected files for this order; the design no longer has the strip ([`BRINGUP.md`](BRINGUP.md), section 1) |
+| 15 | 2026-12-29, about 12:15 | **nothing new for a board, the gateware or the software.** Corrected: the ECP5 node has no thermometer beside DCU1 (its session measured 38 and 46 mm), and where the module's stands is said. The rule of version 14 holds for the ordered rev A, which carries no printed name; a board marked "A.1 2026-12" has no strip in front of its contacts |
