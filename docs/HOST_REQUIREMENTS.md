@@ -10,7 +10,7 @@ host.
 (Prompt 2 in `CLAUDE_CODE_CHAT.md` here): "Yes, pass your ECP5 requirements to the other agent as
 a hard requirement from me."
 
-Version 15, 2026-12-29 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
+Version 16, 2026-12-29 (version 1 was sent at about 22:45). Changes are listed at the end. Numbers marked (est.) come from a
 budget, not a data sheet, and may only get easier.
 
 ## The eleven requirements
@@ -39,9 +39,9 @@ module's shared path is 5.9 ps of clock error** (half of 1 + 5625/5812.5). Only 
 drift alike is removed. So:
 
 - Keep both modules and both transceivers at steady temperatures, log the module's thermometer and
-  the host's, and expect to need a temperature correction. (On the ECP5 node both thermometers stand 38 mm
-  or more from DCU1, so they show how the board warms and not the FPGA; on the module the thermometer stands
-  6 mm from the power amplifier and 17 to 32 mm from the shared path. How well either follows is to be measured.)
+  the host's, and expect to need a temperature correction. (On the ECP5 node that is U506, address 0x4A, on the
+  board 7 to 8 mm from DCU1's balls; it measures the board there and not the chip. On the module the thermometer
+  stands 6 mm from the power amplifier and 17 to 32 mm from the shared path. How well either follows is to be measured.)
 - An experiment for the gateware, not a requirement: the local oscillator above the carrier, at
   6000 MHz, gives the mixer about 3.6 dB more drive and slightly less noise (computed), and turns the
   sign of the received phase over. It does not help the drift: the same 6 ps would be 6.1.
@@ -107,3 +107,4 @@ local oscillator are made from the host's 5.0 Gb/s lane. The requirements stand 
 | 13 | 2026-12-26, about 11:45 | **nothing new for a board, nothing new in the gateware.** Software, H11: a link that lets a fade pass (version 11) must refuse to give a time meanwhile, in the measurement itself and not only in the loop around it. Ours did not: 5 of 747 starts on real boards gave a flight time that was wrong by 22 ns to 2.2 us, without a fault. `two_way()` now raises `Unheard` when the code of either side is below 0.4 of its usual level |
 | 14 | 2026-12-27, about 23:45 | **nothing new for a board, the gateware or the software. A rule for hands:** the four modules of rev A go in and out of a cage only with the host's power off. A strip of ground copper lies in front of their contacts 15 and 16, under solder mask at best, and the cage's 3.3 V springs slide over it. Once the module is seated nothing touches. JLCPCB took no corrected files for this order; the design no longer has the strip ([`BRINGUP.md`](BRINGUP.md), section 1) |
 | 15 | 2026-12-29, about 12:15 | **nothing new for a board, the gateware or the software.** Corrected: the ECP5 node has no thermometer beside DCU1 (its session measured 38 and 46 mm), and where the module's stands is said. The rule of version 14 holds for the ordered rev A, which carries no printed name; a board marked "A.1 2026-12" has no strip in front of its contacts |
+| 16 | 2026-12-29, about 13:14 | **nothing new for a board, the gateware or the software.** The ECP5 node has a thermometer near its transceivers after all: its session added U506 (TMP117, 0x4A) the same day, so what version 15 says of its two others no longer decides |
