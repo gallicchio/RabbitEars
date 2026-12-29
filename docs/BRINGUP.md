@@ -123,6 +123,7 @@ So on every module, once, with two probes: **RX_ON (U502 pin 4) against TX_ON (R
 
 | Measure | How | Expect |
 |---|---|---|
+| **The limiters' swing after power-up** | read register 3 of U101 before writing it; and RD, both sides, with -60 dBm at the jack | not in the sheet. Bits AMP 01 are 600 mV, 00 are 300. U402 cannot be written to: it keeps what it wakes with, and RD with it |
 | Local oscillator at the mixer | a probe at C307 (the oscillator's line into U304 pin 15), or the mixer's gain against the limiter's three swings | about -2 dBm at 900 mV |
 | Image | 5437.5 and 5812.5 MHz at the jack, equal power | the same gain within 1 dB: the filters pass both |
 | Receiver's noise figure | noise source at the jack, on and off | 5 dB; 8 with the image |

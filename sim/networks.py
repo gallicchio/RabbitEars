@@ -60,6 +60,17 @@ def cap(c, esl=0.0, esr=0.1):
     return lambda f: 1 / (2j * math.pi * f * c) + 2j * math.pi * f * esl + esr
 
 
+def if_loss(mhz):
+    """dB (negative) from the mixer's output, 244 ohm || 0.6 pF, through the lattice and the band-pass to the IF amplifier's 50 ohm."""
+    c = circuit.build()
+    val = lambda ref: value(c.parts[ref].value)
+    e = [("P", "N", cap(0.6e-12)), ("P", "0", ind(val("L401"), 30)), ("P", "1", ind(val("L402"), 25)), ("1", "0", cap(val("C401"))),
+         ("N", "0", ind(val("L403"), 25)), ("N", "1", cap(val("C402"))), ("1", "2", cap(val("C403"))), ("2", "0", ind(val("L404"), 35)),
+         ("2", "0", cap(val("C404"))), ("2", "3", ind(val("L405"), 25)), ("3", "4", cap(val("C405"))), ("4", "0", ind(val("L406"), 35)),
+         ("4", "0", cap(val("C406"))), ("4", "5", cap(val("C407"))), ("5", "0", lambda f: 50.0)]
+    return 10 * math.log10(solve(mhz * 1e6, e, ("P", "N", 244.0), 1.0, ("5", "0", lambda f: 1 / 50.0)))
+
+
 def main():
     c = circuit.build()
     val = lambda ref: value(c.parts[ref].value)
@@ -79,14 +90,10 @@ def main():
         bare = base + [("p", "mp", lambda f: 1e-3), ("n", "mn", lambda f: 1e-3)]
         g = [10 * math.log10(solve(f, e, ("p", "n", 200.0), 1.0, ("ip", "in", gl))) for e in (full, bare)]
         print("  %45s %6.1f %8.1f %12.1f" % ("", mhz, *g))
-    # 2. the IF: 244 ohm || 0.6 pF at the mixer, 50 ohm at the amplifier
-    e = [("P", "N", cap(0.6e-12)), ("P", "0", ind(val("L401"), 30)), ("P", "1", ind(val("L402"), 25)), ("1", "0", cap(val("C401"))),
-         ("N", "0", ind(val("L403"), 25)), ("N", "1", cap(val("C402"))), ("1", "2", cap(val("C403"))), ("2", "0", ind(val("L404"), 35)),
-         ("2", "0", cap(val("C404"))), ("2", "3", ind(val("L405"), 25)), ("3", "4", cap(val("C405"))), ("4", "0", ind(val("L406"), 35)),
-         ("4", "0", cap(val("C406"))), ("4", "5", cap(val("C407"))), ("5", "0", lambda f: 50.0)]
+    # 2. the IF
     print("IF, mixer to amplifier, dB:")
     fs = [50, 100, 150, 175, 187.5, 200, 212.5, 225, 237.5, 250, 275, 325, 400, 600, 1000]
-    g = [10 * math.log10(solve(m * 1e6, e, ("P", "N", 244.0), 1.0, ("5", "0", lambda f: 1 / 50.0))) for m in fs]
+    g = [if_loss(m) for m in fs]
     print("  " + "  ".join("%g: %.1f" % (m, x) for m, x in zip(fs, g)))
 
 

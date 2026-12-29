@@ -398,9 +398,10 @@ class Sch:
         self._manual_j = set()
         self.libs = set()
         self._n = 0
-        self.W, self.H = PAPER[paper]
+        self.W, self.H = paper if isinstance(paper, tuple) else PAPER[paper]        # (width, height) in mm: a page of our own (KiCad: "User")
         self.wide = {}                                      # (x0, y0, x1, y1), its corners in order -> the width its wire is drawn with
         self.texts = []            # (x0, y0, x1, y1, what) for overlap checks
+        self.part_texts = []       # those of them that are a part's name or value: no wire may run through one (gen/sch.py done)
         self.pinpts = []
         self.lcsc = {}            # ref -> LCSC code, for the BOM           # (x, y, ref, pin, is_power) every placed pin, for the touch check
         self.labelpts = []         # (x, y, name, kind) every label anchor, for the net check
@@ -543,7 +544,7 @@ class Sch:
         top-left corner.  Returns its (w, h)."""
         s = wrap(s, cols)
         ww = w or (text_w(s, size) * 1.15 + 2.5)
-        h = text_h(s, size) + 1.6
+        h = text_h(s, size) * 1.05 + 2.4
         ww, h = math.ceil(ww / GRID) * GRID, math.ceil(h / GRID) * GRID
         self.body.append(
             '\t(text_box %s (exclude_from_sim no) (at %s %s 0) (size %s %s)\n'
@@ -559,6 +560,12 @@ class Sch:
         pts = " ".join("(xy %s %s)" % (g(a), g(b)) for a, b in xy)
         self.body.append('\t(polyline (pts %s) (stroke (width %.3f) (type %s)) (uuid %s))'
                          % (pts, width, style, q(self._u("r", x, y))))
+        return self
+
+    def band(self, x, y, w, h, color):
+        """A filled rectangle without an edge, behind the wires that it marks."""
+        self.body.append('\t(rectangle (start %s %s) (end %s %s) (stroke (width -0.0001) (type default)) (fill (type color) (color %d %d %d 1)) (uuid %s))'
+                         % (g(x), g(y), g(x + w), g(y + h), color[0], color[1], color[2], q(self._u("band", x, y))))
         return self
 
     def line(self, x0, y0, x1, y1, width=0.15, style="default", color=None):
@@ -644,10 +651,12 @@ class Sch:
             w = text_w(ref, fsize)
             rx = _x0(ref_at[0], w)
             self.texts.append((rx, ref_at[1] - fsize * 1.4, rx + w, ref_at[1], ref))
+            self.part_texts.append(self.texts[-1])
         if not hide_value and value:
             w = text_w(value, fsize)
             vx = _x0(val_at[0], w)
             self.texts.append((vx, val_at[1], vx + w, val_at[1] + fsize * 1.4, value))
+            self.part_texts.append(self.texts[-1])
         pintxt = "".join('\t\t(pin %s (uuid %s))\n' % (q(p["num"]), q(self._u("pin", ref, p["num"], p["unit"])))
                          for p in pins)
         mir = " (mirror %s)" % mirror if mirror else ""
@@ -726,8 +735,8 @@ class Sch:
         return (x, y)
 
     # -- child sheet box -------------------------------------------------------
-    def sheet(self, x, y, w, h, name, filename, page, pins=()):
-        """A sheet symbol.  pins = [(name, shape, side, offset)], side in l/r/t/b,
+    def sheet(self, x, y, w, h, name, filename, page, pins=(), fill=None, name_at=None, name_size=1.524, file_at=None):
+        """A sheet symbol. fill: the box's colour (r, g, b); name_at: where its name stands instead of above the box.  pins = [(name, shape, side, offset)], side in l/r/t/b,
         offset along that side from the box's top-left corner."""
         u = uuid_for(self.project, "sheetbox", filename)
         x, y, w, h = snap(x), snap(y), snap(w), snap(h)
@@ -752,12 +761,13 @@ class Sch:
             pos[pname] = (snap(px), snap(py))
         self.body.append(
             '\t(sheet (at %s %s) (size %s %s) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)\n'
-            '\t\t(stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid %s)\n'
-            '\t\t(property "Sheetname" %s (at %s %s 0) (effects (font (size 1.524 1.524)) (justify left bottom)))\n'
+            '\t\t(stroke (width 0.1524) (type solid)) (fill (color %s)) (uuid %s)\n'
+            '\t\t(property "Sheetname" %s (at %s %s 0) (effects (font (size %.3f %.3f)) (justify left bottom)))\n'
             '\t\t(property "Sheetfile" %s (at %s %s 0) (effects (font (size 1.27 1.27)) (justify left top)))\n'
             '%s\n'
             '\t\t(instances (project %s (path %s (page %s)))))'
-            % (g(x), g(y), g(w), g(h), q(u), q(name), g(x), g(y - 0.8), q(filename), g(x), g(y + h + 0.8),
+            % (g(x), g(y), g(w), g(h), "%d %d %d 1" % tuple(fill) if fill else "0 0 0 0.0000", q(u), q(name),
+               g(name_at[0] if name_at else x), g(name_at[1] if name_at else y - 0.8), name_size, name_size, q(filename), g(file_at[0] if file_at else x), g(file_at[1] if file_at else y + h + 0.8),
                "\n".join(ptxt), q(self.project), q("/" + self.uuid), q(str(page))))
         self.items.append((x, y, x + w, y + h, "sheet:" + name))
         return u, pos
@@ -962,7 +972,7 @@ class Sch:
         return ("(kicad_sch (version %s) (generator \"eeschema\") (generator_version \"9.0\")\n"
                 "\t(uuid %s)\n\t(paper %s)\n\t(title_block\n%s\n\t)\n%s"
                 "\t(lib_symbols\n%s\n\t)\n%s\n%s\t(embedded_fonts no)\n)\n"
-                % (SCH_VERSION, q(self.uuid), q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
+                % (SCH_VERSION, q(self.uuid), "\"User\" %g %g" % (self.W, self.H) if isinstance(self.paper, tuple) else q(self.paper), "\n".join(tb), "".join(l + "\n" for l in self.pre), libtxt, "\n".join(self.body), si))
 
     def save(self, outdir, is_root=True):
         path = os.path.join(outdir, self.filename)

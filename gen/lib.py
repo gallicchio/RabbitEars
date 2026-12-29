@@ -160,7 +160,7 @@ def balun():
 def trf37d73():
     pins = [Pin(1, "VCC", PWR), Pin(2, "RFIN", ANA), Pin(5, "PWDN", IN, "VCC", vih=Level(v=2.0), vil=Level(v=0.8), above_rail=0.3),
             Pin(7, "RFOUT", ANA)] + [Pin(n, "GND", GND) for n in (3, 4, 6, 8, 9)]
-    return _part("TRF37D73", pins, "C2151367", "TRF37D73: sections 5, 6.3, 8.2", "IF amplifier, 20 dB",
+    return _part("TRF37D73", pins, "C2151367", "TRF37D73: sections 5, 6.3, 8.2", "IF amplifier, 22 dB at 400 MHz",
                  supplies={"VCC": dict(vmin=3.0, vmax=3.45, absmax=3.6)}, current={"VCC": 53})
 
 

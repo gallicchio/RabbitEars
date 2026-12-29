@@ -156,8 +156,8 @@ def receive(c):
 
 
 def intermediate(c):
-    """212.5 MHz. The mixer's 244 ohm balanced output meets 50 ohm in a lattice of 82 nH and 6.8 pF, whose inductors carry the
-    mixer's 32 mA a side; a three-section band-pass, 120 MHz wide; 20 dB; a 3 dB pad; the second limiter, at 2.2 GHz."""
+    """187.5 MHz. The mixer's 244 ohm balanced output meets 50 ohm in a lattice of 82 nH and 6.8 pF, whose inductors carry the
+    mixer's 32 mA a side; a three-section band-pass, 120 MHz wide about 212.5 MHz; 20 dB; a 3 dB pad; the second limiter, at 2.2 GHz."""
     c.block = "IF"
     c.two("L401", L("470n"), "3V3_RX", "IF_P")                           # OUT+'s supply
     c.two("L402", L("82n"), "IF_P", "IF_1")

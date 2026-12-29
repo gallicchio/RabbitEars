@@ -30,8 +30,11 @@ from model import PWR, GND, IN, OUT, IO, OD, PAS, ANA, NC, LVDS_IN, LVDS_OUT   #
 
 NAME = BI.NAME
 G = 2.54
-NOTE = (255, 255, 194)          # yellow: explanation
-SIG = (214, 236, 255)           # blue: what is on the wire
+# One colour, one meaning, on every sheet (key() draws the legend; the manner is GPSDO-PYNQ-Z2's and CostasLink-FMC's):
+NOTE = (255, 255, 194)          # yellow: what a part or a section is, and what it does here
+WHY = (214, 232, 255)           # blue: why it is done this way, and not the other way that a reader would try first
+SIG = (218, 244, 218)           # green: what is on this wire (level, frequency, DC), with a pointer to it
+WARN = (255, 219, 213)          # red: a limit, or what breaks it
 ETYPE = {PWR: "power_in", GND: "power_in", IN: "input", LVDS_IN: "input", OUT: "output", LVDS_OUT: "output",
          IO: "bidirectional", OD: "open_collector", PAS: "passive", ANA: "passive", NC: "no_connect"}
 SHAPE = {IN: "input", LVDS_IN: "input", OUT: "output", LVDS_OUT: "output", IO: "bidirectional", OD: "output"}
@@ -52,6 +55,9 @@ S = None                        # the kisch.Sch being drawn
 M = None                        # the model
 SHEET = None                    # this sheet's short name
 DRAWN = {}                      # reference -> the sheet it is drawn on, over every sheet
+SIZE = 2.0                      # the boxes' text, mm
+HEADS = []                      # where headings stand: no wire may run through one
+SECTIONS = []                   # (x0, y0, x1, y1) of this sheet's frames: a box asked for inside one stays inside it
 PENDING = []                    # notes wait until the sheet is drawn; flush() then places each clear of everything
 WIRE_ORIGIN = {}                # (x0, y0, x1, y1) -> "file:line" of the call that drew the wire
 GLABELS = []                    # (x, y, name) of this sheet's global labels
@@ -385,6 +391,8 @@ def begin(sch, model, name):
     global S, M, SHEET
     S, M, SHEET = sch, model, name
     PENDING.clear()
+    SECTIONS.clear()
+    HEADS.clear()
     GLABELS.clear()
     PLACED.clear()
     WIRE_ORIGIN.clear()
@@ -508,8 +516,8 @@ def _two(ref, x, y, rot, text, fsize, **kw):
         kw.setdefault("val_at", (xr + (wr + wv) / 2 + 1.0, y - lift - 1.12 * fsize))
         kw.setdefault("justify", "center")
     elif text == "above":
-        kw.setdefault("ref_at", (x, y - 4.4))
-        kw.setdefault("val_at", (x, y - 3.9))
+        kw.setdefault("ref_at", (x, y - 4.9))
+        kw.setdefault("val_at", (x, y - 4.3))
         kw.setdefault("justify", "center")
     elif text == "below":
         kw.setdefault("ref_at", (x, y + 3.9))
@@ -522,7 +530,7 @@ def _two(ref, x, y, rot, text, fsize, **kw):
     return pl
 
 
-def H(ref, xc, y, text="above", fsize=1.0, flip=False, **kw):
+def H(ref, xc, y, text="above", fsize=1.27, flip=False, **kw):
     """A two-pin part lying on a horizontal line, centred at xc (its "inline" text moved by shift=); returns (left end, right end). A diode's anode is
     on the left unless flip."""
     pre = M.parts[ref].type.prefix
@@ -534,7 +542,7 @@ def H(ref, xc, y, text="above", fsize=1.0, flip=False, **kw):
     return a, b
 
 
-def V(ref, x, yc, text="right", fsize=1.0, flip=False, **kw):
+def V(ref, x, yc, text="right", fsize=1.27, flip=False, **kw):
     """A two-pin part standing on a vertical line, centred at yc; returns (top end, bottom end). A diode's cathode
     is on top unless flip."""
     pre = M.parts[ref].type.prefix
@@ -546,7 +554,7 @@ def V(ref, x, yc, text="right", fsize=1.0, flip=False, **kw):
     return a, b
 
 
-def jack(ref, x, y, face="right", fsize=1.0, **kw):
+def jack(ref, x, y, face="right", fsize=1.27, **kw):
     """A coaxial jack with its centre pin at (x, y), facing the line (CLAUDE_PCB.md section 4): face "right" for an
     input at the left end of its line (the symbol mirrored), "left" for an output at the right end. The shield goes
     to ground below. Returns the centre pin's place."""
@@ -573,7 +581,7 @@ def tp(ref, x, y, name_at="right"):
     """A test pad standing on the point (x, y), its reference beside it."""
     tee(x, y)
     inst = _take(ref)
-    pl = S.sym(STOCK["TP"], x, y, ref=ref, value=inst.value, footprint=foot(inst.type), hide_value=True, fsize=1.0,
+    pl = S.sym(STOCK["TP"], x, y, ref=ref, value=inst.value, footprint=foot(inst.type), hide_value=True, fsize=1.27,
                ref_at=(x + 1.9, y - 2.0) if name_at == "right" else (x - 1.9, y - 2.0),
                justify="left" if name_at == "right" else "right", in_bom=False)
     PLACED.setdefault(ref, []).append(pl)
@@ -731,7 +739,7 @@ def tee(x, y):
     return False
 
 
-def down(ref, x, y, drop=G, text="right", fsize=1.0, end=True, **kw):
+def down(ref, x, y, drop=G, text="right", fsize=1.27, end=True, **kw):
     """A two-pin part hanging from the node (x, y): a short drop, the part, then the ground symbol if the model
     says its far end is ground (or the flag of a negative rail). Returns the part's bottom end."""
     tee(x, y)
@@ -744,7 +752,7 @@ def down(ref, x, y, drop=G, text="right", fsize=1.0, end=True, **kw):
     return b
 
 
-def up(ref, x, y, rise=G, text="right", fsize=1.0, end=True, **kw):
+def up(ref, x, y, rise=G, text="right", fsize=1.27, end=True, **kw):
     """A two-pin part standing on the node (x, y), its rail's flag on top if the model says its far end is a rail.
     Returns the part's top end."""
     tee(x, y)
@@ -757,7 +765,7 @@ def up(ref, x, y, rise=G, text="right", fsize=1.0, end=True, **kw):
     return t
 
 
-def ser(ref, x, y, dx=1, lead=G, text="above", fsize=1.0, **kw):
+def ser(ref, x, y, dx=1, lead=G, text="above", fsize=1.27, **kw):
     """A series part on a horizontal line: from (x, y) a lead, the part, and its far end is returned (dx = -1: to the
     left)."""
     tee(x, y)
@@ -769,7 +777,7 @@ def ser(ref, x, y, dx=1, lead=G, text="above", fsize=1.0, **kw):
     return far
 
 
-def vser(ref, x, y, dy=1, lead=G, text="right", fsize=1.0, **kw):
+def vser(ref, x, y, dy=1, lead=G, text="right", fsize=1.27, **kw):
     """A series part on a vertical line: from (x, y) a lead, the part; its far end is returned (dy = -1: upward)."""
     yc = y + dy * (lead + 3.81)
     a, b = V(ref, x, yc, text=text, fsize=fsize, **kw)
@@ -845,21 +853,62 @@ def grounds(pl, pins, drop=G):
 
 
 # ---- notes ------------------------------------------------------------------------------------------------------------
-def note(x, y, text, cols=60, size=1.27):
-    """A yellow note asked for at (x, y) (its top-left corner); placed at the nearest clear spot when the sheet is done.
-    Lines are wrapped at `cols` characters (never more than 80); a line starting with "- " is a list item."""
+def note(x, y, text, cols=44, size=None, color=None, at=None):
+    """A yellow box asked for at (x, y) (its top-left corner); placed at the nearest clear spot when the sheet is done, inside
+    the section it was asked for in. Lines are wrapped at `cols` characters (never more than 80); a line starting with "- " is
+    a list item. at: a point on a wire that the box speaks of, to which a pointer is drawn."""
     assert cols <= 80
-    PENDING.append((x, y, text, cols, size, NOTE))
+    size, color = size or SIZE, color or NOTE
+    PENDING.append((x, y, text, cols, size, color, at, 0.0 if color == SIG else cols * size * 0.9))      # a green box is as wide as its words
 
 
-def sig(x, y, text, cols=28, size=1.27):
-    """A blue note: what is on the wire beside it (frequency, level, impedance, logic family)."""
-    PENDING.append((x, y, text, cols, size, SIG))
+def why(x, y, text, cols=44, size=None):
+    """A blue box: why it is done this way. Its first line is the question, in capitals."""
+    note(x, y, text, cols, size, WHY)
 
 
-def about(pl, text, cols=60, dx=0.0, dy=0.0, size=1.27):
-    """The note under a chip: what the part is, what it is for here, what a reader should know. Asked for just below
-    the symbol's body, at its left edge."""
+def sig(x, y, text, at=None, cols=24, size=None):
+    """A green box: what is on a wire (level, frequency, impedance, DC), pointing at it."""
+    note(x, y, text, cols, size, SIG, at)
+
+
+def warn(x, y, text, cols=44, size=None):
+    """A red box: a limit, or what breaks it."""
+    note(x, y, text, cols, size, WARN)
+
+
+def section(x, y, w, h, name, chain=""):
+    """A dashed frame round one section of the sheet, its name in large letters and, after it, what happens in it in a few words
+    joined by arrows. Everything of the section stands inside; frames do not overlap."""
+    x, y, w, h = (snap(v) for v in (x, y, w, h))
+    for q in SECTIONS:
+        assert _area(q, (x, y, x + w, y + h)) == 0, "%s: the frame %r lies over another" % (SHEET, name)
+    SECTIONS.append((x, y, x + w, y + h))
+    S.rect(x, y, w, h, style="dash", width=0.3)
+    _head(x + 5.08, y + 8.89, name, 3.4, bold=True)
+    if chain:
+        x1 = x + 5.08 + kisch.text_w(name, 3.4) * 1.12 + 6.0
+        if x1 + kisch.text_w(chain, 2.3) * 1.05 < x + w - 4:
+            _head(x1, y + 8.89, chain, 2.3, italic=True)
+        else:
+            _head(x + 5.08, y + 14.61, chain, 2.3, italic=True)
+
+
+def _head(x, y, s, size, **kw):
+    S.text(x, y, s, size=size, **kw)
+    HEADS.append((x, y - size * 1.2, x + kisch.text_w(s, size) * 1.05, y + size * 0.3, s))
+
+
+def key(x, y):
+    """The legend of the boxes' colours, one line, from its left end."""
+    for word_, color in (("what it is, what it does", NOTE), ("why this way", WHY), ("what is on the wire", SIG), ("a limit, a danger", WARN)):
+        w, h = S.note(x, y, word_, size=1.8, cols=60, color=color)
+        x += w + 2.54
+
+
+def about(pl, text, cols=44, dx=0.0, dy=0.0, size=None):
+    """The box under a chip: what the part is, what it is for here, what a reader should know. Asked for just below the
+    symbol's body, at its left edge."""
     x0, y0, x1, y1 = box_of(pl)
     note(x0 + dx, y1 + 7.62 + dy, text, cols=cols, size=size)
 
@@ -884,8 +933,21 @@ def netof(ref, pin):
     return M.parts[ref].net.get(num_of(ref, pin))
 
 
-def title(x, y, text, size=2.5):
-    S.text(x, y, text, size=size, bold=True)
+def title(x, y, text, size=5.0, sub=""):
+    """The sheet's name, under it one line of what the reader is looking at, then the colours' legend."""
+    _head(x, y, text, size, bold=True)
+    if sub:
+        _head(x, y + 6.35, sub, 2.4)
+    key(x, y + 8.89)
+
+
+def page(w, y, foot=""):
+    """The page's own size: w wide, and as high as its frames, which end at y, and the title block below them. foot: a line
+    for the empty place beside that block."""
+    w, h = snap(w), snap(y + 48.26)
+    S.paper, S.W, S.H = (w, h), w, h
+    for k, ln in enumerate(foot.split("\n") if foot else []):
+        S.text(20.32, y + 10.16 + 4.0 * k, ln, size=2.0)
 
 
 def heading(x, y, text, size=1.8):
@@ -922,9 +984,9 @@ def _wrap(text, cols):
     return "\n".join(out)
 
 
-def _note_box(x, y, s, size):
-    ww = kisch.text_w(s, size) * 1.15 + 2.5
-    h = kisch.text_h(s, size) + 1.6
+def _note_box(x, y, s, size, least=0.0):
+    ww = max(kisch.text_w(s, size) * 1.15 + 2.5, least)
+    h = kisch.text_h(s, size) * 1.05 + 2.4
     ww, h = math.ceil(ww / kisch.GRID) * kisch.GRID, math.ceil(h / kisch.GRID) * kisch.GRID
     return (x, y, x + ww, y + h)
 
@@ -935,8 +997,12 @@ def _area(a, b):
     return w * h if (w > 0 and h > 0) else 0.0
 
 
-def _cost(box, texts, items, segs, Wp, Hp):
+def _cost(box, texts, items, segs, Wp, Hp, home=None):
     c = 0.0
+    if home and not (box[0] >= home[0] + 1.5 and box[1] >= home[1] + 1.5 and box[2] <= home[2] - 1.5 and box[3] <= home[3] - 1.5):
+        c += 1000.0
+    if not home:                                            # a note between the sections keeps off their frames
+        c += sum(_area(box, q) for q in SECTIONS)
     for t in texts:
         c += _area(box, t)
     for it in items:
@@ -952,17 +1018,59 @@ def _cost(box, texts, items, segs, Wp, Hp):
     return c
 
 
+def _pointer(b, at):
+    """A thin arrow from a box to the point it speaks of: straight down or up where the box stands over the point."""
+    x = min(max(at[0], b[0] + 2.0), b[2] - 2.0)
+    y = b[3] if at[1] > b[3] else b[1] if at[1] < b[1] else min(max(at[1], b[1]), b[3])
+    if b[1] <= at[1] <= b[3]:
+        x = b[0] if at[0] < b[0] else b[2]
+    dx, dy = at[0] - x, at[1] - y
+    n = math.hypot(dx, dy) or 1.0
+    tip = (at[0] - dx / n * 0.5, at[1] - dy / n * 0.5)
+    head = [tip] + [(tip[0] + 2.0 * (dx * math.cos(a) - dy * math.sin(a)) / n, tip[1] + 2.0 * (dx * math.sin(a) + dy * math.cos(a)) / n) for a in (2.8, -2.8)] + [tip]
+    for pts, fill in (([(x, y), tip], "none"), (head, "outline")):            # off the grid on purpose: a snapped head is a stroke
+        S.body.append('\t(polyline (pts %s) (stroke (width 0.25) (type default)) (fill (type %s)) (uuid %s))'
+                      % (" ".join("(xy %.4f %.4f)" % q for q in pts), fill, kisch.q(S._u("ptr", fill, x, y, *tip))))
+
+
+def _pack(gap=3.81):
+    """Boxes asked for one under another at the same x in the same section get one width, and one gap between them: the first
+    stands where it was asked for, the next below it, whatever their words have grown to."""
+    cols = collections.OrderedDict()
+    for k, (x, y, text, n, size, color, at, least) in enumerate(PENDING):
+        if color != SIG:
+            home = next((q for q in SECTIONS if q[0] <= x <= q[2] and q[1] <= y <= q[3]), None)
+            cols.setdefault((home, snap(x)), []).append(k)
+    box = lambda k: _note_box(0, 0, _wrap(PENDING[k][2], PENDING[k][3]), PENDING[k][4], PENDING[k][7])      # noqa: E731
+    for ks in cols.values():
+        ks.sort(key=lambda k: PENDING[k][1])
+        stacks, end = [], None
+        for k in ks:
+            if end is None or PENDING[k][1] - end >= 25.0:         # further below, it was meant for another place: under the circuit, say
+                stacks.append([])
+            else:
+                PENDING[k] = (PENDING[k][0], math.ceil((end + gap) / kisch.GRID) * kisch.GRID) + PENDING[k][2:]
+            stacks[-1].append(k)
+            end = snap(PENDING[k][1]) + box(k)[3]
+        for st in stacks:
+            w = max(box(k)[2] for k in st)
+            for k in st:
+                PENDING[k] = PENDING[k][:7] + (w,)
+
+
 def flush(radius_x=60.0, radius_y=45.0):
     """Place every pending note at the nearest clear spot (texts, symbols, wires, the page) within the radius of
     where it was asked for; returns the report's lines."""
     report = []
+    _pack()
     Wp, Hp = S.W, S.H
     sx = [0.0] + [s * d for s in [G * k for k in range(1, 40)] if s <= radius_x for d in (1, -1)]
     sy = [0.0] + [s * d for s in [G * k for k in range(1, 40)] if s <= radius_y for d in (1, -1)]
     cands = sorted(((dx, dy) for dx in sx for dy in sy), key=lambda d: (abs(d[0]) + 1.5 * abs(d[1]), abs(d[1]), abs(d[0])))
-    for x, y, text, cols, size, color in list(PENDING):
+    for x, y, text, cols, size, color, at, least in list(PENDING):
+        home = next((q for q in SECTIONS if q[0] <= x <= q[2] and q[1] <= y <= q[3]), None)
         s = _wrap(text, cols)
-        box0 = _note_box(snap(x), snap(y), s, size)
+        box0 = _note_box(snap(x), snap(y), s, size, least)
         win = (box0[0] - radius_x - 5, box0[1] - radius_y - 5, box0[2] + radius_x + 5, box0[3] + radius_y + 5)
         near = lambda b: b[0] < win[2] and b[2] > win[0] and b[1] < win[3] and b[3] > win[1]     # noqa: E731
         texts = [t for t in S.texts if near(t)]
@@ -971,13 +1079,20 @@ def flush(radius_x=60.0, radius_y=45.0):
         best = None
         for dx, dy in cands:
             box = (box0[0] + dx, box0[1] + dy, box0[2] + dx, box0[3] + dy)
-            c = _cost(box, texts, items, segs, Wp, Hp)
+            c = _cost(box, texts, items, segs, Wp, Hp, home)
             if best is None or c < best[0]:
                 best = (c, dx, dy)
             if c == 0:
                 break
         c, dx, dy = best
-        S.note(box0[0] + dx, box0[1] + dy, s, size=size, cols=200, color=color)
+        S.note(box0[0] + dx, box0[1] + dy, s, size=size, cols=200, color=color, w=box0[2] - box0[0])
+        if color != SIG and abs(dy) + abs(dx) > 0:
+            report.append("%s: a box had to move by (%.0f, %.0f): %r" % (SHEET, dx, dy, text[:30]))
+        if at:
+            _pointer((box0[0] + dx, box0[1] + dy, box0[2] + dx, box0[3] + dy), at)
+            if not any(min(q[0], q[2]) - 0.3 <= at[0] <= max(q[0], q[2]) + 0.3 and min(q[1], q[3]) - 0.3 <= at[1] <= max(q[1], q[3]) + 0.3 for q in S._segs) \
+                    and not any(q[0] - 1.0 <= at[0] <= q[2] + 1.0 and q[1] - 1.0 <= at[1] <= q[3] + 1.0 for q in items + [t[:4] for t in texts]):
+                report.append("%s: the pointer of %r ends at (%.1f, %.1f), where no wire is" % (SHEET, text[:30], at[0], at[1]))
         if c > 0:
             report.append("%s: a note found no clear place (cost %.0f): %r at (%.0f, %.0f)" % (SHEET, c, text[:40], x + dx, y + dy))
     PENDING.clear()
@@ -1230,6 +1345,38 @@ def done():
     drive_flags()
     widen()
     out = flush()
+    for hx0, hy0, hx1, hy1, name in HEADS:
+        for (a, b, c, d) in S._segs:
+            if min(a, c) < hx1 and max(a, c) > hx0 and min(b, d) < hy1 and max(b, d) > hy0:
+                out.append("%s: a wire runs through the heading %r at (%.0f, %.0f)" % (SHEET, name[:30], hx0, hy0))
+                break
+    for fx0, fy0, fx1, fy1 in SECTIONS:
+        for it in S.items:
+            if it[4].startswith("sheet:") or it[2] < fx0 or it[0] > fx1 or it[3] < fy0 or it[1] > fy1:
+                continue
+            if not (it[0] >= fx0 and it[2] <= fx1 and it[1] >= fy0 and it[3] <= fy1):
+                out.append("%s: %s stands on the edge of the frame at (%.0f, %.0f)" % (SHEET, it[4], fx0, fy0))
+        for tx0, ty0, tx1, ty1, word in (q[:5] for q in S.texts):
+            if tx0 < fx1 and tx1 > fx0 and ty0 < fy1 and ty1 > fy0 and not (tx0 >= fx0 and tx1 <= fx1 and ty0 >= fy0 and ty1 <= fy1):
+                out.append("%s: the text %r crosses the edge of the frame at (%.0f, %.0f)" % (SHEET, word[:30], fx0, fy0))
+    for tx0, ty0, tx1, ty1, word in S.part_texts + [q[:5] for q in S.texts if str(q[4]).startswith("note:")]:      # a wire through a part's name or value, or through a box
+        for (a, b, c, d) in S._segs:
+            if min(a, c) < tx1 - 0.25 and max(a, c) > tx0 + 0.25 and min(b, d) < ty1 - 0.25 and max(b, d) > ty0 + 0.25:
+                out.append("%s: a wire runs through the text %r at (%.0f, %.0f)" % (SHEET, word[:30], tx0, ty0))
+                break
+    for it in S.items:                                                      # and through a part's body: from edge to edge, or past its middle
+        if it[4].startswith("sheet:"):
+            continue
+        for (a, b, c, d) in S._segs:
+            x0, y0, x1, y1 = max(min(a, c), it[0]), max(min(b, d), it[1]), min(max(a, c), it[2]), min(max(b, d), it[3])
+            if x1 >= x0 and y1 >= y0 and (x1 - x0 > 0.45 * (it[2] - it[0]) and it[1] + 0.3 < b < it[3] - 0.3 or y1 - y0 > 0.45 * (it[3] - it[1]) and it[0] + 0.3 < a < it[2] - 0.3):
+                out.append("%s: a wire runs through the body of %s at (%.0f, %.0f)" % (SHEET, it[4], it[0], it[1]))
+                break
+    names = {n for _, _, n in GLABELS}
+    for a in S.texts:                                                       # a net's name, in its frame, on a part's body
+        for b in S.items:
+            if a[4] in names and not b[4].startswith(("sheet:", "#")) and min(a[2], b[2]) - max(a[0], b[0]) > 0.15 and min(a[3] + 0.4, b[3]) - max(a[1] - 0.4, b[1]) > 0.1:
+                out.append("%s: the label %r stands on %s at (%.0f, %.0f)" % (SHEET, a[4], b[4], a[0], a[1]))
     out += check()
     for m in S.overlaps():
         out.append("%s: %s" % (SHEET, m))

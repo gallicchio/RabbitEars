@@ -69,8 +69,15 @@ rx = [FIL_JACK, BPF_ANT, SW_FIL, SW, SW_SW, SW, SW_LNA, LNA, BLK(1), BPF_IN, BLK
       ("HHM1752A2 balun and its match", -1.4, 1.4, None, "[ds] 1.2 at most, and 0.2 [sim] sim/field/chain.py"),
       ("LTC5510 mixer, 3.3 V", 0.5, 13.0, 8.0, "[est] about +0.7 at 5.8 GHz and 5 V in its sheet's page 26; noise by guess, 11.6 at 3 GHz"),
       ("lattice and IF band-pass", -2.3, 2.3, None, "[sim] sim/networks.py, at 187.5 MHz"),
-      ("TRF37D73 IF amplifier", 20.0, 3.3, 16.0, "[ds] near 200 MHz: 20 dB, read from its curve"),
+      ("TRF37D73 IF amplifier", 22.0, 3.3, 16.0, "[ds] 22 dB at 400 MHz, its lowest line, and its curve is flat there; noise and P1dB at 2000 MHz"),
       ("3 dB pad", -3.0, 3.0, None, "keeps the limiter's input under its 2.5 V limit")]
+
+# supply current, mA: (in a transmit slot, in a receive slot). Typical; the power amplifier is an estimate from 470 at +22 dBm OFDM
+mA = {"limiter 1 (ONET8501P)": (48, 48), "chain amplifiers, 2, with their enables": (27, 27), "attenuator, switches, logic, sensors": (5, 5),
+      "power amplifier": (420, 0), "receive amplifiers, 2, with their enables": (0, 27), "mixer, off in transmit slots (0.6 us)": (2, 90), "IF amplifier": (0, 53),
+      "limiter 2": (48, 48)}
+SENDING, LISTENING = (sum(v[i] for v in mA.values()) for i in (0, 1))
+
 
 if __name__ == "__main__":
     print("carrier %.1f, LO %.1f, IF %.1f MHz; pattern %.1f Gb/s; LO's copy at %.1f MHz" % (FC, LO, IF, RATE / 1e3, 2 * RATE - LO))
@@ -101,11 +108,7 @@ if __name__ == "__main__":
         j = 1e12 / (2 * math.pi * FC * 1e6) / math.sqrt(2 * 10 ** ((eff - 30) / 10))
         js = 1e12 / (2 * math.pi * FC * 1e6) / math.sqrt(2 * 10 ** ((cn0 - 2.0 - 40) / 10))
         print("%6.3f km  %6.1f dB  %6.1f dBm  %5.1f dB-Hz  %6.3f ps         %6.3f ps   (antennas %+d dB)" % (d, fspl, pr, cn0, j, js, ga))
-    mA = {"limiter 1 (ONET8501P)": (48, 48), "chain amplifiers, 2, with their enables": (27, 27), "attenuator, switches, logic, sensors": (5, 5),
-          "power amplifier": (420, 0), "receive amplifiers, 2, with their enables": (0, 27), "mixer, off in transmit slots (0.6 us)": (2, 90), "IF amplifier": (0, 53),
-          "limiter 2": (48, 48)}
-    t, r = (sum(v[i] for v in mA.values()) for i in (0, 1))
     print("\nsupply current, mA (typical; the PA is an estimate from 470 at +22 dBm OFDM)")
     for k, v in mA.items():
         print("  %-38s transmit %4d   receive %4d" % (k, *v))
-    print("  %-38s transmit %4d   receive %4d;  %.2f W average at 3.3 V, half and half" % ("total", t, r, 3.3 * (t + r) / 2e3))
+    print("  %-38s transmit %4d   receive %4d;  %.2f W average at 3.3 V, half and half" % ("total", SENDING, LISTENING, 3.3 * (SENDING + LISTENING) / 2e3))

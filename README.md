@@ -22,6 +22,12 @@ KiCad's drawings, not photographs. Parts without a 3D model show their bare pads
 - **One antenna and one carrier, the two directions in turn,** so that reflections and the antenna's own phase cancel in the clock.
 - **It is silent until told otherwise.** It transmits only if software has armed it over I2C and the host holds TX_DISABLE low.
 
+## How it works
+
+[![Block diagram: the host's pattern goes through the common chain to the transmitter and the antenna; what the antenna hears goes through the receiver and back to the host as one bit](docs/images/schematic.png)](docs/schematic.pdf)
+
+The first page of the schematic. **[All seven pages as a PDF](docs/schematic.pdf)**: every section says what it does, why it is done that way, and what level to expect on the wire.
+
 ## What is expected, and what was measured
 
 | | computed | measured |
@@ -53,7 +59,7 @@ any other host must give.
 | For | Read |
 |---|---|
 | how it works, and what was decided | [`PLAN.md`](PLAN.md) |
-| the circuit | `hardware/RabbitEars.kicad_pro` in KiCad 10, or [`gen/circuit.py`](gen/circuit.py), with the reasons beside the parts |
+| the circuit | [`docs/schematic.pdf`](docs/schematic.pdf), `hardware/RabbitEars.kicad_pro` in KiCad 10, or [`gen/circuit.py`](gen/circuit.py), with the reasons beside the parts |
 | what was sent to the factory | [`mfg/jlcpcb_order/`](mfg/jlcpcb_order/README.md) |
 | the newest Gerber, parts and placement files | [`mfg/release/`](mfg/release/) |
 | the milled shell | [`mech/ORDER.md`](mech/ORDER.md) |

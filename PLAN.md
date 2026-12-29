@@ -48,14 +48,15 @@ host RD ─ limiter ─ pad ─ IF amp ─ IF filter ─ mixer ─ amp ─ filte
 The circuit itself is `gen/circuit.py`: every part, pin and net, with the reasons beside them.
 `python3 gen/circuit.py` checks supplies, logic levels, back-powering and the transmit interlock in
 five states of the board, and writes the netlist and `mfg/bom.csv`. The same circuit is drawn as six
-KiCad sheets and a root (`hardware/`, by `gen/draw.py`); KiCad's own netlist of the drawing equals the model.
+KiCad sheets and a root (`hardware/`, by `gen/draw.py`; to look at: [`docs/schematic.pdf`](docs/schematic.pdf)), with a box for what each section does and why it is done that way;
+KiCad's own netlist of the drawing equals the model.
 
 One chain makes both the transmit signal and the local oscillator, because the host plays one at a
 time. Levels from `sim/chain_budget.py`:
 
 | Quantity | Value |
 |---|---|
-| Out of the first limiter, near 5.8 GHz | -20 dBm at its greatest swing, 900 mV; it wakes at 600, so software sets it [ds, arithmetic] |
+| Out of the first limiter, near 5.8 GHz | -20 dBm at its greatest swing, 900 mV [arithmetic]. Its sheet does not say at which it wakes, so software sets it |
 | At the antenna jack | +17.2 dBm |
 | LO at the mixer | -1.7 dBm (it wants -6 to +6 [ds, to 5 GHz]) |
 | Receiver noise figure | 5.0 dB; 8.0 with the noise at the image frequency, 5437.5 MHz, which the filters pass |
@@ -78,8 +79,8 @@ Stock is JLCPCB's on 2026-12-23 and 24.
 | Switches, 2 | BGS12SN6 | 31498 | 0.53 to 0.65 dB; 18 to 21 dB of isolation, typical; 0.4 µs; 30 dBm continuous [ds]. The first choice, BGS12WN6 (same pins and pads, 8 dB more isolation), went from 26 in stock to 1 in a day |
 | Mixer | LTC5510 | 33 | 3.3 V, 0 dBm LO, on in 0.6 µs [ds]. Its sheet's page 26 shows it working to 6 GHz, with about 0.7 dB of gain near 5.8 GHz at 5 V |
 | Mixer's balun | TDK HHM1752A2 | 3935 | 1.6 x 0.8 mm, 50 to 200 ohm [ds]. The copper as laid brings it to the mixer by itself: 0.2 dB lost, 5.5 with the 0.8 nH and 0.3 pF that fit on paper [sim, `sim/field/`]. TDK marks it not for new designs |
-| IF amplifier | TRF37D73 | 1119 | 20 dB at 3.3 V [ds] |
-| Supplies | TPS22965, TPS7A2030 | 6218, 29377 | A slow-start switch, so that plugging in draws about 6 mA of charging current [arithmetic]; and a quiet 3.0 V for the timing chain, so that the amplifier's 0.4 A steps stay out of it |
+| IF amplifier | TRF37D73 | 1119 | 22 dB at 400 MHz and 3.3 V [ds] |
+| Supplies | TPS22965, TPS7A2030 | 6218, 29377 | A slow-start switch, so that plugging in draws about 8 mA of charging current [arithmetic]; and a quiet 3.0 V for the timing chain, so that the amplifier's 0.4 A steps stay out of it |
 | Control | ADS7128, an identity EEPROM, a temperature sensor | 2414 | the pins start as inputs [ds, ADS7128], so nothing is on until it is told |
 
 ## 5. Rules the circuit must keep
@@ -183,7 +184,7 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
    through copper or air: the worst, round U103 alone, has 21 dB to spare with every amplifier at its greatest gain, and the bare board on the bench has the same.
    **Not in it:** the chips' own reflections, for which no maker gives a file, and coupling through the supplies.
 2. **The mixer at 3.3 V and 5.8 GHz.** Its curves to 6 GHz are at 5 V. Its noise there is a guess (13 dB);
-   with 26 dB of gain before it, 3 dB more would cost the receiver little.
+   with 19 dB of gain from the jack to it, 3 dB more would cost the receiver 0.3 dB [`sim/chain_budget.py`].
 3. **Heat** (`sim/heat.py`, an estimate good to perhaps a third): 1.35 W average, half of it in the power
    amplifier. Its junction stands about 32 K above the shell through a 1.0 mm pad pressed to 0.6, of 3 W/mK, on the tray's block; with air there
    instead it would be hundreds, so **the pad is not optional**. The shell stands about 16 K above the air in a cage on a
@@ -217,8 +218,9 @@ GPT-6.3 Astra and Kimi K3.1 Pro each reviewed a copy of the repository without a
     10.3 to 11.85 GHz] leaves about 29 dB of room [arithmetic], to be measured at bring-up; (e) Canada is stricter out of band.
 11. **The gateware** ([`gateware/`](gateware/README.md)) for the Brain-1 and the ZCU102 is written and simulated, against a model of this board made from its netlist. Both boards'
     bitstreams have run since 2026-12-25 on two boards each, over plain SFP cables between their cages ([`bringup/BRINGUP_LOG.md`](bringup/BRINGUP_LOG.md)); not with a RabbitEars module, since none has arrived. What the cables cannot show is the radio. **The transmit PLL's own noise** at 5 Gb/s: Lattice gives no figure (TBD), for the ECP5.
-12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.7 mV rms, and it wants
-    a few mV. Below that it amplifies less but still works as an amplifier; test on the bench.
+12. **Weak signals at the second limiter:** the receiver's own noise reaches it at 0.9 mV rms, and its swing is full only from
+    8 mV peak to peak (typical; 20 at most) [ds]. That is a sender about 250 m away. Below that it amplifies by 35 to 40 dB and no longer limits, so RD is smaller, and the host's own
+    input makes the bit. Its sheet does not say at which swing it wakes, and nothing can write to this one: RD may be 300 mV peak to peak and not 600. Measure RD first ([`docs/BRINGUP.md`](docs/BRINGUP.md), section 4).
 13. **For the next board:** RX_ON read back through 10 k by U503's unused pin 5 (GPIO6), because no program can see a fault in the receiver's switch line
     (`gateware/tb/test_faults.py`; the nearest RX_ON copper is 4.4 mm away); a gate that cuts the signal before the power amplifier; a way to loop the transmitter to the receiver; a timer in the module that disarms it when the host
     goes quiet; a ground via beside C132 and beside the first switch; a trim for the oscillator's and the transmitter's share; replacements for TDK's two parts that are not for new designs;

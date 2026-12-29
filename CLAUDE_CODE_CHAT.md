@@ -1601,3 +1601,29 @@ The latch is the least certain part. I'd do it in this order:
 There's time to do this before the boards arrive. The bare-board steps are in `docs/BRINGUP.md`, section 2, and I've updated the lab buying list.
 
 Sources: [JLCCNC milling](https://jlccnc.com/capabilities/cnc-machining-service), [JLCCNC thin walls](https://jlccnc.com/blog/thin-wall-cnc-machining), [JLC3DP design guideline](https://jlc3dp.com/help/article/212-3D-Printing-Design-Guideline)
+
+## Prompt 50 (2026-12-29, about 10:45)
+
+Make sure that the schematics are laid out nicely, and that they are annotated with helpful boxes about what each section does and why this is the correct way to do. They are laid out nicely in GPSDO-PYNQ-Z2 and ECP5-2ADC-2DAC, so look there to see what I'm talking about.
+
+## Response 50 2026-12-29 10:45 - 11:49 Claude Opus 5.6
+
+**All seven pages are redrawn in the style of those two boards, with boxes for what each section does and why.** The easiest way to look is the new PDF, [`docs/schematic.pdf`](docs/schematic.pdf). The KiCad files show the same pages, and the README now shows the first one.
+
+- **Page 1 is a block diagram with real wires:** orange for what we send, blue for what we hear.
+- **On the other six pages, the signal runs left to right through framed sections.** The boxes are yellow for what a part does, blue for why it's done that way, green for the level on a wire, and red for limits and dangers.
+- **The main chips also say why that one was picked.** For the antenna switch the honest answer is stock: a better one with the same pins was nearly sold out at JLCPCB.
+
+**The circuit hasn't changed, so your order isn't affected.** All 457 pins connect as before, and KiCad finds no errors and no difference from the board.
+
+### What checking the boxes turned up
+
+Two independent readers compared every box with the data sheets and calculations, and I corrected about 45 statements. I checked my corrections and the later "why this part" boxes myself, but the readers haven't seen them. Three findings matter for testing:
+
+1. **The signal back to the host may be half as strong as planned.** I had written that the limiter chips start up at 600 mV, but the data sheet doesn't say; it could be 300 mV. Software can't change the one that drives the host, so measuring it is now an early step in `docs/BRINGUP.md`.
+2. **Beyond about 250 m, that signal is no longer a clean square wave** (calculated). It gets smaller and noisier, and the host's own input has to decide each bit. That also needs a bench test.
+3. **The amplifier after the mixer has 22 dB of gain, not 20.** I fixed the calculation. The predicted timing noise at 1 km is still 0.12 ps.
+
+The simulated tests still pass: all 35 radio and cable links, and 109 deliberate faults.
+
+It's committed on `main`, ready for you to push. The shared design guide has a new commit too, with what the readers taught us.
