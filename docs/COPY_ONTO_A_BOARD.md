@@ -31,14 +31,15 @@ The module is on JLC06101H-7628A. For a line on the top over a solid In1 only on
 
 | Part | State | For a copy |
 |---|---|---|
-| Limiters U101, U402: TI ONET8501P | TI's notice of 2025-11-10: last orders 2025-12-07, last shipments 2026-12-07 | **must be replaced,** or bought from leftovers. Nearest: TI ONET1151P, same package and pins, but 13 and 14 must stay open (they set the bandwidth on ours), edges 30 ps instead of 25 (typical), 820 mV out at most instead of 900 (typical), about 33 dB of gain instead of 40 [ds]. **Not tried.** JLCPCB had none on 2026-12-24 |
-| Filters FL101, FL102, FL301: TDK DEA165538BT-2236B1-H | TDK's sheet: "not recommended for new design"; still sold (3051 at JLCPCB on 2026-12-23) | **keep it** and buy the copy's need together with the order. No replacement found, see below |
-| Mixer's balun T301: TDK HHM1752A2 | the same words on its sheet; 3935 at JLCPCB on 2026-12-23 | keep it, buy it early |
+| Limiters U101, U402: TI ONET8501P | TI's notice of 2025-11-10: last orders 2025-12-07, last shipments 2026-12-07 | **must be replaced,** or bought from leftovers. Nearest: TI ONET1151P, same package and pins, but 13 and 14 must stay open (they set the bandwidth on ours), edges 30 ps instead of 25 (typical), 820 mV out at most instead of 900 (typical), about 33 dB of gain instead of 40 [ds]. **Not tried.** JLCPCB had none of either on 2026-12-29. A copy that is to be made soon: buy two a radio and two spare from leftovers, before the first module is measured if a request goes out anyway |
+| Filters FL101, FL102, FL301: TDK DEA165538BT-2236B1-H | TDK's sheet: "not recommended for new design"; still sold (2980 free at JLCPCB on 2026-12-29, 3051 six days before) | **keep it** and buy the copy's need together with the order. No replacement found, see below |
+| Mixer's balun T301: TDK HHM1752A2 | the same words on its sheet; 3921 free at JLCPCB on 2026-12-29 | keep it, buy it early |
 | Antenna filter FL201: TDK DEA165538BT-2263A1-H | **no such mark on its sheet** (June 2018) | keep |
 
 - **What a new filter for the chain must do:** pass 5437.5 to 5812.5 MHz with about 1.2 dB or less, and hold back at least 20 dB at 4187.5 MHz (the carrier pattern's copy) and 4375 MHz (the oscillator pattern's copy). The second is
   what rules out the usual Wi-Fi filters: the antenna filter 2263A1 loses only some 3 dB at 4.5 GHz [ds, curve], TDK's DEA165538BT-2208F1 6.5 dB typical from 4.0 to 4.5 GHz [ds].
-- The other chips have not been checked for such notices. The mixer LTC5510 (33) and the amplifier TQP5525 (99) were short at JLCPCB on 2026-12-23.
+- The other chips have not been checked for such notices. The mixer LTC5510 (24 free, and 18 under a second code, C688646) and the amplifier TQP5525 (95) were thin at JLCPCB on 2026-12-29, and the coil of 82 nH, LQW15AW82NG80D, had run out:
+  LQG15HS82NJ02D may stand in, with 1.2 ohm instead of 0.87; not checked in the circuit.
 
 ## The returned signal on an ECP5
 
