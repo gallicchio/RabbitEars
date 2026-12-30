@@ -4,10 +4,12 @@
 import os; os.environ.setdefault("OPENBLAS_NUM_THREADS","1")                                                # four links in threads: numpy's own threads only delay them
 import csv, sys, threading, time; sys.path.insert(0,"gateware/sw")
 import numpy as np, rabbit, rabbitears as R
+# CURE=1 in the environment (2026-12-29): after each reset the receivers' thresholds are set too, rabbit.square().
 # With a ninth argument, seconds to wait after each start, the file gets one line a start instead of one a round: for runs over hours
 name,starts,rounds,what=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); Z1,Z2,A,B=sys.argv[5:9]; PAUSE=float(sys.argv[9]) if len(sys.argv)>9 else None
 LINKS=[(Z1+"/0",B+"/0"),(Z1+"/1",Z2+"/1"),(Z2+"/0",A+"/0"),(A+"/1",B+"/1")]
 open_=[R.Boards(l,{},"cable") for l in LINKS]
+every=R.Boards([s for l in LINKS for s in l],{},"cable") if os.environ.get("CURE")=="1" else None
 def reset(h,v):
     h.wr(8,v); h.link.wait(2e-3); h.wr(8,0); h.link.wait(.25 if v==4 else .02)
     if v==4: h.wr(8,2); h.link.wait(2e-3); h.wr(8,0); h.link.wait(.02)
@@ -68,6 +70,7 @@ try:
                 for b in open_:
                     for ln in b.lanes: ln.set_ctrl(off=rabbit.SEND|rabbit.RUN)
                 reset(h,what)
+            if every: rabbit.square(every.lanes)
             for b in open_:
                 for ln in b.lanes: ln.asked=False                                                           # each link has its own Host for a board: the others do not know of the reset
         out=[[] for _ in LINKS]; ready=[threading.Event() for _ in LINKS]; together=threading.Barrier(4); bad=[]; here=[-1]*4
@@ -94,4 +97,5 @@ finally:
             try: ln.set_ctrl(off=rabbit.SEND)
             except Exception: pass
         b.close()
+    if every: every.close()
 r=np.array(rows); print("reset %d before each of %d starts, %d more failed: the ring's sum spreads %.1f ps, sd %.1f ps"%(what,len(r),lost,np.nanmax(r)-np.nanmin(r),np.nanstd(r)))

@@ -99,6 +99,15 @@ def up(lane):
     return lane.m
 
 
+def hear(lanes):
+    """The receivers' thresholds (rabbit.Host.thresholds) on what the modules hand over: their own noise, before anything is armed."""
+    for h in dict.fromkeys(ln.h for ln in lanes):
+        try:
+            h.thresholds([ln for ln in lanes if ln.h is h])
+        except Fault as e:
+            print("   NOTE: %s The modules' receivers send noise at all times, half of it ones: a lane far from that will hear nothing" % e)
+
+
 def load(spec, v):
     kind, _, target = spec.split("/")[0].partition(":")
     out = os.path.join(ROOT, "build", "out")
@@ -206,6 +215,8 @@ def cable(b, v):
     x, y = b.lanes
     for ln in (x, y):
         no_module(ln)
+    rabbit.square((x, y))
+    for ln in (x, y):
         ln.slots("-")
         rabbit.allow(ln)
     try:
@@ -314,6 +325,7 @@ def send(b, v):
 def listen(b, v):
     ln = b.lanes[0]
     up(ln)
+    hear((ln,))
     ln.slots("R", piece_us=ln.h.N / ln.h.fw * 1e6, listen=True)
     ln.run()
     ln.h.link.wait(1e-3)
@@ -324,7 +336,10 @@ def listen(b, v):
 def link(b, v):
     x, y = b.lanes
     for ln in (x, y):
-        m = up(ln)
+        up(ln)
+    hear((x, y))
+    for ln in (x, y):
+        m = ln.m
         ln.slots("T-")
         m.arm(31.75)
         ln.run()

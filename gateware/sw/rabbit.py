@@ -253,6 +253,42 @@ class Host:
         self.link.wait(0.0001 if self.link.simulated else 0.05)
         return bad()
 
+    def thresholds(self, lanes, tries=24, log=print):
+        """A Brain-1's receiver sets its threshold during its reset, and whatever arrives meanwhile puts it off, by up to some 200 mV peak to peak of signal: nothing at a cable's 750 mV, but at 500 mV and less such
+        a lane reads 70 to 95 % ones and hears nothing, and a module's limiter may hand over only 300 (measured on both boards' four lanes, 2026-12-29; the ZCU102's receivers do not do it). So the receivers are
+        reset while they listen to their own sender in the transceiver's loopback, ten ones and ten zeros, the equaliser free: 32 of 32 such resets were good down to 377 mV with another signal on the cable, of
+        32 without the loopback 6. Then the ones are counted in what arrives, which must be as many ones as zeros (a module's own noise, or square()). The demand falls with the tries, for a module's
+        limiter may itself favour one side a little; the last one still excludes a deaf lane. A held pattern keeps TX_DISABLE high. Resets the receivers of BOTH lanes, and only if a lane needs it: before anything
+        is measured. Returns the share of ones of each lane."""
+        def ones():
+            v = []
+            for _ in range(3):                                         # each a fresh count over 2^20 words
+                self.link.wait(2.2 * 2 ** 20 / self.fw)
+                v.append([ln.rd(ONES) / 2 ** 20 / self.rxw for ln in lanes])
+            return np.mean(v, 0)
+        if self.link.simulated or self.W != 20:                        # simulated receivers are perfect and their counts shorter; the ECP5 host's is an ordinary input
+            return np.full(len(lanes), 0.5)
+        for k in range(tries):
+            share = ones()
+            if np.abs(share - 0.5).max() < (0.003 if k < tries // 3 else 0.01 if k < 2 * tries // 3 else 0.03):
+                if k:
+                    log("   the receivers' thresholds stand in the middle after %d reset%s: %s %% ones" % (k, "s" * (k > 1), ", ".join("%.2f" % (s * 100) for s in share)))
+                return share
+            held = [ln.rd(GT) for ln in self.lane]
+            for ln, v in zip(self.lane, held):
+                ln.hold([0x3FF, 0x3FF])
+                ln.wr(GT, v & ~(7 << 20 | 1 << 17 | 0x7FFF) | 2 << 20 | {2.5e9: 8, 5e9: 20}[self.rate])
+            self.wr(0x08, 2)
+            self.link.wait(2e-3)
+            self.wr(0x08, 0)
+            self.link.wait(0.05)
+            for ln, v in zip(self.lane, held):
+                ln.wr(GT, v)
+                if ln not in lanes or not ln.squared:
+                    ln.release()
+            self.transceivers()
+        raise Fault("after %d resets lane %s still reads %s %% ones: is a signal there, and is it as many ones as zeros?" % (tries, "/".join(str(ln.n) for ln in lanes), ", ".join("%.1f" % (s * 100) for s in share)))
+
     def load(self, cable=False):
         """The patterns and the receiver's code table into both lanes. cable: for a host to host cable without modules, the code on the 187.5 MHz that a
         module's receiver would deliver. Everything else is the same, but a turn of the carrier is 5.33 ns and not 172 ps."""
@@ -280,6 +316,7 @@ class Lane:
         self.by_board = False                                          # the board's own program follows the other's clock: hand_over()
         self.dark = None                                               # the count at which the code was first missing
         self.slope = SLOPE[5.0e9]                                      # join() sets it by who sends
+        self.squared = False                                           # square() has it play a square wave
         self.late, self.asked = 0.0, False                             # s, what lateness() found, and whether it did since the receiver's last reset
 
     def rd(self, off):
@@ -290,6 +327,20 @@ class Lane:
 
     def set_ctrl(self, on=0, off=0):
         self.ctrl = (self.ctrl | on) & ~off
+        self.wr(CTRL, self.ctrl)
+
+    def hold(self, words):
+        """Plays these words of 20 bits (two; four for 40-bit words) over and over in place of the oscillator's pattern. A held pattern keeps TX_DISABLE high."""
+        self.wr(CTRL, self.ctrl & RUN | PLAY | HOLD_LO)
+        self.wr(MEM, 1 << 16)
+        for x in words:
+            self.wr(MEMDATA, x)
+
+    def release(self):
+        w = [int(x, 16) for x in self.h._mem("lo.mem")]
+        self.wr(MEM, 1 << 16)
+        for x in w if self.h.W == 20 else [y for x in w for y in (x & 0xFFFFF, x >> 20)]:
+            self.wr(MEMDATA, x)
         self.wr(CTRL, self.ctrl)
 
     def guard(self):
@@ -806,6 +857,24 @@ def allow(lane):
 
 
 CALL, ANSWER = "TRTRTRTRTRTRTR-R", "RTRTRTRTRTRTRTRT"      # A's sixteen slots, one left out so that B can tell where they begin; and B's
+
+
+def square(lanes, log=print):
+    """thresholds() for lanes joined by plain cables: each plays ten ones and ten zeros meanwhile, with TX_DISABLE high as for any held pattern, and at a small swing, 253 mV (Brain-1) or 265 (ZCU102):
+    what is good there is good above it, while at 743 mV a threshold may stand 200 mV off and hardly show."""
+    swing = {id(ln): ln.rd(GT) & 0x7FFF for ln in lanes}
+    for ln in lanes:
+        ln.slots("-")
+        ln.squared = True
+        ln.wr(GT, ln.rd(GT) & ~0x7FFF | (0 if ln.h.rate == 2.5e9 else 4))
+        ln.hold([0x3FF] * (ln.h.W // 10))
+    try:
+        return {h: h.thresholds([ln for ln in lanes if ln.h is h], log=log) for h in dict.fromkeys(ln.h for ln in lanes)}
+    finally:
+        for ln in lanes:
+            ln.squared = False
+            ln.wr(GT, ln.rd(GT) & ~0x7FFF | swing[id(ln)])
+            ln.release()
 
 
 def frame(lane, r, phi):

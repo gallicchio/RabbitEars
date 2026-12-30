@@ -59,7 +59,7 @@ measure. [`PLAN.md`](PLAN.md), section 8, lists what else is open.
 
 | Host | State of its gateware |
 |---|---|
-| Opal Kelly Brain-1 with the SZG-DUALSFP pod, 2.5 Gb/s | runs on two boards since 2026-12-25, over plain SFP cables; not yet with a module |
+| Opal Kelly Brain-1 with the SZG-DUALSFP pod, 2.5 Gb/s | runs on two boards since 2026-12-25, over plain SFP cables; not yet with a module. Its receivers must have their thresholds set at each start, or they may not hear a module: the program does it (2026-12-29) |
 | AMD ZCU102, 5.0 Gb/s | the same |
 | ECP5-white-rabbit, an open node on open tools, 5.0 Gb/s | a board of its own, designed; has not run |
 

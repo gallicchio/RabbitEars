@@ -446,3 +446,40 @@ One start every 16 s for 18.1 hours, on the copper ring of four links between th
 
 - **What it says:** the hosts' gateware, the board program and `rabbit.py` join and measure through a night without help. The sum does not wander by more than 1 ps.
 - **What it does not say:** nothing about the radio; no module has arrived. The sum's offset of -10 ps is not explained: it changes by some tens of picoseconds when a board is loaded or its transceivers are reset, as noted above.
+
+## 2026-12-29: how small a signal do the hosts hear?
+
+Why asked: the module's second limiter, U402, hands its host 600 mV peak to peak or 300, its data sheet does not say which, and nothing can be written to it. Until today every cable had been run at the full 743 to 765 mV.
+The senders' swing is a register, so the ring's four copper cables can stand in for a weak module. Scripts and data: `2026-12-29/`.
+
+**As found, the ZCU102s hear everything and the Brain-1s do not** (`swing.py`, `swing_as_found.csv`): Brain-1 A to B, 0 joinings of 12 at 377 mV, and B's lane 1 read 90 % ones at 316.
+
+**Where the threshold stands** (`offset.py`): each sender plays ten ones and ten zeros, the receiver counts ones. After each reset of the receivers:
+
+| | ones, at 743 mV and more | at 499 to 253 mV |
+|---|---|---|
+| ZCU102, 4 lanes | 49.9 to 50.1 % | 49.9 to 50.2 %; at 134 mV still 49.8 to 50.3 (the equaliser held, as we run it) |
+| Brain-1, 4 lanes | 49.0 to 51.0 % | **another value after each reset: 50, or 70 to 95, or 5 to 30 %** |
+
+- So a Brain-1's threshold (GTP) stands up to some 200 mV off, and a reset draws it anew. Holding or freeing the equaliser afterwards changes little.
+- The count at 743 mV foretells it: of 104 resets within 0.1 % of a half 103 were good at 499 mV, of 37 that were 0.8 % off or more none was.
+- The loopback shows nothing of it: 50.0 % at every swing after every reset (`own_offset.py`).
+- **What arrives during the reset decides** (`reset_with.py`, `reset_in_loop.py`): the slower and stronger, the worse. A module sends noise around 187.5 MHz at all times, so choosing among resets alone does not do: with such a wave of 253 mV
+  arriving, 60 resets in a row left B's lane 1 deaf.
+
+**The cure, in the program only:** the receivers are reset while they listen to their own sender in the loopback, ten ones and ten zeros at 743 mV, the equaliser free. With another signal on the cable all the time:
+
+| 16 resets each | good (48 to 52 % ones) at 499 mV, A / B | at 377 mV | at 253 mV |
+|---|---|---|---|
+| listening to the cable | 5 / 3 | 4 / 2 | 2 / 2 |
+| **in the loopback, ten and ten, equaliser free** | **16 / 16** | **16 / 16** | 2 / 16 (A: 48 to 53 %) |
+| in the loopback, 1010 or silence | 7 to 16 / 6 to 10 | 3 to 12 / 3 to 5 | 3 to 10 / 0 to 4 |
+
+- `rabbit.py`: `Host.thresholds()` counts ones in what arrives and does this until they are half; `link` and `listen` call it when the modules are up and before anything is armed, `cable` through `square()`. TX_DISABLE stays high meanwhile. `tb/test_thresholds.py` holds it
+  against an imitation of the fault. No new bitstream.
+- **The links after it** (`swing_cured.csv`), all four cables, both senders turned down together: every start at 253 mV (ZCU102: 134) and above ended in a link of full strength, some after a second or third try; the flight time (means of two starts) stays within 16 ps of its value at
+  full swing down to 316 mV (ZCU102: 199), and within 38 ps at 253. Between ZCU102s level and noise at 67 mV are those at 765. The Brain-1 pair fails at 126 mV.
+- **For the modules:** 300 mV is enough for both hosts. Counting ones has to be the first look at a module in a Brain-1.
+- **It does not creep, it hops:** over 20 s after four such resets each lane stood still, A's at 47.6, 50.2 or 53.0 % (at 253 mV), B's within 0.8 % (`settle.py`). Twice A's hopped by one such step in the first half minute of a longer run. All three hear well.
+  How often that happens, and whether warmth moves it, `drift.py` watches through the night to 2026-12-30.
+- Not measured: a module's real signal, noise with edges of its own. A cable's square wave is kinder than that.

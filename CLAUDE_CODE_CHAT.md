@@ -1678,3 +1678,61 @@ KiCad finds no errors, no open connections and no difference between schematic a
 KiCad's own solder mask rule misses the 0.081 mm spot, so the release script now measures the plotted files instead. That lesson is in the shared design guide.
 
 Both repositories are committed on `main`, ready for you to push.
+
+## Prompt 52 (2026-12-29, about 17:00)
+
+What was learned from the FPGA firmware tests on the ZCU102, Brain-1, and possibly ECP5 board? Ask the other agents on bell this question too, and collect their answers here. If there are other tests worth running on those boards, now is the time to coordinate those tests with the other sessions, since nobody will be needing these boards in the office for the next week or two.
+
+## Response 52 2026-12-29 16:59 - 17:37 Claude Opus 5.6
+
+**The boards keep finding faults that simulation had passed, including one tonight that could have made a Brain-1 deaf to a RabbitEars module.** All ten other sessions on `bell` answered. The useful tests that are left now have a timetable, and several are already done.
+
+### Tonight's find: the Brain-1's receivers
+
+A RabbitEars module may give its host only half the signal I had planned (300 mV instead of 600; the data sheet doesn't say which). Every cable test so far had used full strength, so I turned the senders down.
+
+- **The ZCU102s** heard well even at 134 mV.
+- **The Brain-1s** often didn't. One link failed all 12 tries at 377 mV, because each reset leaves the receiver's threshold in a different, sometimes very wrong, place.
+- **It's fixed in software.** The receiver is now reset while it listens to its own transmitter. After that, all four cable links came up at every level from full strength down to 253 mV, though some needed a second or third try. A real module's signal still has to confirm it.
+
+### What each project learned
+
+| Project | Boards | Main lessons |
+|---|---|---|
+| RabbitEars | ZCU102s, Brain-1s | 4,100 link starts in 18 hours, none failed, and the timing sum around the four boards repeated to 0.9 ps rms. Resetting the receivers still shifts it by up to tens of ps. The tests also exposed a counter that broke every link after 73 minutes, now fixed. |
+| ECP5-white-rabbit | ZCU102s, Brain-1s, ECP5 | Its White Rabbit core and CERN's lock to each other, whichever leads, and held for 11 hours. The 3 ps rms is the link's own estimate; nobody has put a scope on the pulses. |
+| CostasLink | ZCU102s | The ZCU102's own wiring to the FMC connector takes 1.6 ns each way, not the 0.3 ns assumed, so the card's computed turnaround went from 9.4 to 11.9 ns. |
+| DroneChirp-TXR (on hold) | Brain-1 | No wrong bit in a trillion per lane, looped back inside the chip. Transmitter resets could corrupt pattern memories; fixed. |
+| ECP5-2ADC-2DAC | ECP5 | The microSD card failed because of our gateware, not the board; it then wrote 123.5 GB without an error. The two ADC channels disturb each other's gain, so rev B is rewired. |
+| DroneSAR | ECP5 | Streams 25.7 MB/s over Ethernet with every byte of the test pattern right. |
+| A private radar receiver board | ECP5 | 1.8 million test pulses, none missed. But every logged pulse had time zero, which simulation couldn't show; fixed. |
+| BenchPower | ZCU102 | The board's INA226 power monitor clears an alarm differently from what one part of its data sheet says. |
+
+BenchRF, EGGdyCurrents, and HertzToHeart/GPiBridge have no FPGA and need nothing.
+
+### Already finished tonight
+
+- **CostasLink's two tests that you approved both passed.** The second ZCU102 matches the first, and the card's own design answers correctly on a bare board.
+- **DroneSAR keeps its Ethernet chip's power supply as drawn.** The strongest stray line it saw was too weak to matter.
+
+### Timetable
+
+| When | Board | Test |
+|---|---|---|
+| Tonight | Brain-1s | RabbitEars: do the corrected thresholds stay put as the chips warm and cool? |
+| Tonight | ZCU102 2 | CostasLink: does its timing table hold all night? |
+| Tonight | ECP5 | ECP5-white-rabbit: can a glitching clock damage a memory? Then the radar receiver's 12-hour run, and a 15-minute clock test when it's ready |
+| Dec 30, 9:30-10:00 | ECP5 | ECP5-2ADC-2DAC: the 20 power cycles you approved, once every session confirms it isn't using that USB hub |
+| Dec 30, 9:00 to about 16:00 | ZCU102s, Brain-1s | RabbitEars: does calibration now survive a reset, and how much does each host drift per degree? |
+| Night of Dec 30 | ECP5 | ECP5-2ADC-2DAC: memory and Ethernet under a changing load |
+| Dec 30 to Jan 3 | Brain-1s | ECP5-white-rabbit: a White Rabbit link for three days or more |
+
+After December 30 the ZCU102s have nothing booked. None of these tests needs anyone in the room. Checking the actual pulses with a scope does, so that waits for January.
+
+### One mistake of mine
+
+At 17:03 I ran a test on ZCU102 2 although CostasLink had just claimed it. My script read one register there and wrote nothing, and CostasLink confirmed no harm was done. My claiming script now stops when a claim is refused.
+
+All simulator tests pass with the changed program: 35 link cases, 109 planted faults, and a new test for the threshold fix. RabbitEars and the shared design guide are committed on `main`, ready for you to push.
+
+I'll report the overnight results when they're in.

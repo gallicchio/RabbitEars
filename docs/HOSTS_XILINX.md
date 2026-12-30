@@ -52,7 +52,8 @@ two rates speak the same signal on the air.
 ## Both: the receiver as a one-bit sampler
 
 What comes back on RD is a noisy square wave at 187.5 MHz, not data. Both transceivers can hold their clock recovery on the reference: `RXCDRHOLD` = 1 and `RXCDROVRDEN` = 0 [UG482 and UG576,
-"lock to reference"]. The receiver then samples RD at the line rate, one bit a sample, and the correlator in the gateware does the rest. The equalizer is held too, since it would hunt.
+"lock to reference"]. The receiver then samples RD at the line rate, one bit a sample, and the correlator in the gateware does the rest. The equalizer is held too, since it would hunt. **The GTP's threshold** lands somewhere else at each reset, up to some 200 mV off, unless the receiver is reset in its own loopback: `Host.thresholds()`
+does that ([`BRINGUP_LOG.md`](../bringup/BRINGUP_LOG.md), 2026-12-29). The GTH does not need it.
 The second LVDS path that H4 asks of the ECP5 is not needed here.
 Vivado's model of each transceiver comes out of reset with both held, gives the bits in the order that our patterns assume, and keeps its delay (`gateware/tb/xsim/`). The GTP's model stays in
 its offset calibration for longer than was simulated, in Xilinx's own example too; there the wait is cut short, so **watch the GTP's "transceiver ready" at the first power-up.**

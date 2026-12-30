@@ -1,0 +1,573 @@
+state,receiver,sender,mV,post,ones,edges
+as found,brain1:B0,A0,1000,0,0.50612,0.20000
+as found,zcu102:A0,B0,1018,0,0.49972,0.05000
+as found,brain1:B1,C1,1018,0,0.50500,0.10000
+as found,brain1:C1,B1,1018,0,0.49494,0.10000
+as found,brain1:B0,A0,765,0,0.50875,0.20000
+as found,zcu102:A0,B0,850,0,0.49974,0.05000
+as found,brain1:B1,C1,850,0,0.50657,0.10000
+as found,brain1:C1,B1,850,0,0.49358,0.10000
+as found,brain1:B0,A0,647,0,0.50794,0.20000
+as found,zcu102:A0,B0,743,0,0.49974,0.05000
+as found,brain1:B1,C1,743,0,0.50798,0.10000
+as found,brain1:C1,B1,743,0,0.49503,0.10000
+as found,brain1:B0,A0,523,0,0.50792,0.20000
+as found,zcu102:A0,B0,621,0,0.49971,0.05000
+as found,brain1:B1,C1,621,0,0.51128,0.10000
+as found,brain1:C1,B1,621,0,0.49457,0.10000
+as found,brain1:B0,A0,396,0,0.50836,0.20000
+as found,zcu102:A0,B0,499,0,0.49968,0.05000
+as found,brain1:B1,C1,499,0,0.70234,0.12708
+as found,brain1:C1,B1,499,0,0.49338,0.10000
+as found,brain1:B0,A0,330,0,0.50863,0.20000
+as found,zcu102:A0,B0,439,0,0.49965,0.05000
+as found,brain1:B1,C1,439,0,0.82581,0.11840
+as found,brain1:C1,B1,439,0,0.49276,0.10000
+as found,brain1:B0,A0,265,0,0.50665,0.20000
+as found,zcu102:A0,B0,377,0,0.49960,0.05000
+as found,brain1:B1,C1,377,0,0.91374,0.10000
+as found,brain1:C1,B1,377,0,0.49398,0.10000
+as found,brain1:B0,A0,199,0,0.50830,0.20000
+as found,zcu102:A0,B0,316,0,0.49954,0.05000
+as found,brain1:B1,C1,316,0,0.94147,0.10000
+as found,brain1:C1,B1,316,0,0.49399,0.10000
+as found,brain1:B0,A0,134,0,0.50944,0.20000
+as found,zcu102:A0,B0,253,0,0.49947,0.05000
+as found,brain1:B1,C1,253,0,0.94891,0.09902
+as found,brain1:C1,B1,253,0,0.49424,0.10000
+as found,brain1:B0,A0,134,12,0.72622,0.26578
+as found,zcu102:A0,B0,253,12,0.49940,0.05000
+as found,brain1:B1,C1,253,12,0.94893,0.09968
+as found,brain1:C1,B1,253,12,0.49453,0.10000
+as found,brain1:B0,A0,134,20,0.75845,0.33378
+as found,zcu102:A0,B0,253,20,0.49937,0.05000
+as found,brain1:B1,C1,253,20,0.94908,0.09979
+as found,brain1:C1,B1,253,20,0.22407,0.26213
+as found,brain1:B0,A0,134,26,0.75090,0.38154
+as found,zcu102:A0,B0,253,26,0.49925,0.05000
+as found,brain1:B1,C1,253,26,0.94854,0.09991
+as found,brain1:C1,B1,253,26,0.23325,0.29693
+as found,brain1:B0,A0,134,31,0.72113,0.40027
+as found,zcu102:A0,B0,253,31,0.49908,0.05000
+as found,brain1:B1,C1,253,31,0.94947,0.09974
+as found,brain1:C1,B1,253,31,0.04980,0.09931
+free 0.2 s, then held,brain1:B0,A0,1000,0,0.50654,0.20000
+free 0.2 s, then held,zcu102:A0,B0,1018,0,0.49970,0.05000
+free 0.2 s, then held,brain1:B1,C1,1018,0,0.50476,0.10000
+free 0.2 s, then held,brain1:C1,B1,1018,0,0.49530,0.10000
+free 0.2 s, then held,brain1:B0,A0,765,0,0.50865,0.20000
+free 0.2 s, then held,zcu102:A0,B0,850,0,0.49971,0.05000
+free 0.2 s, then held,brain1:B1,C1,850,0,0.50654,0.10000
+free 0.2 s, then held,brain1:C1,B1,850,0,0.49443,0.10000
+free 0.2 s, then held,brain1:B0,A0,647,0,0.50924,0.20000
+free 0.2 s, then held,zcu102:A0,B0,743,0,0.49970,0.05000
+free 0.2 s, then held,brain1:B1,C1,743,0,0.50776,0.10000
+free 0.2 s, then held,brain1:C1,B1,743,0,0.49397,0.10000
+free 0.2 s, then held,brain1:B0,A0,523,0,0.51007,0.20000
+free 0.2 s, then held,zcu102:A0,B0,621,0,0.49966,0.05000
+free 0.2 s, then held,brain1:B1,C1,621,0,0.51103,0.10000
+free 0.2 s, then held,brain1:C1,B1,621,0,0.49318,0.10000
+free 0.2 s, then held,brain1:B0,A0,396,0,0.50879,0.20000
+free 0.2 s, then held,zcu102:A0,B0,499,0,0.49959,0.05000
+free 0.2 s, then held,brain1:B1,C1,499,0,0.70964,0.12893
+free 0.2 s, then held,brain1:C1,B1,499,0,0.49307,0.10000
+free 0.2 s, then held,brain1:B0,A0,330,0,0.50959,0.20000
+free 0.2 s, then held,zcu102:A0,B0,439,0,0.49957,0.05000
+free 0.2 s, then held,brain1:B1,C1,439,0,0.78362,0.12559
+free 0.2 s, then held,brain1:C1,B1,439,0,0.49457,0.10000
+free 0.2 s, then held,brain1:B0,A0,265,0,0.50829,0.20000
+free 0.2 s, then held,zcu102:A0,B0,377,0,0.49952,0.05000
+free 0.2 s, then held,brain1:B1,C1,377,0,0.91028,0.10004
+free 0.2 s, then held,brain1:C1,B1,377,0,0.49358,0.10000
+free 0.2 s, then held,brain1:B0,A0,199,0,0.50826,0.20000
+free 0.2 s, then held,zcu102:A0,B0,316,0,0.49944,0.05000
+free 0.2 s, then held,brain1:B1,C1,316,0,0.94143,0.10000
+free 0.2 s, then held,brain1:C1,B1,316,0,0.49604,0.10000
+free 0.2 s, then held,brain1:B0,A0,134,0,0.70989,0.24865
+free 0.2 s, then held,zcu102:A0,B0,253,0,0.49935,0.05000
+free 0.2 s, then held,brain1:B1,C1,253,0,0.94882,0.09913
+free 0.2 s, then held,brain1:C1,B1,253,0,0.49443,0.10000
+free 0.2 s, then held,brain1:B0,A0,134,12,0.77033,0.24594
+free 0.2 s, then held,zcu102:A0,B0,253,12,0.49927,0.05000
+free 0.2 s, then held,brain1:B1,C1,253,12,0.94873,0.09979
+free 0.2 s, then held,brain1:C1,B1,253,12,0.49474,0.10000
+free 0.2 s, then held,brain1:B0,A0,134,20,0.75277,0.34305
+free 0.2 s, then held,zcu102:A0,B0,253,20,0.49916,0.05000
+free 0.2 s, then held,brain1:B1,C1,253,20,0.94901,0.09975
+free 0.2 s, then held,brain1:C1,B1,253,20,0.23698,0.26637
+free 0.2 s, then held,brain1:B0,A0,134,26,0.73464,0.38896
+free 0.2 s, then held,zcu102:A0,B0,253,26,0.49903,0.05000
+free 0.2 s, then held,brain1:B1,C1,253,26,0.94941,0.09966
+free 0.2 s, then held,brain1:C1,B1,253,26,0.22972,0.29330
+free 0.2 s, then held,brain1:B0,A0,134,31,0.72119,0.40077
+free 0.2 s, then held,zcu102:A0,B0,253,31,0.49873,0.05000
+free 0.2 s, then held,brain1:B1,C1,253,31,0.94874,0.09991
+free 0.2 s, then held,brain1:C1,B1,253,31,0.04977,0.09927
+free all the time,brain1:B0,A0,1000,0,0.50303,0.20000
+free all the time,zcu102:A0,B0,1018,0,0.49971,0.05000
+free all the time,brain1:B1,C1,1018,0,0.50510,0.10000
+free all the time,brain1:C1,B1,1018,0,0.49586,0.10000
+free all the time,brain1:B0,A0,765,0,0.50464,0.20000
+free all the time,zcu102:A0,B0,850,0,0.49965,0.05000
+free all the time,brain1:B1,C1,850,0,0.50666,0.10000
+free all the time,brain1:C1,B1,850,0,0.49374,0.10000
+free all the time,brain1:B0,A0,647,0,0.50617,0.20000
+free all the time,zcu102:A0,B0,743,0,0.49961,0.05000
+free all the time,brain1:B1,C1,743,0,0.50800,0.10000
+free all the time,brain1:C1,B1,743,0,0.49373,0.10000
+free all the time,brain1:B0,A0,523,0,0.50782,0.20000
+free all the time,zcu102:A0,B0,621,0,0.49956,0.05000
+free all the time,brain1:B1,C1,621,0,0.51131,0.10000
+free all the time,brain1:C1,B1,621,0,0.49439,0.10000
+free all the time,brain1:B0,A0,396,0,0.50872,0.20000
+free all the time,zcu102:A0,B0,499,0,0.49949,0.05000
+free all the time,brain1:B1,C1,499,0,0.72056,0.12717
+free all the time,brain1:C1,B1,499,0,0.49487,0.10000
+free all the time,brain1:B0,A0,330,0,0.50968,0.20000
+free all the time,zcu102:A0,B0,439,0,0.49939,0.05000
+free all the time,brain1:B1,C1,439,0,0.69516,0.28820
+free all the time,brain1:C1,B1,439,0,0.49372,0.10000
+free all the time,brain1:B0,A0,265,0,0.50935,0.20000
+free all the time,zcu102:A0,B0,377,0,0.49927,0.05000
+free all the time,brain1:B1,C1,377,0,0.69274,0.25151
+free all the time,brain1:C1,B1,377,0,0.49379,0.10000
+free all the time,brain1:B0,A0,199,0,0.50944,0.20000
+free all the time,zcu102:A0,B0,316,0,0.49912,0.05000
+free all the time,brain1:B1,C1,316,0,0.73935,0.27326
+free all the time,brain1:C1,B1,316,0,0.49353,0.10000
+free all the time,brain1:B0,A0,134,0,0.67322,0.29053
+free all the time,zcu102:A0,B0,253,0,0.49877,0.05000
+free all the time,brain1:B1,C1,253,0,0.81567,0.23463
+free all the time,brain1:C1,B1,253,0,0.49421,0.10000
+free all the time,brain1:B0,A0,134,12,0.73610,0.37612
+free all the time,zcu102:A0,B0,253,12,0.49831,0.05000
+free all the time,brain1:B1,C1,253,12,0.89960,0.15902
+free all the time,brain1:C1,B1,253,12,0.24045,0.23471
+free all the time,brain1:B0,A0,134,20,0.74086,0.38049
+free all the time,zcu102:A0,B0,253,20,0.49784,0.05000
+free all the time,brain1:B1,C1,253,20,0.94941,0.09858
+free all the time,brain1:C1,B1,253,20,0.04950,0.09885
+free all the time,brain1:B0,A0,134,26,0.73687,0.39832
+free all the time,zcu102:A0,B0,253,26,0.49679,0.05000
+free all the time,brain1:B1,C1,253,26,0.94926,0.09903
+free all the time,brain1:C1,B1,253,26,0.04962,0.09905
+free all the time,brain1:B0,A0,134,31,0.73303,0.40279
+free all the time,zcu102:A0,B0,253,31,0.25404,0.27115
+free all the time,brain1:B1,C1,253,31,0.94976,0.09929
+free all the time,brain1:C1,B1,253,31,0.04969,0.09914
+reset 1,brain1:B0,A0,1000,0,0.49589,0.20000
+reset 1,zcu102:A0,B0,1018,0,0.49970,0.05000
+reset 1,brain1:B1,C1,1018,0,0.49952,0.10000
+reset 1,brain1:C1,B1,1018,0,0.50259,0.10000
+reset 1,brain1:B0,A0,765,0,0.49208,0.20000
+reset 1,zcu102:A0,B0,850,0,0.49974,0.05000
+reset 1,brain1:B1,C1,850,0,0.49885,0.10000
+reset 1,brain1:C1,B1,850,0,0.50419,0.10000
+reset 1,brain1:B0,A0,647,0,0.49165,0.20000
+reset 1,zcu102:A0,B0,743,0,0.49974,0.05000
+reset 1,brain1:B1,C1,743,0,0.49896,0.10000
+reset 1,brain1:C1,B1,743,0,0.50429,0.10000
+reset 1,brain1:B0,A0,523,0,0.49236,0.20000
+reset 1,zcu102:A0,B0,621,0,0.49973,0.05000
+reset 1,brain1:B1,C1,621,0,0.49783,0.10000
+reset 1,brain1:C1,B1,621,0,0.50455,0.10000
+reset 1,brain1:B0,A0,396,0,0.49294,0.20000
+reset 1,zcu102:A0,B0,499,0,0.49969,0.05000
+reset 1,brain1:B1,C1,499,0,0.49765,0.10000
+reset 1,brain1:C1,B1,499,0,0.50592,0.10000
+reset 1,brain1:B0,A0,330,0,0.49330,0.20000
+reset 1,zcu102:A0,B0,439,0,0.49964,0.05000
+reset 1,brain1:B1,C1,439,0,0.49856,0.10000
+reset 1,brain1:C1,B1,439,0,0.50436,0.10000
+reset 1,brain1:B0,A0,265,0,0.49321,0.20000
+reset 1,zcu102:A0,B0,377,0,0.49961,0.05000
+reset 1,brain1:B1,C1,377,0,0.49813,0.10000
+reset 1,brain1:C1,B1,377,0,0.50397,0.10000
+reset 1,brain1:B0,A0,199,0,0.49479,0.20000
+reset 1,zcu102:A0,B0,316,0,0.49957,0.05000
+reset 1,brain1:B1,C1,316,0,0.49959,0.10000
+reset 1,brain1:C1,B1,316,0,0.50566,0.10000
+reset 1,brain1:B0,A0,134,0,0.49436,0.20000
+reset 1,zcu102:A0,B0,253,0,0.49950,0.05000
+reset 1,brain1:B1,C1,253,0,0.50073,0.10000
+reset 1,brain1:C1,B1,253,0,0.50445,0.10000
+reset 1,brain1:B0,A0,134,12,0.50415,0.20000
+reset 1,zcu102:A0,B0,253,12,0.49944,0.05000
+reset 1,brain1:B1,C1,253,12,0.49879,0.10000
+reset 1,brain1:C1,B1,253,12,0.50474,0.10000
+reset 1,brain1:B0,A0,134,20,0.50418,0.20000
+reset 1,zcu102:A0,B0,253,20,0.49939,0.05000
+reset 1,brain1:B1,C1,253,20,0.77197,0.26994
+reset 1,brain1:C1,B1,253,20,0.75845,0.22876
+reset 1,brain1:B0,A0,134,26,0.72030,0.31948
+reset 1,zcu102:A0,B0,253,26,0.49926,0.05000
+reset 1,brain1:B1,C1,253,26,0.73168,0.30927
+reset 1,brain1:C1,B1,253,26,0.72297,0.27180
+reset 1,brain1:B0,A0,134,31,0.66385,0.33762
+reset 1,zcu102:A0,B0,253,31,0.49913,0.05000
+reset 1,brain1:B1,C1,253,31,0.48586,0.38774
+reset 1,brain1:C1,B1,253,31,0.79396,0.26219
+reset 2,brain1:B0,A0,1000,0,0.50278,0.20000
+reset 2,zcu102:A0,B0,1018,0,0.49972,0.05000
+reset 2,brain1:B1,C1,1018,0,0.49952,0.10000
+reset 2,brain1:C1,B1,1018,0,0.49942,0.10000
+reset 2,brain1:B0,A0,765,0,0.50339,0.20000
+reset 2,zcu102:A0,B0,850,0,0.49974,0.05000
+reset 2,brain1:B1,C1,850,0,0.49951,0.10000
+reset 2,brain1:C1,B1,850,0,0.49902,0.10000
+reset 2,brain1:B0,A0,647,0,0.50406,0.20000
+reset 2,zcu102:A0,B0,743,0,0.49975,0.05000
+reset 2,brain1:B1,C1,743,0,0.49957,0.10000
+reset 2,brain1:C1,B1,743,0,0.49748,0.10000
+reset 2,brain1:B0,A0,523,0,0.50653,0.20000
+reset 2,zcu102:A0,B0,621,0,0.49972,0.05000
+reset 2,brain1:B1,C1,621,0,0.49919,0.10000
+reset 2,brain1:C1,B1,621,0,0.49739,0.10000
+reset 2,brain1:B0,A0,396,0,0.51027,0.20000
+reset 2,zcu102:A0,B0,499,0,0.49968,0.05000
+reset 2,brain1:B1,C1,499,0,0.49919,0.10000
+reset 2,brain1:C1,B1,499,0,0.49655,0.10000
+reset 2,brain1:B0,A0,330,0,0.50943,0.20000
+reset 2,zcu102:A0,B0,439,0,0.49966,0.05000
+reset 2,brain1:B1,C1,439,0,0.50146,0.10000
+reset 2,brain1:C1,B1,439,0,0.49642,0.10000
+reset 2,brain1:B0,A0,265,0,0.51168,0.20000
+reset 2,zcu102:A0,B0,377,0,0.49963,0.05000
+reset 2,brain1:B1,C1,377,0,0.50482,0.10000
+reset 2,brain1:C1,B1,377,0,0.49544,0.10000
+reset 2,brain1:B0,A0,199,0,0.50934,0.20000
+reset 2,zcu102:A0,B0,316,0,0.49956,0.05000
+reset 2,brain1:B1,C1,316,0,0.94080,0.10000
+reset 2,brain1:C1,B1,316,0,0.49614,0.10000
+reset 2,brain1:B0,A0,134,0,0.50927,0.20000
+reset 2,zcu102:A0,B0,253,0,0.49949,0.05000
+reset 2,brain1:B1,C1,253,0,0.94753,0.09977
+reset 2,brain1:C1,B1,253,0,0.49718,0.10000
+reset 2,brain1:B0,A0,134,12,0.52101,0.20196
+reset 2,zcu102:A0,B0,253,12,0.49942,0.05000
+reset 2,brain1:B1,C1,253,12,0.94680,0.10000
+reset 2,brain1:C1,B1,253,12,0.49706,0.10000
+reset 2,brain1:B0,A0,134,20,0.72949,0.28241
+reset 2,zcu102:A0,B0,253,20,0.49939,0.05000
+reset 2,brain1:B1,C1,253,20,0.94467,0.10000
+reset 2,brain1:C1,B1,253,20,0.49656,0.10002
+reset 2,brain1:B0,A0,134,26,0.75448,0.33587
+reset 2,zcu102:A0,B0,253,26,0.49927,0.05000
+reset 2,brain1:B1,C1,253,26,0.72615,0.30748
+reset 2,brain1:C1,B1,253,26,0.27705,0.27695
+reset 2,brain1:B0,A0,134,31,0.73466,0.35126
+reset 2,zcu102:A0,B0,253,31,0.49912,0.05000
+reset 2,brain1:B1,C1,253,31,0.59477,0.37242
+reset 2,brain1:C1,B1,253,31,0.25702,0.29809
+reset 3,brain1:B0,A0,1000,0,0.49354,0.20000
+reset 3,zcu102:A0,B0,1018,0,0.49974,0.05000
+reset 3,brain1:B1,C1,1018,0,0.50514,0.10000
+reset 3,brain1:C1,B1,1018,0,0.50528,0.10000
+reset 3,brain1:B0,A0,765,0,0.49180,0.20000
+reset 3,zcu102:A0,B0,850,0,0.49976,0.05000
+reset 3,brain1:B1,C1,850,0,0.50666,0.10000
+reset 3,brain1:C1,B1,850,0,0.50577,0.10000
+reset 3,brain1:B0,A0,647,0,0.49036,0.20000
+reset 3,zcu102:A0,B0,743,0,0.49978,0.05000
+reset 3,brain1:B1,C1,743,0,0.50831,0.10000
+reset 3,brain1:C1,B1,743,0,0.50672,0.10000
+reset 3,brain1:B0,A0,523,0,0.48932,0.20000
+reset 3,zcu102:A0,B0,621,0,0.49977,0.05000
+reset 3,brain1:B1,C1,621,0,0.51174,0.10000
+reset 3,brain1:C1,B1,621,0,0.50746,0.10000
+reset 3,brain1:B0,A0,396,0,0.48849,0.20000
+reset 3,zcu102:A0,B0,499,0,0.49973,0.05000
+reset 3,brain1:B1,C1,499,0,0.77968,0.11618
+reset 3,brain1:C1,B1,499,0,0.50689,0.10000
+reset 3,brain1:B0,A0,330,0,0.48968,0.20000
+reset 3,zcu102:A0,B0,439,0,0.49970,0.05000
+reset 3,brain1:B1,C1,439,0,0.87673,0.10419
+reset 3,brain1:C1,B1,439,0,0.50771,0.10000
+reset 3,brain1:B0,A0,265,0,0.48841,0.20000
+reset 3,zcu102:A0,B0,377,0,0.49967,0.05000
+reset 3,brain1:B1,C1,377,0,0.92097,0.10000
+reset 3,brain1:C1,B1,377,0,0.50909,0.10000
+reset 3,brain1:B0,A0,199,0,0.48990,0.20000
+reset 3,zcu102:A0,B0,316,0,0.49964,0.05000
+reset 3,brain1:B1,C1,316,0,0.94259,0.10000
+reset 3,brain1:C1,B1,316,0,0.90521,0.10021
+reset 3,brain1:B0,A0,134,0,0.49019,0.20000
+reset 3,zcu102:A0,B0,253,0,0.49957,0.05000
+reset 3,brain1:B1,C1,253,0,0.95118,0.09678
+reset 3,brain1:C1,B1,253,0,0.91329,0.10021
+reset 3,brain1:B0,A0,134,12,0.09819,0.19415
+reset 3,zcu102:A0,B0,253,12,0.49948,0.05000
+reset 3,brain1:B1,C1,253,12,0.95079,0.09820
+reset 3,brain1:C1,B1,253,12,0.95091,0.09807
+reset 3,brain1:B0,A0,134,20,0.42589,0.22622
+reset 3,zcu102:A0,B0,253,20,0.49950,0.05000
+reset 3,brain1:B1,C1,253,20,0.95049,0.09863
+reset 3,brain1:C1,B1,253,20,0.95083,0.09824
+reset 3,brain1:B0,A0,134,26,0.23968,0.32070
+reset 3,zcu102:A0,B0,253,26,0.49941,0.05000
+reset 3,brain1:B1,C1,253,26,0.95056,0.09861
+reset 3,brain1:C1,B1,253,26,0.95077,0.09834
+reset 3,brain1:B0,A0,134,31,0.28591,0.34548
+reset 3,zcu102:A0,B0,253,31,0.49923,0.05000
+reset 3,brain1:B1,C1,253,31,0.95045,0.09875
+reset 3,brain1:C1,B1,253,31,0.95070,0.09850
+reset 4,brain1:B0,A0,1000,0,0.50730,0.20000
+reset 4,zcu102:A0,B0,1018,0,0.49974,0.05000
+reset 4,brain1:B1,C1,1018,0,0.49766,0.10000
+reset 4,brain1:C1,B1,1018,0,0.50270,0.10000
+reset 4,brain1:B0,A0,765,0,0.50943,0.20000
+reset 4,zcu102:A0,B0,850,0,0.49978,0.05000
+reset 4,brain1:B1,C1,850,0,0.49562,0.10000
+reset 4,brain1:C1,B1,850,0,0.50380,0.10000
+reset 4,brain1:B0,A0,647,0,0.51120,0.20000
+reset 4,zcu102:A0,B0,743,0,0.49978,0.05000
+reset 4,brain1:B1,C1,743,0,0.49019,0.10000
+reset 4,brain1:C1,B1,743,0,0.50465,0.10000
+reset 4,brain1:B0,A0,523,0,0.51370,0.20000
+reset 4,zcu102:A0,B0,621,0,0.49976,0.05000
+reset 4,brain1:B1,C1,621,0,0.45403,0.12721
+reset 4,brain1:C1,B1,621,0,0.50522,0.10000
+reset 4,brain1:B0,A0,396,0,0.51407,0.20000
+reset 4,zcu102:A0,B0,499,0,0.49973,0.05000
+reset 4,brain1:B1,C1,499,0,0.27737,0.13535
+reset 4,brain1:C1,B1,499,0,0.50530,0.10000
+reset 4,brain1:B0,A0,330,0,0.51460,0.20000
+reset 4,zcu102:A0,B0,439,0,0.49970,0.05000
+reset 4,brain1:B1,C1,439,0,0.12831,0.10862
+reset 4,brain1:C1,B1,439,0,0.50427,0.10000
+reset 4,brain1:B0,A0,265,0,0.81938,0.20001
+reset 4,zcu102:A0,B0,377,0,0.49967,0.05000
+reset 4,brain1:B1,C1,377,0,0.06509,0.10000
+reset 4,brain1:C1,B1,377,0,0.50426,0.10000
+reset 4,brain1:B0,A0,199,0,0.90156,0.19574
+reset 4,zcu102:A0,B0,316,0,0.49963,0.05000
+reset 4,brain1:B1,C1,316,0,0.05372,0.10000
+reset 4,brain1:C1,B1,316,0,0.50407,0.10000
+reset 4,brain1:B0,A0,134,0,0.90259,0.19379
+reset 4,zcu102:A0,B0,253,0,0.49956,0.05000
+reset 4,brain1:B1,C1,253,0,0.05254,0.09997
+reset 4,brain1:C1,B1,253,0,0.50416,0.10000
+reset 4,brain1:B0,A0,134,12,0.90389,0.19095
+reset 4,zcu102:A0,B0,253,12,0.49953,0.05000
+reset 4,brain1:B1,C1,253,12,0.05363,0.10000
+reset 4,brain1:C1,B1,253,12,0.50420,0.10000
+reset 4,brain1:B0,A0,134,20,0.90783,0.18169
+reset 4,zcu102:A0,B0,253,20,0.49948,0.05000
+reset 4,brain1:B1,C1,253,20,0.19461,0.24830
+reset 4,brain1:C1,B1,253,20,0.77874,0.23441
+reset 4,brain1:B0,A0,134,26,0.82385,0.28842
+reset 4,zcu102:A0,B0,253,26,0.49940,0.05000
+reset 4,brain1:B1,C1,253,26,0.26356,0.32588
+reset 4,brain1:C1,B1,253,26,0.73499,0.27339
+reset 4,brain1:B0,A0,134,31,0.77534,0.32968
+reset 4,zcu102:A0,B0,253,31,0.49928,0.05000
+reset 4,brain1:B1,C1,253,31,0.56538,0.36034
+reset 4,brain1:C1,B1,253,31,0.79065,0.26503
+reset, free, held 1,brain1:B0,A0,1000,0,0.49356,0.20000
+reset, free, held 1,zcu102:A0,B0,1018,0,0.49985,0.05000
+reset, free, held 1,brain1:B1,C1,1018,0,0.50499,0.10000
+reset, free, held 1,brain1:C1,B1,1018,0,0.50553,0.10000
+reset, free, held 1,brain1:B0,A0,765,0,0.49184,0.20000
+reset, free, held 1,zcu102:A0,B0,850,0,0.49991,0.05000
+reset, free, held 1,brain1:B1,C1,850,0,0.50661,0.10000
+reset, free, held 1,brain1:C1,B1,850,0,0.50671,0.10000
+reset, free, held 1,brain1:B0,A0,647,0,0.49061,0.20000
+reset, free, held 1,zcu102:A0,B0,743,0,0.49993,0.05000
+reset, free, held 1,brain1:B1,C1,743,0,0.50809,0.10000
+reset, free, held 1,brain1:C1,B1,743,0,0.50750,0.10000
+reset, free, held 1,brain1:B0,A0,523,0,0.49001,0.20000
+reset, free, held 1,zcu102:A0,B0,621,0,0.49994,0.05000
+reset, free, held 1,brain1:B1,C1,621,0,0.51185,0.10000
+reset, free, held 1,brain1:C1,B1,621,0,0.50747,0.10000
+reset, free, held 1,brain1:B0,A0,396,0,0.48890,0.20000
+reset, free, held 1,zcu102:A0,B0,499,0,0.49994,0.05000
+reset, free, held 1,brain1:B1,C1,499,0,0.77773,0.11587
+reset, free, held 1,brain1:C1,B1,499,0,0.50729,0.10000
+reset, free, held 1,brain1:B0,A0,330,0,0.48949,0.20000
+reset, free, held 1,zcu102:A0,B0,439,0,0.49993,0.05000
+reset, free, held 1,brain1:B1,C1,439,0,0.86402,0.10798
+reset, free, held 1,brain1:C1,B1,439,0,0.50778,0.10000
+reset, free, held 1,brain1:B0,A0,265,0,0.48862,0.20000
+reset, free, held 1,zcu102:A0,B0,377,0,0.49994,0.05000
+reset, free, held 1,brain1:B1,C1,377,0,0.91724,0.10000
+reset, free, held 1,brain1:C1,B1,377,0,0.50725,0.10000
+reset, free, held 1,brain1:B0,A0,199,0,0.48886,0.20000
+reset, free, held 1,zcu102:A0,B0,316,0,0.49995,0.05000
+reset, free, held 1,brain1:B1,C1,316,0,0.94227,0.10000
+reset, free, held 1,brain1:C1,B1,316,0,0.86712,0.10096
+reset, free, held 1,brain1:B0,A0,134,0,0.18911,0.20181
+reset, free, held 1,zcu102:A0,B0,253,0,0.49996,0.05000
+reset, free, held 1,brain1:B1,C1,253,0,0.94880,0.09917
+reset, free, held 1,brain1:C1,B1,253,0,0.90965,0.10032
+reset, free, held 1,brain1:B0,A0,134,12,0.44695,0.20013
+reset, free, held 1,zcu102:A0,B0,253,12,0.49999,0.05000
+reset, free, held 1,brain1:B1,C1,253,12,0.94910,0.09964
+reset, free, held 1,brain1:C1,B1,253,12,0.95099,0.09793
+reset, free, held 1,brain1:B0,A0,134,20,0.22062,0.24521
+reset, free, held 1,zcu102:A0,B0,253,20,0.49999,0.05000
+reset, free, held 1,brain1:B1,C1,253,20,0.94967,0.09949
+reset, free, held 1,brain1:C1,B1,253,20,0.95079,0.09832
+reset, free, held 1,brain1:B0,A0,134,26,0.23741,0.32173
+reset, free, held 1,zcu102:A0,B0,253,26,0.50004,0.05000
+reset, free, held 1,brain1:B1,C1,253,26,0.94944,0.09971
+reset, free, held 1,brain1:C1,B1,253,26,0.95081,0.09831
+reset, free, held 1,brain1:B0,A0,134,31,0.27128,0.34771
+reset, free, held 1,zcu102:A0,B0,253,31,0.50003,0.05000
+reset, free, held 1,brain1:B1,C1,253,31,0.94939,0.09977
+reset, free, held 1,brain1:C1,B1,253,31,0.95069,0.09853
+reset, free, held 2,brain1:B0,A0,1000,0,0.50733,0.20000
+reset, free, held 2,zcu102:A0,B0,1018,0,0.49967,0.05000
+reset, free, held 2,brain1:B1,C1,1018,0,0.50505,0.10000
+reset, free, held 2,brain1:C1,B1,1018,0,0.49480,0.10000
+reset, free, held 2,brain1:B0,A0,765,0,0.50955,0.20000
+reset, free, held 2,zcu102:A0,B0,850,0,0.49968,0.05000
+reset, free, held 2,brain1:B1,C1,850,0,0.50649,0.10000
+reset, free, held 2,brain1:C1,B1,850,0,0.49334,0.10000
+reset, free, held 2,brain1:B0,A0,647,0,0.51134,0.20000
+reset, free, held 2,zcu102:A0,B0,743,0,0.49967,0.05000
+reset, free, held 2,brain1:B1,C1,743,0,0.50805,0.10000
+reset, free, held 2,brain1:C1,B1,743,0,0.49278,0.10000
+reset, free, held 2,brain1:B0,A0,523,0,0.51435,0.20000
+reset, free, held 2,zcu102:A0,B0,621,0,0.49965,0.05000
+reset, free, held 2,brain1:B1,C1,621,0,0.51150,0.10000
+reset, free, held 2,brain1:C1,B1,621,0,0.49255,0.10000
+reset, free, held 2,brain1:B0,A0,396,0,0.71651,0.20226
+reset, free, held 2,zcu102:A0,B0,499,0,0.49957,0.05000
+reset, free, held 2,brain1:B1,C1,499,0,0.74419,0.11706
+reset, free, held 2,brain1:C1,B1,499,0,0.49132,0.10000
+reset, free, held 2,brain1:B0,A0,330,0,0.81706,0.20000
+reset, free, held 2,zcu102:A0,B0,439,0,0.49954,0.05000
+reset, free, held 2,brain1:B1,C1,439,0,0.83000,0.11548
+reset, free, held 2,brain1:C1,B1,439,0,0.49060,0.10000
+reset, free, held 2,brain1:B0,A0,265,0,0.89507,0.19993
+reset, free, held 2,zcu102:A0,B0,377,0,0.49949,0.05000
+reset, free, held 2,brain1:B1,C1,377,0,0.91693,0.10000
+reset, free, held 2,brain1:C1,B1,377,0,0.12092,0.10037
+reset, free, held 2,brain1:B0,A0,199,0,0.90309,0.19358
+reset, free, held 2,zcu102:A0,B0,316,0,0.49943,0.05000
+reset, free, held 2,brain1:B1,C1,316,0,0.94225,0.10000
+reset, free, held 2,brain1:C1,B1,316,0,0.07841,0.10003
+reset, free, held 2,brain1:B0,A0,134,0,0.90404,0.19160
+reset, free, held 2,zcu102:A0,B0,253,0,0.49931,0.05000
+reset, free, held 2,brain1:B1,C1,253,0,0.94911,0.09892
+reset, free, held 2,brain1:C1,B1,253,0,0.04807,0.09610
+reset, free, held 2,brain1:B0,A0,134,12,0.90670,0.18629
+reset, free, held 2,zcu102:A0,B0,253,12,0.49918,0.05000
+reset, free, held 2,brain1:B1,C1,253,12,0.94906,0.09969
+reset, free, held 2,brain1:C1,B1,253,12,0.04882,0.09762
+reset, free, held 2,brain1:B0,A0,134,20,0.91379,0.17184
+reset, free, held 2,zcu102:A0,B0,253,20,0.49914,0.05000
+reset, free, held 2,brain1:B1,C1,253,20,0.94929,0.09974
+reset, free, held 2,brain1:C1,B1,253,20,0.04901,0.09800
+reset, free, held 2,brain1:B0,A0,134,26,0.88679,0.21044
+reset, free, held 2,zcu102:A0,B0,253,26,0.49898,0.05000
+reset, free, held 2,brain1:B1,C1,253,26,0.94964,0.09960
+reset, free, held 2,brain1:C1,B1,253,26,0.04912,0.09820
+reset, free, held 2,brain1:B0,A0,134,31,0.83129,0.27565
+reset, free, held 2,zcu102:A0,B0,253,31,0.49870,0.05000
+reset, free, held 2,brain1:B1,C1,253,31,0.94938,0.09978
+reset, free, held 2,brain1:C1,B1,253,31,0.04925,0.09844
+reset, free, held 3,brain1:B0,A0,1000,0,0.50375,0.20000
+reset, free, held 3,zcu102:A0,B0,1018,0,0.49977,0.05000
+reset, free, held 3,brain1:B1,C1,1018,0,0.50498,0.10000
+reset, free, held 3,brain1:C1,B1,1018,0,0.49590,0.10000
+reset, free, held 3,brain1:B0,A0,765,0,0.50478,0.20000
+reset, free, held 3,zcu102:A0,B0,850,0,0.49979,0.05000
+reset, free, held 3,brain1:B1,C1,850,0,0.50639,0.10000
+reset, free, held 3,brain1:C1,B1,850,0,0.49474,0.10000
+reset, free, held 3,brain1:B0,A0,647,0,0.50575,0.20000
+reset, free, held 3,zcu102:A0,B0,743,0,0.49980,0.05000
+reset, free, held 3,brain1:B1,C1,743,0,0.50793,0.10000
+reset, free, held 3,brain1:C1,B1,743,0,0.49429,0.10000
+reset, free, held 3,brain1:B0,A0,523,0,0.50669,0.20000
+reset, free, held 3,zcu102:A0,B0,621,0,0.49979,0.05000
+reset, free, held 3,brain1:B1,C1,621,0,0.51127,0.10000
+reset, free, held 3,brain1:C1,B1,621,0,0.49393,0.10000
+reset, free, held 3,brain1:B0,A0,396,0,0.50882,0.20000
+reset, free, held 3,zcu102:A0,B0,499,0,0.49976,0.05000
+reset, free, held 3,brain1:B1,C1,499,0,0.71769,0.12993
+reset, free, held 3,brain1:C1,B1,499,0,0.49376,0.10000
+reset, free, held 3,brain1:B0,A0,330,0,0.50878,0.20000
+reset, free, held 3,zcu102:A0,B0,439,0,0.49974,0.05000
+reset, free, held 3,brain1:B1,C1,439,0,0.84639,0.11769
+reset, free, held 3,brain1:C1,B1,439,0,0.49358,0.10000
+reset, free, held 3,brain1:B0,A0,265,0,0.50642,0.20000
+reset, free, held 3,zcu102:A0,B0,377,0,0.49973,0.05000
+reset, free, held 3,brain1:B1,C1,377,0,0.91027,0.10012
+reset, free, held 3,brain1:C1,B1,377,0,0.49446,0.10000
+reset, free, held 3,brain1:B0,A0,199,0,0.50608,0.20000
+reset, free, held 3,zcu102:A0,B0,316,0,0.49969,0.05000
+reset, free, held 3,brain1:B1,C1,316,0,0.94125,0.10000
+reset, free, held 3,brain1:C1,B1,316,0,0.49406,0.10000
+reset, free, held 3,brain1:B0,A0,134,0,0.50583,0.20000
+reset, free, held 3,zcu102:A0,B0,253,0,0.49962,0.05000
+reset, free, held 3,brain1:B1,C1,253,0,0.94874,0.09916
+reset, free, held 3,brain1:C1,B1,253,0,0.49419,0.10000
+reset, free, held 3,brain1:B0,A0,134,12,0.50751,0.20000
+reset, free, held 3,zcu102:A0,B0,253,12,0.49958,0.05000
+reset, free, held 3,brain1:B1,C1,253,12,0.94956,0.09948
+reset, free, held 3,brain1:C1,B1,253,12,0.49467,0.10000
+reset, free, held 3,brain1:B0,A0,134,20,0.50647,0.20005
+reset, free, held 3,zcu102:A0,B0,253,20,0.49959,0.05000
+reset, free, held 3,brain1:B1,C1,253,20,0.94957,0.09965
+reset, free, held 3,brain1:C1,B1,253,20,0.24133,0.26885
+reset, free, held 3,brain1:B0,A0,134,26,0.74634,0.32305
+reset, free, held 3,zcu102:A0,B0,253,26,0.49954,0.05000
+reset, free, held 3,brain1:B1,C1,253,26,0.94957,0.09969
+reset, free, held 3,brain1:C1,B1,253,26,0.22572,0.29159
+reset, free, held 3,brain1:B0,A0,134,31,0.68916,0.34164
+reset, free, held 3,zcu102:A0,B0,253,31,0.49939,0.05000
+reset, free, held 3,brain1:B1,C1,253,31,0.94979,0.09952
+reset, free, held 3,brain1:C1,B1,253,31,0.24116,0.32013
+reset, free, held 4,brain1:B0,A0,1000,0,0.49420,0.20000
+reset, free, held 4,zcu102:A0,B0,1018,0,0.49971,0.05000
+reset, free, held 4,brain1:B1,C1,1018,0,0.49794,0.10000
+reset, free, held 4,brain1:C1,B1,1018,0,0.49484,0.10000
+reset, free, held 4,brain1:B0,A0,765,0,0.49192,0.20000
+reset, free, held 4,zcu102:A0,B0,850,0,0.49972,0.05000
+reset, free, held 4,brain1:B1,C1,850,0,0.49766,0.10000
+reset, free, held 4,brain1:C1,B1,850,0,0.49547,0.10000
+reset, free, held 4,brain1:B0,A0,647,0,0.49062,0.20000
+reset, free, held 4,zcu102:A0,B0,743,0,0.49972,0.05000
+reset, free, held 4,brain1:B1,C1,743,0,0.49776,0.10000
+reset, free, held 4,brain1:C1,B1,743,0,0.49383,0.10000
+reset, free, held 4,brain1:B0,A0,523,0,0.49078,0.20000
+reset, free, held 4,zcu102:A0,B0,621,0,0.49968,0.05000
+reset, free, held 4,brain1:B1,C1,621,0,0.49639,0.10000
+reset, free, held 4,brain1:C1,B1,621,0,0.49283,0.10000
+reset, free, held 4,brain1:B0,A0,396,0,0.49222,0.20000
+reset, free, held 4,zcu102:A0,B0,499,0,0.49964,0.05000
+reset, free, held 4,brain1:B1,C1,499,0,0.49773,0.10000
+reset, free, held 4,brain1:C1,B1,499,0,0.49428,0.10000
+reset, free, held 4,brain1:B0,A0,330,0,0.49305,0.20000
+reset, free, held 4,zcu102:A0,B0,439,0,0.49960,0.05000
+reset, free, held 4,brain1:B1,C1,439,0,0.49449,0.10000
+reset, free, held 4,brain1:C1,B1,439,0,0.49377,0.10000
+reset, free, held 4,brain1:B0,A0,265,0,0.49306,0.20000
+reset, free, held 4,zcu102:A0,B0,377,0,0.49954,0.05000
+reset, free, held 4,brain1:B1,C1,377,0,0.30301,0.16559
+reset, free, held 4,brain1:C1,B1,377,0,0.49580,0.10000
+reset, free, held 4,brain1:B0,A0,199,0,0.49539,0.20000
+reset, free, held 4,zcu102:A0,B0,316,0,0.49950,0.05000
+reset, free, held 4,brain1:B1,C1,316,0,0.05342,0.10000
+reset, free, held 4,brain1:C1,B1,316,0,0.49501,0.10000
+reset, free, held 4,brain1:B0,A0,134,0,0.50148,0.20000
+reset, free, held 4,zcu102:A0,B0,253,0,0.49941,0.05000
+reset, free, held 4,brain1:B1,C1,253,0,0.05253,0.09995
+reset, free, held 4,brain1:C1,B1,253,0,0.49410,0.10000
+reset, free, held 4,brain1:B0,A0,134,12,0.49690,0.20000
+reset, free, held 4,zcu102:A0,B0,253,12,0.49935,0.05000
+reset, free, held 4,brain1:B1,C1,253,12,0.05308,0.10000
+reset, free, held 4,brain1:C1,B1,253,12,0.49509,0.10000
+reset, free, held 4,brain1:B0,A0,134,20,0.49500,0.20001
+reset, free, held 4,zcu102:A0,B0,253,20,0.49926,0.05000
+reset, free, held 4,brain1:B1,C1,253,20,0.05431,0.10000
+reset, free, held 4,brain1:C1,B1,253,20,0.23591,0.27388
+reset, free, held 4,brain1:B0,A0,134,26,0.27630,0.31853
+reset, free, held 4,zcu102:A0,B0,253,26,0.49912,0.05000
+reset, free, held 4,brain1:B1,C1,253,26,0.05462,0.10000
+reset, free, held 4,brain1:C1,B1,253,26,0.22848,0.30126
+reset, free, held 4,brain1:B0,A0,134,31,0.35497,0.32265
+reset, free, held 4,zcu102:A0,B0,253,31,0.49892,0.05000
+reset, free, held 4,brain1:B1,C1,253,31,0.37473,0.38528
+reset, free, held 4,brain1:C1,B1,253,31,0.04970,0.09920

@@ -14,7 +14,7 @@ What each board asks for: [`docs/HOSTS_XILINX.md`](../docs/HOSTS_XILINX.md).
 | `sw/rabbit.py` | bringing a module up, arming it, finding and joining the other one, two-way measurements |
 | `sw/board/rabbit_io.c` | the small program on the board: registers, I2C, watchdog, disarming on its way out; once a link stands it follows the other one's clock and keeps the slots in line, every 4 ms |
 | `sim/` | two hosts with the real core and the real board program, four modules made **from the board's netlist**, clocks, air |
-| `tb/` | the tests: `test_link.py`, `test_faults.py`, `calibrate_code.py`, `xsim/` |
+| `tb/` | the tests: `test_link.py`, `test_faults.py`, `test_thresholds.py`, `calibrate_code.py`, `xsim/` |
 
 ## Building
 
@@ -81,6 +81,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
   between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
   trusted. Two like hosts: within 10 ps, no figure needed.
+- **Thresholds** (`test_thresholds.py`): 200 starts of an imitated Brain-1 whose receivers come out of reset deaf, as measured on 2026-12-29; and that a good receiver is left alone and a hopeless one refused.
 - **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
 
 - **The transceivers** (`tb/xsim/`), with Vivado's own models: each board's whole top, one lane's transmitter wired to the other's receiver. Out of reset with the clock recovery and the equalizer
