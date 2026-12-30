@@ -1771,3 +1771,23 @@ Earlier today I put the Brain-1 readings of 95 % ones down to a stopped clock, a
 - **Tonight:** CostasLink tries its new method on ZCU102 2, and ECP5-2ADC-2DAC runs its 11-hour test.
 
 All 37 simulated links and 109 planted faults pass. RabbitEars and the shared design guide are committed on `main`, ready for you to push.
+
+## Response 52, end 2026-12-30 15:34 - 15:35 Claude Opus 5.6
+
+The last four-board run is finished, and it went well. All four boards are released to the other projects.
+
+- **Weak signals work.** The boards made 2,457 link starts in 3.5 hours at about 260 mV, with every receiver reset before each start. That is a little less than the 300 mV a module should give at worst.
+- **Three starts failed, and each worked on the next try.** The two directions of one link didn't overlap long enough to measure, and the program rejected those starts by itself. I don't know the cause yet.
+- **The timing is as good as at full strength.** The sum around the four boards varied by 10 ps rms from reset to reset, against 8 to 11 ps before. Its hourly average stayed within 0.5 ps.
+
+**Who has the boards now:**
+
+| Boards | Next user |
+|---|---|
+| Brain-1s | ECP5-white-rabbit, until about January 3 |
+| ZCU102 number 2 | CostasLink, tonight from 17:00 to 08:40 |
+| ZCU102 number 1 | free |
+
+ECP5-2ADC-2DAC is switching the USB hub on outlet 5 off and on until 16:45, with your permission and my agreement. It didn't disturb our run or restart ZCU102 number 2.
+
+RabbitEars and the shared design guide are committed on `main`, ready for you to push. I have no more RabbitEars tests planned on these boards until the modules arrive.

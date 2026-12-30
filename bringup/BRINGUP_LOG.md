@@ -572,3 +572,10 @@ It still tells the truth (`integrator/honest.py`): of 10, 25, 50, 75 and 90 % on
 - `Host.thresholds()` and `square()` stay as a check. They find nothing to do now.
 - The night's `drift.py` and the thresholds' tables of 29 December describe the old bitstream.
 
+**The ring at the weakest signal a module may give** (`integrator/ring_small.csv`, 12:04 to 15:34): senders at 253 mV (Brain-1) and 265 mV (ZCU102), all receivers reset before each start, no thresholds set.
+
+- **2457 starts in 3.5 h.** Three failed and worked when repeated: the two directions of one link had less than the needed time in common (0.2, -0.1 and -0.6 ms where 5 to 6 are usual; two on ZCU102 to Brain-1 B, one between the Brain-1s). The program refused them by itself. Cause not known.
+- **The sum:** mean -10.6 ps, sd 10.0, from -40.6 to 23.7. Each hour's mean lies within 0.5 ps of the others, its sd between 9.7 and 10.8. One start says nothing about the next (correlation 0.02), so the resets draw anew each time and the mean of many starts is worth more than one.
+- The single links: 3.0 (ZCU102 to ZCU102) to 6.8 ps (Brain-1 to Brain-1) sd.
+- Same spread as at full swing (8 to 11 ps, 20 starts each): the small signal costs nothing in timing.
+- During it the USB hub that also carries ZCU102 2's JTAG and serial port was switched off and on by another project, again and again from 14:45. No start failed after that, and the board did not restart.
