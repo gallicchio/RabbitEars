@@ -270,7 +270,8 @@ class Host:
         return bad()
 
     def thresholds(self, lanes, tries=24, log=print):
-        """A Brain-1's receiver sets its threshold during its reset, and whatever arrives meanwhile puts it off, by up to some 200 mV peak to peak of signal: nothing at a cable's 750 mV, but at 500 mV and less such
+        """Needed with a Brain-1's bitstreams older than 2026-12-30; with that day's this looks once and finds the thresholds in the middle (brain1/build.tcl, RXLPMOSINTNTRLEN).
+        A Brain-1's receiver sets its threshold during its reset, and whatever arrives meanwhile puts it off, by up to some 200 mV peak to peak of signal: nothing at a cable's 750 mV, but at 500 mV and less such
         a lane reads 70 to 95 % ones and hears nothing, and a module's limiter may hand over only 300 (measured on both boards' four lanes, 2026-12-29; the ZCU102's receivers do not do it). So the receivers are
         reset while they listen to their own sender in the transceiver's loopback, ten ones and ten zeros, the equaliser free: 32 of 32 such resets were good down to 377 mV with another signal on the cable, of
         32 without the loopback 6. Then the ones are counted in what arrives, which must be as many ones as zeros (a module's own noise, or square()). The demand falls with the tries, for a module's

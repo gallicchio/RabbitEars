@@ -84,7 +84,7 @@ transceiver is ready, and the module has been there for 50 ms. A transmission lo
 - **Unlike hosts have a constant offset** (4.35 ns between a ZCU102 and a Brain-1 as simulated), to be calibrated once. The code differs from the carrier by a constant too: +26 ps
   between a ZCU102 and a Brain-1, -45 between the ECP5 host and a ZCU102, and 43 is the limit. Give `link` that figure as `cal_ps`, once measured, before the choice of the carrier's step is
   trusted. Two like hosts: within 10 ps, no figure needed.
-- **Thresholds** (`test_thresholds.py`): 200 starts of an imitated Brain-1 whose receivers come out of reset deaf, as measured on 2026-12-29; and that a good receiver is left alone and a hopeless one refused.
+- **Thresholds** (`test_thresholds.py`): 200 starts of an imitated Brain-1 whose receivers come out of reset deaf, as measured on 2026-12-29 (the bitstream of 2026-12-30 mends the cause); and that a good receiver is left alone and a hopeless one refused.
 - **Faults** (`test_faults.py`): 109, one at a time. [`BRINGUP.md`](../docs/BRINGUP.md) section 3 says what came of it.
 
 - **The transceivers** (`tb/xsim/`), with Vivado's own models: each board's whole top, one lane's transmitter wired to the other's receiver. Out of reset with the clock recovery and the equalizer

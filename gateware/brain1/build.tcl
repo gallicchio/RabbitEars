@@ -65,6 +65,14 @@ set n [regsub -all {(assign GT1_[TR]XUSRCLK2?_OUT\s*=\s*)gt1_txusrclk_i} $v {\1g
 if {$n != 4} { error "expected four user clocks of lane 1, found $n" }
 set h [open $f w]; puts -nonewline $h $v; close $h
 
+# The receiver's threshold. The wizard ties RXLPMOSINTNTRLEN low, a port that UG482 does not explain, and then each reset leaves the threshold somewhere else, up to 200 mV off: at 253 mV 11 of 48 looks
+# read 48 to 52 % of ones, the others 5 to 95. High, all 48 read 50.0, whatever arrived during the reset, and uneven patterns are read truly down to 134 mV. Ten other offset inputs, one at a
+# time, did nothing or silenced the receiver (measured on two boards, four lanes, 2026-12-30: bringup/).
+set f [glob $bdir/rabbit_brain1.gen/sources_1/ip/gtp_core/gtp_core_gt.v]
+set h [open $f r]; set v [read $h]; close $h
+if {[regsub {(\.RXLPMOSINTNTRLEN\s*\()tied_to_ground_i} $v {\1tied_to_vcc_i} v] != 1} { error "RXLPMOSINTNTRLEN is not where it was" }
+set h [open $f w]; puts -nonewline $h $v; close $h
+
 # ---- ours
 add_files -norecurse [concat [glob $gw/rtl/*.v] $here/brain1_top.v $gw/patterns/2.5/ddc.mem $gw/patterns/2.5/sincos.mem]
 add_files -fileset constrs_1 -norecurse [list $here/brain1.xdc $here/brain1_impl.xdc]

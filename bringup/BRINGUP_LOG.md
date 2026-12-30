@@ -540,3 +540,35 @@ own start it took the lanes' rates for 0. So a rate of 0, ordered first, was nev
 
 **4. Vivado refused the core since the evening before.** One line of the new gate in `re_core.v` gave a value to one of two wires in one declaration; Verilator, Icarus and Yosys take that, Vivado does not (Synth 8-1577). The bitstreams on the boards are older and good, but neither Xilinx host could have been
 built from the source. Mended, and `gateware/sim/build.sh` now lets Vivado's parser read the gateware first, which takes a second and finds it.
+
+**The ring while each board is warmed at its own pace** (`2026-12-29/heat.py`, `2026-12-30/ring/warm.csv`, `heat.csv`, `warm_eval.py`): 1155 starts in 1.66 h, none failed, no reset between. The sum stayed within 24 to 35 ps, 1.3 ps rms. The chips moved by 3 to 5 degrees C. None of the four boards moves the sum or any
+of the four links by more than 0.13 ps per degree, and that is no more than the error of the fit (0.05 to 0.15). It drifted by less than 0.25 ps an hour. Before that, a run right after resets, the senders by oversight still at their smallest swing, had failed 35 times in a minute: two of the Brain-1s' lanes stood at 81 and 95 % ones. That led to the next.
+
+## 2026-12-30, noon: why a Brain-1's receiver was deaf, and its cure in one pin
+
+The GTP's receiver has a port `RXLPMOSINTNTRLEN` that UG482 (v1.9) does not explain and that the wizard ties low, here as in Xilinx's other cores. **Low, nothing brings the receiver's threshold to the middle;** it stays where the reset happened to leave it. **High, the receiver does it by itself.**
+
+| 12 resets with ten and ten arriving, two looks each at 253 mV, four lanes (`integrator/pins.py`, a trial bitstream with eleven of the receiver's inputs on register bits) | looks within 48 to 52 % ones |
+|---|---|
+| as the wizard has it | 11 of 48; the others 5 to 95 % |
+| **`RXLPMOSINTNTRLEN` high,** from before the reset or only after it | **48 of 48 and 48 of 48, all 50.0 %** |
+| offset loop held (`RXOSHOLD`) or fixed (`RXOSOVRDEN`), the equaliser's two overrides | 7 to 18 of 48 |
+| `RXOSINTEN` low, `RXOSINTNTRLEN` high | 0 of 48, always the same wrong place |
+| `RXOSINTHOLD`, `RXOSINTOVRDEN`, `RXOSINTPD`, `RXOSCALRESET` high during a reset | the receiver stays silent |
+
+It still tells the truth (`integrator/honest.py`): of 10, 25, 50, 75 and 90 % ones sent it reads 11 to 15, 26, 50, 74 and 86 to 89 at 253 mV, where the old state left one or two of the four lanes at 5 or 90 to 95 whatever was sent. `brain1/build.tcl` ties it high since today. With the new bitstream, on both boards:
+
+| | old bitstream, thresholds not set | new bitstream, thresholds not set |
+|---|---|---|
+| links that start, 108 tries over four cables and nine swings (`integrator/swing_*.csv`) | 94 | **108** |
+| Brain-1 to Brain-1 at 377, 316, 253 and 126 mV, 3 starts each | 0, 2, 0, 0 | 3, 3, 3, 3 |
+| their flight time at 316 mV against 743 | 110 ps longer in one of two starts | within 6 ps |
+| the correlators' sum at 126 mV against full swing | no link | the same to 0.3 % |
+
+- So a Brain-1 hears a module's 300 mV with room to spare. At 57 mV it still links, with 6 to 42 % of its strength lost and up to 230 ps off.
+- Bit for bit in the loopback 561,920 bits, none wrong; the correlators' tables and the code's memory whole in 300 looks at each board.
+- **The word clock** needs its restart as before: 3 of 1246 resets on board A, 0 of 1285 on B this time.
+- **The ring's sum after resets is no steadier:** 11.4 and 10.1 ps sd with the receivers reset, 28.3 and 17.2 with everything (100 starts, none failed). The thresholds were not its cause.
+- `Host.thresholds()` and `square()` stay as a check. They find nothing to do now.
+- The night's `drift.py` and the thresholds' tables of 29 December describe the old bitstream.
+
