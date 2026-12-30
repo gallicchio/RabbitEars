@@ -195,6 +195,12 @@ static void steer(struct lane *l, int n, uint32_t nco, uint32_t inc) {
     l->changed = rd(COUNT); l->change = 1; /* a word or two after it: read behind the write */
     l->nco = nco; l->inc = inc;
 }
+/* What the lanes' rates are when this program starts: the program before it left them, and steer() writes only what changes. Until 2026-12-30 it took them for 0, so that a rate of 0, ordered
+ * first, was never written, and the copy of the code crept on at the old one: between hosts at one frequency the rate IS 0. memories.py found it, as sums that were not the model's. */
+void io_start(struct io_state *s) {
+    int n;
+    for (n = 0; n < 2; n++) { s->lane[n].nco = rd(LANE(n) + L_NCO); s->lane[n].inc = rd(LANE(n) + L_INC); }
+}
 static uint64_t begins(const uint32_t *r) { return r[1] | (uint64_t)((r[0] >> 16) & 255) << 32; }
 static double size_of(uint32_t re, uint32_t im) { return hypot((double)(int32_t)re, (double)(int32_t)im); }
 #define TWO32 4294967296.0
@@ -518,6 +524,7 @@ int main(int argc, char **argv) {
     }
     signal(SIGINT, on_signal); signal(SIGTERM, on_signal); signal(SIGHUP, on_signal); signal(SIGPIPE, on_signal);
     io_leave(&s);
+    io_start(&s);
     printf("rabbit_io 4\n"); fflush(stdout);
     clock_gettime(CLOCK_MONOTONIC, &last); ticked = last;
     while (!leaving) {

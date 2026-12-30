@@ -30,6 +30,7 @@ static std::map<std::string, double> P = {
     {"distance", 30}, {"speed", 0}, {"accel", 0},                         // m, m/s, m/s2 at time 0
     {"prx", -60}, {"nf", 5},                                              // dBm at each jack with the other sending at full gain and 0 dB of attenuation; noise figure, dB
     {"ppmA", 0}, {"ppmB", 0}, {"offA", 0}, {"offB", 0}, {"rampA", 0}, {"rampB", 0},   // the clocks: ppm, s, ppm/s
+    {"lockB", 0}, {"tauB", 5e-3},                                       // true time, s, from which B's clock is pulled to A's rate (White Rabbit), and how fast; 0: never
     {"wanderA", 0}, {"wanderB", 0},                                       // their noise: 1 for a clock like one of Jason's two Brain-1 pods, measured 2026-12-25 (bringup/)
     {"delay", 60e-9},                                                     // s in each direction's electronics at radio frequency
     {"offset", 0},                                                        // the last limiter's offset, in units of the noise at its input
@@ -56,7 +57,8 @@ static void refresh() {
 }
 
 struct Clock { // the reading T at true time t, and back
-    double x = 0, o = 0, r = 0, w = 0;
+    double x = 0, o = 0, r = 0, w = 0, lock = 0, tau = 5e-3;             // lock: from then on x dies away
+    double run(double t) const { return lock > 0 && t > lock ? x * (lock - tau * std::expm1(-(t - lock) / tau)) : x * t; }
     // Noise: rate with a one-sided spectrum H0 + H2 / f^2, half of what two Brain-1s showed against each other from 15 Hz to 4 kHz. Made on a grid as time goes on.
     static constexpr double DT = 16e-6, H0 = 0.75e-18, H2 = 0.6e-14;
     mutable std::vector<double> g = {0.0}; mutable double rate = 0; mutable std::mt19937_64 rng{1}; mutable std::normal_distribution<double> d;
@@ -66,8 +68,8 @@ struct Clock { // the reading T at true time t, and back
         while (g.size() < i + 2) { rate += M_PI * std::sqrt(2 * H2 * DT) * d(rng); g.push_back(g.back() + rate * DT + std::sqrt(H0 / 2 * DT) * d(rng)); }
         return w * (g[i] + (k - (double)i) * (g[i + 1] - g[i]));
     }
-    double T(double t) const { return t + o + x * t + 0.5 * r * t * t + noise(t); }
-    double t(double T_) const { double u = T_ - o; for (int k = 0; k < 3; k++) u = (T_ - o - 0.5 * r * u * u - noise(u)) / (1 + x); return u; }
+    double T(double t) const { return t + o + run(t) + 0.5 * r * t * t + noise(t); }
+    double t(double T_) const { double u = T_ - o; for (int k = 0; k < 3; k++) u = lock > 0 ? T_ - o - run(u) - 0.5 * r * u * u - noise(u) : (T_ - o - 0.5 * r * u * u - noise(u)) / (1 + x); return u; }
 };
 
 struct Host;
@@ -319,7 +321,7 @@ int main(int argc, char **argv) {
     for (int k = 4; k < argc; k++) { std::string s = argv[k]; size_t e = s.find('='); if (e != std::string::npos) P[s.substr(0, e)] = atof(s.c_str() + e + 1); }
     { std::mt19937_64 g((uint64_t)P["seed"]); std::normal_distribution<float> d; noise_table.resize(1 << 20); for (auto &z : noise_table) z = cf(d(g), d(g)); }
     Host h[2];
-    auto clocks = [&] { for (int k = 0; k < 2; k++) { std::string c(1, h[k].tag); h[k].ck.x = P["ppm" + c] * 1e-6; h[k].ck.o = P["off" + c]; h[k].ck.r = P["ramp" + c] * 1e-6; h[k].ck.w = P["wander" + c]; } };
+    auto clocks = [&] { for (int k = 0; k < 2; k++) { std::string c(1, h[k].tag); h[k].ck.x = P["ppm" + c] * 1e-6; h[k].ck.o = P["off" + c]; h[k].ck.r = P["ramp" + c] * 1e-6; h[k].ck.w = P["wander" + c]; } h[1].ck.lock = P["lockB"]; h[1].ck.tau = P["tauB"]; };
     for (int k = 0; k < 2; k++) {
         host[k] = &h[k]; h[k].tag = (char)('A' + k); h[k].R = atof(argv[2 + k]) > 4 ? 5 : 2; h[k].W = strstr(argv[2 + k], "w40") ? 40 : 20; h[k].rng.seed((uint64_t)P["seed"] * 77 + (uint64_t)k);
         h[k].load(dir);

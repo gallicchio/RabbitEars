@@ -481,7 +481,7 @@ The senders' swing is a register, so the ring's four copper cables can stand in 
   full swing down to 316 mV (ZCU102: 199), and within 38 ps at 253. Between ZCU102s level and noise at 67 mV are those at 765. The Brain-1 pair fails at 126 mV.
 - **For the modules:** 300 mV is enough for both hosts. Counting ones has to be the first look at a module in a Brain-1.
 - **It does not creep, it hops:** over 20 s after four such resets each lane stood still, A's at 47.6, 50.2 or 53.0 % (at 253 mV), B's within 0.8 % (`settle.py`). Twice A's hopped by one such step in the first half minute of a longer run. All three hear well.
-  How often that happens, and whether warmth moves it, `drift.py` watches through the night to 2026-12-30.
+  How often that happens, and whether warmth moves it: a night of `drift.py`, under 2026-12-30.
 - Not measured: a module's real signal, noise with edges of its own. A cable's square wave is kinder than that.
 
 ## 2026-12-29, evening: a block RAM can lose words when only its read clock glitches (measured by ECP5-white-rabbit, mended in our core)
@@ -494,3 +494,49 @@ The senders' swing is a register, so the ring's four copper cables can stand in 
   without the gate. The simulator's 35 link cases (the same figures as before the change), 109 faults and the threshold test pass with it. In Yosys' netlist for the ECP5 the enable reaches all 13 block RAMs that are read on that clock: the three tables, and the ten of the code's memory.
 - **The Xilinx bitstreams stay as they are,** with the gate off in both tops (GATE = 0), so that source and bitstream agree. The ZCU102 has two cores on one word clock, and a reset from one would come without notice to the other: a gate there needs more than the parameter.
 - **Not measured:** how the ECP5's word clock really stops in a reset, and the gate on a chip. It does not help when the clock fails without a reset from the core: load the FPGA again then.
+
+## 2026-12-30: the night, the ring, and four faults of our own
+
+**The receivers' thresholds stay where they were put** (`2026-12-29/drift.py`, `drift_night.csv`: 15.4 h, a look every 30 s, both chips warmed every other hour, no reset). Share of ones at 253 mV, the smallest swing:
+
+| | over the night | with the chip's warmth |
+|---|---|---|
+| Brain-1 A, lane 1 | one hop in the first 30 s (49.9 to 53.0 %), then 52.94 to 53.10 % | +0.012 % per degree C, 54 to 58 degrees |
+| Brain-1 B, lane 1 | 49.2 to 50.9 %, 50.07 in the mean | -0.016 % per degree C, 56 to 61 degrees |
+
+At 743 mV both stay within 0.8 % of a half, at 499 within 1.2 %. A start with deaf receivers stays a matter of the start, not of the hours after it.
+
+**The ring of four boards again,** now also with the thresholds set before each start (`2026-12-25/ring/closure.py`, `CURE=1`; data in `2026-12-30/ring/`). The sum round the ring should be the same after each start:
+
+| before each start | thresholds set | starts | the sum: mean, sd, smallest to largest, ps |
+|---|---|---|---|
+| nothing | | 20 and 20 | -2.8, 0.9, -4.3 to -1.4; and +18.3, 0.8, 16.6 to 19.5 |
+| the receivers reset | no | 20 and 20 | -14.1, 8.4, -31.7 to -2.2; and +18.6, 10.3, 4.4 to 40.6 |
+| the receivers reset | yes | 20 | -5.4, 10.7, -22.6 to 15.1 |
+| everything reset | no | 20 and 20 | +3.9, 28.2, -46.9 to 74.2; and -8.8, 23.1, -62.3 to 35.6 |
+| everything reset | yes | 5 | -12.9 to 0.4 (then the fault below stopped it, twice) |
+
+Setting the thresholds costs nothing in timing. Resets move the sum about as on 26 December (8.8 and 17.6 ps then).
+
+**1. A Brain-1's word clock sometimes does not start** (`clock4.py`). After a reset of everything the second transmitter never ends its start-up, and all counters stand still for good. Board B: 18 of 1709 resets; board A: 0 of 1938. A reset of the receivers does not help, a second one of
+everything did every time. Mended in `rabbit.py`, `transceivers()`: it looks, and resets everything again. In 4196 resets after that it had to do so 16 times (B 13, A 3), never twice running, and no start was left ill.
+
+**2. The board's program did not write a rate of 0** (`trace.py`). `memories.py` reported one correlator sum in a hundred as wrong, on all four boards; on 25 December it had found none in 1200 looks. Neither the memories nor the arithmetic was at fault. `rabbit_io` writes only what changes, and at its
+own start it took the lanes' rates for 0. So a rate of 0, ordered first, was never written, and the copy of the code crept on at the rate that the program before had left: register 0x17ed7, a word in 43,823, and the odd sums came every 43,904 words. Our links never order exactly 0, but
+`rabbitears.py load` could call a good table damaged, and between hosts at one frequency the rate is 0. Mended: `io_start()` reads the rates that it finds. Afterwards 0 wrong in 600 looks at each Brain-1 and 300 at each ZCU102.
+
+**3. Between hosts at ONE frequency the code chooses a wrong step of the carrier** (simulated, and computed a second time without the simulator, `exact.py`; not yet seen on a radio, there is none). That is White Rabbit's normal state, and also that of two modules in one host.
+
+- Between free clocks everything was right to 0.1 ps. With the clocks alike the fraction of a step is right to 1 ps, but the step itself was wrong by up to 4 between ZCU102s and by up to 9 between Brain-1s; a step is 86 ps.
+- Why: a one-bit receiver also gives a weak image of the code, which pushes early against late with the carrier's phase. Between free clocks that phase turns and the push averages out. Between locked ones it stands. Computed apart it has the same size: 381 ps sd at 2.5 Gb/s, 117 to 158 at 5; noise at 13 dB
+  below the signal brings it to about 100. So it is worst on the bench, with strong signals.
+- What did not cure it: turning the oscillator's pattern by whole bits (helps at 5 Gb/s only), the copy of the code on both neighbouring words, a carrier that sweeps by one turn a code.
+- **How little difference is enough** (`one_frequency.py`, twelve measurements of 4 ms, 8 distances each): at 0 ppm 6 of 8 and 7 of 8 rows wrong; at 0.05, 0.1, 0.2, 0.5, 1, 2 and 5 ppm none of 112.
+  What counts is how often the carrier turns while the code is averaged. Between Brain-1s means over 14 to 20 turns still missed by up to 61 ps (4 of 304 by more than half a step), over 30 and more by 31 at most (0 of 2384); between ZCU102s by 19. So the program asks for 30 turns: 0.1 ppm for 50 ms, 1 ppm for 5 ms.
+- **So: choose the step while the clocks still differ, and carry it through their lock.** `rabbit.py`, `steps()` does it, and marks each measurement `sure` or not. No new gateware. `test_link.py` has two cases that lock (`locks-zz`, `locks-bb`): right to 0.1 ps, where the code alone was 31 ps off in the mean with
+  62 ps of scatter. From one row of measurements to the next it goes only when the clocks are quiet and the pull is gentle (`carry.py`: 0.3 ppm with 0.1 s, all rows right to 0.4 ps); in quicker pulls and between clocks as
+  noisy as the Brain-1s' it stops and says "not sure"; never was a wrong step called sure (16 runs). A host that follows the carrier every 4 ms by itself, as an ECP5 node would, has no such gaps.
+  Two modules in one host stay "not sure".
+
+**4. Vivado refused the core since the evening before.** One line of the new gate in `re_core.v` gave a value to one of two wires in one declaration; Verilator, Icarus and Yosys take that, Vivado does not (Synth 8-1577). The bitstreams on the boards are older and good, but neither Xilinx host could have been
+built from the source. Mended, and `gateware/sim/build.sh` now lets Vivado's parser read the gateware first, which takes a second and finds it.

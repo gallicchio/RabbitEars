@@ -126,7 +126,8 @@ module re_core #(
         reg [15:0] d0 = 16'd0, d2 = 16'd0;
         reg [10:0] calm = 11'd0;
         reg        r_go = 1'b0;
-        wire       bad_s, busy = r_reset[0] | r_reset[2] | d0[15] | d2[15] | bad_s;
+        wire       bad_s;                   // on a line of its own: Vivado refuses a list in which only some have a value (Synth 8-1577)
+        wire       busy = r_reset[0] | r_reset[2] | d0[15] | d2[15] | bad_s;
         cdc_sync u_bad (.clk(cfg_clk), .d(clk_bad), .q(bad_s));
         always @(posedge cfg_clk) begin
             d0   <= {d0[14:0], r_reset[0]};

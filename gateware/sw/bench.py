@@ -60,10 +60,11 @@ def unheard(s, a, b, pair, span):
     assert asked, "the time without a signal was too short to ask"
 
 
-def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf=0.0, held=0.0, **kw):
+def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf=0.0, held=0.0, lock=None, row=12, **kw):
     """n two-way measurements between A's and B's modules, or with one = "A" or "B" between the two modules in that host. silent: ms for which the PC says nothing before them. fade: ms for which
     nothing arrives on either side, from 45 ms after that on, when some are made. deaf: ms without a signal before them, in which two_way() has to refuse. held: ms before them
-    for which the boards' programs stand still, while the gateware's buffers of records run over."""
+    for which the boards' programs stand still, while the gateware's buffers of records run over. lock: ms after which B's clock is pulled to A's rate, within a few tauB seconds; the
+    measurements are then taken in rows, as rabbitears.py does, and each must be sure."""
     if one:
         kw.update(link=1, lanes=((0, 1), ()) if one == "A" else ((), (0, 1)), modA0=one == "A", modA1=one == "A", modB0=one == "B", modB1=one == "B")
     else:
@@ -84,7 +85,15 @@ def run(n=12, frames=2, log=print, cal=0.0, one=None, silent=0.0, fade=0.0, deaf
         s.cmd("! run %d" % (held * 1e3))
     if deaf:
         unheard(s, a, b, pair, deaf * 1e-3)
-    out = follow(a, b, n, pair, frames, cal=cal)
+    if lock is None:
+        out = follow(a, b, n, pair, frames, cal=cal)
+    else:
+        s.set("lockB", s.get("time") + lock * 1e-3)
+        out = []
+        while len(out) < n:
+            out += follow(a, b, row, pair, frames, cal=cal, last=out)
+            pair = (out[-1]["ta"], out[-1]["t"])
+        assert all(m["sure"] for m in out), "a step is not sure: %s" % [m["sure"] for m in out]
     true = [0.0 if one else truth(s, m["t"]) for m in out]
     err = np.array([m["diff"] - x for m, x in zip(out, true)])
     code = np.array([m["code"] - x for m, x in zip(out, true)])

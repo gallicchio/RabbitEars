@@ -7,6 +7,10 @@ python3 "$ROOT/gen/circuit.py" >"$OUT/circuit.log"
 python3 prepare.py "$OUT"
 python3 "$ROOT/tools/identity.py" SIM1 261224 >/dev/null && cp "$ROOT/build/identity_SIM1.bin" "$OUT/identity.bin"
 cp ../patterns/5/sincos.mem "$OUT/"; cp -p ../patterns/5/ddc.mem "$OUT/ddc5.mem"; cp -p ../patterns/2.5/ddc.mem "$OUT/ddc25.mem"; cp -p ../patterns/5_w40/ddc.mem "$OUT/ddc5w.mem"
+# Vivado reads Verilog more strictly than Verilator, Icarus and Yosys do: on 2026-12-29 all three passed a line that it refuses, and the Xilinx hosts could not have been built. Its parser alone takes a second
+XV=$(command -v xvlog || ls -d "$HOME"/Downloads/Xilinx/Vivado/2024.1/bin/xvlog 2>/dev/null || true)
+if [ -n "$XV" ]; then mkdir -p "$OUT/xvlog"; (cd "$OUT/xvlog" && "$XV" --nolog "$ROOT"/gateware/rtl/*.v >xvlog.txt 2>&1) || { grep ERROR "$OUT/xvlog/xvlog.txt"; echo "Vivado would refuse the gateware"; exit 1; }
+else echo "no Vivado here: its parser has not read the gateware"; fi
 one() { # skipped when nothing changed since. name, words a chip, IF period in words, code address bits, table, bits a word, received samples a word
     [ -f "$OUT/$1/lib$1.a" ] && [ -z "$(find ../rtl build.sh "$OUT/$5" -newer "$OUT/$1/lib$1.a" -print -quit)" ] && return
     verilator --cc --build -j 4 -O3 --x-assign fast --x-initial fast --no-timing --threads 1 --prefix "$1" --Mdir "$OUT/$1" -Wno-fatal -Wno-WIDTH -Wno-PROCASSINIT -Wno-MULTIDRIVEN \

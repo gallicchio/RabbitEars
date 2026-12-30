@@ -21,7 +21,7 @@ with open(out, "w") as f:
                 half = float(m) * 30; now = int((t - t0) // half) % 2; k = int((t - t0) // half)
                 if state.get(b, (0, -1))[1] != k:
                     state[b] = (now, k); kind, _, who = b.partition(":"); left = max(1, int(min(end, t0 + (k + 1) * half) - t) - 1)
-                    if now: ssh(who, "e=$(($(date +%%s) + %d)); for k in %s; do nice -n 19 sh -c 'while [ $(date +%%s) -lt '$e' ]; do i=0; while [ $i -lt 100000 ]; do i=$((i+1)); done; done' & done; wait" % (left, " ".join("1234"[:1 if kind == "brain1" else 4])))      # no timeout(1) on the ZCU102s' Linux
+                    if now: ssh(who, "renice -n 19 -p $$ > /dev/null 2>&1; e=$(($(date +%%s) + %d)); for k in %s; do sh -c 'while [ $(date +%%s) -lt '$e' ]; do i=0; while [ $i -lt 100000 ]; do i=$((i+1)); done; done' & done; wait" % (left, " ".join("1234"[:1 if kind == "brain1" else 4])))      # the ZCU102s' Linux has neither timeout(1) nor nice(1), but renice
             f.write("%.1f," % t + ",".join("%d,%.2f" % (state[b][0], warm.get(b, float("nan"))) for b, _ in B) + "\n"); f.flush(); time.sleep(10)
     finally:
         for p in procs: p.terminate()

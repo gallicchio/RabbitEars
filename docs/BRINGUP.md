@@ -151,6 +151,7 @@ So on every module, once, with two probes: **RX_ON (U502 pin 4) against TX_ON (R
 ## 6. Two modules: what the project is about
 
 1. **Both on one clock** (`rabbitears.py link BOARD/0 BOARD/1`), a known cable and 70 dB between them. The two-way difference should be constant. Its scatter in 100 µs slots is the noise.
+   **Which of the carrier's 86 ps steps it stands on is not known here** and may be wrong by several: with one clock at both ends the code cannot choose (column `sure` is 0; bring-up log, 2026-12-30). Two hosts with their own clocks, 0.2 ppm apart or more, do not have this.
 2. **Warm one module by 10 K** and leave the other. The difference will move: this is the drift that two-way transfer does not remove
    ([`PLAN.md`](../PLAN.md), section 8, item 1). Fit it against the module's thermometer. Then warm both.
 3. **Change the cable's length** by a known amount. The difference must not move; the sum must.

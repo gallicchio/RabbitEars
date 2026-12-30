@@ -1,5 +1,5 @@
 """test_link.py [NAME ...] - whole links in the simulator: two hosts with the real gateware and the real board program, two modules made from the board's netlist,
-clocks, distance, motion, noise. Each case joins, takes ten (or n) two-way measurements of 4 ms and holds them against the simulator's true clocks. Three at a time.
+clocks, distance, motion, noise. Each case joins, takes ten (or n) two-way measurements of 4 ms and holds them against the simulator's true clocks. Three at a time, or JOBS.
 
 Two unlike hosts have a fixed offset (word pipelines, filters: calibration), listed in CONSTANT; the carrier must come within 20 ps of it, so that a wrong one of its
 86 ps steps shows."""
@@ -20,8 +20,11 @@ CASES = {   # name: (arguments, largest rms ps, why)
     "moving":       (dict(a="5", b="2.5", **{**B, "speed": 30, "accel": 30}), 0.2, "30 m/s and 3 g"),
     "far":          (dict(a="5", b="2.5", **{**B, "prx": -87, "distance": 1000}), 0.5, "1 km between plain antennas: -87 dBm"),
     "far-ends":     (dict(a="5", b="5", **{**B, "ppmB": -40, "distance": 2000}), 0.05, "2 km and -40 ppm: the clocks run 270 ps apart while the signal flies"),
-    "one-zcu":      (dict(a="5", b="5", prx=-60, distance=1, one="A"), 0.05, "two modules in one ZCU102"),
+    "one-zcu":      (dict(a="5", b="5", prx=-60, distance=1, one="A"), 0.05, "two modules in one ZCU102. One clock: the code cannot choose the carrier's step (here it happens to), and the software must say so"),
     "one-brain":    (dict(a="5", b="2.5", prx=-60, distance=1, one="B"), 0.05, "two modules in one Brain-1"),
+    # White Rabbit's normal state. The code then chooses the carrier's step wrongly, so it has to be chosen before the clocks lock and carried on
+    "locks-zz":     (dict(a="5", b="5", lock=60, tauB=0.1, row=12, n=48, **{**B, "ppmB": 0.3, "prx": -60}), 0.2, "B's clock is pulled gently to A's rate, over four rows of measurements: each takes its step from the one before"),
+    "locks-bb":     (dict(a="2.5", b="2.5", lock=60, tauB=0.02, row=36, n=72, **{**B, "ppmB": 0.3, "prx": -60}), 1.0, "two Brain-1, a quick pull within the first row (4 ms fitted by a parabola then miss up to 1 ps); the second begins at one frequency"),
     "slow-disable": (dict(a="5", b="5", slowdis=1, **B), 0.05, "TX_DISABLE from the ZCU102's open drain, 0.40 us"),
     "cable-zz":     (dict(a="5", b="5", cable=1, ppmB=20, offB=3.21e-6, distance=2, delay=30e-9, jitter=3e-12), 1.0, "two ZCU102, a cable instead of modules, 3 ps of white jitter"),
     "cable-zb":     (dict(a="5", b="2.5", cable=1, ppmB=20, offB=3.21e-6, distance=2, delay=30e-9, jitter=3e-12), 1.0, "the same, ZCU102 and Brain-1"),
@@ -68,9 +71,10 @@ def one(name):
     slope = np.polyfit(np.arange(len(e)), e, 1)[0]
     worst = max(float(v["longest_on"][:-2]) for v in st.values())
     known = 0.0 if kw.get("one") else CONSTANT.get((kw["a"], kw["b"], kw.get("cable", 0)), 0.0)
-    ok = e.std() <= most and worst < 127 and abs(e.mean() - known) < 20 and abs((code - err).mean() * 1e12 - unlike) < 20
-    print("%-13s %s  carrier %+9.2f ps, rms %.3f (%.2f allowed), %+.3f a step | code - carrier %+7.1f ps, rms %.1f | path %.2f ns | longest sending %.1f us | %s"
-          % (name, "ok  " if ok else "FAIL", e.mean(), e.std(), most, slope, (code - err).mean() * 1e12, (code - err).std() * 1e12, np.mean([m["path"] for m in out]) * 1e9, worst, why))
+    sure = [m["sure"] for m in out]
+    ok = (not any(sure) if kw.get("one") and not kw.get("cable") else all(sure)) and e.std() <= most and worst < 127 and abs(e.mean() - known) < 20 and ("lock" in kw or abs((code - err).mean() * 1e12 - unlike) < 20)     # between locked hosts the code IS wrong: that is why
+    print("%-13s %s  %s carrier %+9.2f ps, rms %.3f (%.2f allowed), %+.3f a step | code - carrier %+7.1f ps, rms %.1f | path %.2f ns | longest sending %.1f us | %s"
+          % (name, "ok  " if ok else "FAIL", "sure  " if all(sure) else "UNSURE", e.mean(), e.std(), most, slope, (code - err).mean() * 1e12, (code - err).std() * 1e12, np.mean([m["path"] for m in out]) * 1e9, worst, why))
     if not ok:
         print("\n".join(lines[-6:]), "\n", e)
     return ok
@@ -80,7 +84,7 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["-1"]:
         sys.exit(not one(sys.argv[2]))
     names = sys.argv[1:] or list(CASES)
-    with cf.ThreadPoolExecutor(3) as pool:
+    with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 3))) as pool:
         r = list(pool.map(lambda n: subprocess.run(["nice", "-n", "10", sys.executable, __file__, "-1", n], capture_output=True, text=True), names))
     for n, x in zip(names, r):
         print(x.stdout.rstrip() or "%-13s FAIL  %s" % (n, x.stderr.strip().split("\n")[-1]))

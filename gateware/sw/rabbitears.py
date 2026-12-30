@@ -355,23 +355,27 @@ def link(b, v):
 def measure(x, y, v, log, warmth=None):
     """Joins the two lanes and writes n two-way measurements, with the modules' temperatures where there are modules."""
     join(x, y)
-    pair, near = mark(x, y), None
+    pair, last = mark(x, y), None
     f = open(v.get("log", log), "w")
-    f.write("t_s,a_minus_b_s,code_s,path_s,rate,noise_a_s,noise_b_s,level_a,level_b" + (",temp_a_C,temp_b_C" if warmth else "") + "\n")
-    todo, e, n = int(v.get("n", 100)), [], 0
+    f.write("t_s,a_minus_b_s,code_s,path_s,rate,noise_a_s,noise_b_s,level_a,level_b,sure" + (",temp_a_C,temp_b_C" if warmth else "") + "\n")
+    todo, e, n, unsure = int(v.get("n", 100)), [], 0, 0
     while n < todo:
         k = min(10, todo - n)
         warm = warmth() if warmth else ()
-        for r in follow(x, y, k, pair, int(v.get("frames", 2)), cal=float(v.get("cal_ps", 0)) * 1e-12):
-            f.write("%.9f,%.15e,%.12e,%.12e,%.6e,%.3e,%.3e,%.0f,%.0f" % tuple(r[c] for c in ("t", "diff", "code", "path", "rate", "noise_a", "noise_b", "level_a", "level_b")) + "".join(",%.3f" % c for c in warm) + "\n")
+        last = follow(x, y, k, pair, int(v.get("frames", 2)), cal=float(v.get("cal_ps", 0)) * 1e-12, last=last)
+        for r in last:
+            f.write("%.9f,%.15e,%.12e,%.12e,%.6e,%.3e,%.3e,%.0f,%.0f,%d" % tuple(r[c] for c in ("t", "diff", "code", "path", "rate", "noise_a", "noise_b", "level_a", "level_b", "sure")) + "".join(",%.3f" % c for c in warm) + "\n")
             e.append((r["t"], r["diff"]))
             pair = (r["ta"], r["t"])
+            unsure += not r["sure"]
         n += k
         f.flush()
     t, d = np.array(e).T
     fit = np.polyfit(t - t[0], d, min(2, len(t) - 1))
     print("   %d measurements: a - b = %.3f ns at the start, a's clock %+.4f ppm against b's, scatter about a parabola %.3f ps rms -> %s"
           % (n, fit[-1] * 1e9, fit[-2] * 1e6, (d - np.polyval(fit, t - t[0])).std() * 1e12, f.name))
+    if unsure:
+        print("   %d of them may stand on a wrong one of the carrier's 86 ps steps: the two clocks run too much alike (column sure; rabbit.steps() says why). Let them differ by 0.2 ppm or more" % unsure)
 
 
 def main(argv):

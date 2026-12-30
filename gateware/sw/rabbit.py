@@ -20,6 +20,7 @@ PLAY, RUN, SEND, FORGET, HOLD = 1, 2, 4, 8, 16
 TURN = 2 ** 40 - 3776                                                  # the gateware's word count begins again there (re_core.v): 73 minutes at 5 Gb/s, whole codes of 8000 and of 4000 words
 HOLD_LO = HOLD | 2 << 5                                                # the oscillator's pattern whatever the slots say, TX_DISABLE high
 PATIENCE = 2.0                                                         # s: so long may a lane hear nothing before its link is given up and joined anew
+TURNS = 30                                                             # so many turns has the carrier to make while the code is averaged, or its step is not sure: steps()
 GUARD = ["TX_DISABLE high", "allowed", "word clock runs", "slot times legal", "transceiver ready", "settled", "module present", "tripped"]
 
 
@@ -189,6 +190,7 @@ class Host:
         self.ddc = np.concatenate([np.stack([(g[:, 1 << k] - g[:, 0]) / 2 for k in range(4)], 1) for g in t], 1)       # what one sample adds: [word of the period, sample]
         self.fc = FC                                                   # the carrier whose phase is measured; load(cable=True) changes it
         self.lane = [Lane(self, 0), Lane(self, 1)]
+        self.restarts = 0                                              # how often transceivers() had to reset everything because the word clock stood
         self.last = None                                               # the newest word count, and when this PC had it: grow()
         self.count()
 
@@ -237,8 +239,22 @@ class Host:
 
     def transceivers(self):
         """The lanes whose transceiver is not ready, after a second try with the clock recovery and the equalizer free while the receiver comes out of reset; both are held again
-        afterwards. Vivado's model of the GTP starts with both held (tb/xsim); a real one, or a cage that gives it no edges, may not. A reset moves both lanes' delays: not while anything is measured."""
+        afterwards. Vivado's model of the GTP starts with both held (tb/xsim); a real one, or a cage that gives it no edges, may not. A reset moves both lanes' delays: not while anything is measured.
+        A Brain-1's second transmitter sometimes never ends its start-up, and then the word clock's counters stand still for good (one board of two, 18 of 1709 resets of everything, 2026-12-30;
+        0 of 1938 on the other). A reset of the receivers does not help, one of everything did each time: so that comes first, and again if need be."""
         bad = lambda: [ln for ln in self.lane if not ln.guard()["transceiver ready"]]
+        for _ in range(5):
+            if self.link.simulated or all(ln.guard()["word clock runs"] for ln in self.lane):
+                break
+            self.restarts += 1
+            self.wr(0x08, 4)
+            self.link.wait(2e-3)
+            self.wr(0x08, 0)
+            self.link.wait(0.25)
+            self.wr(0x08, 2)                                           # the receivers once more, on a clock that stands
+            self.link.wait(2e-3)
+            self.wr(0x08, 0)
+            self.link.wait(0.02)
         if not bad():
             return []
         held = [ln.rd(0x04) for ln in self.lane]
@@ -1137,24 +1153,48 @@ def two_way(a, b, ra, rb, pair, order=2, cal=0.0, near=None):
     out["diff"] = phase + round((aim - phase) / step) * step
     out["noise_a"], out["noise_b"] = resa.std() / fc, resb.std() / fc
     out["level_a"], out["level_b"] = float(np.median(wa)), float(np.median(wb))
-    out["fa"], out["fb"] = ka[-2], kb[-2]
+    out["fa"], out["fb"], out["turns"] = ka[-2], kb[-2], abs(out["rate"]) * fc * (hi - lo)
     return out
 
 
-def steps(out, step, cal=0.0):
+def steps(out, step, cal=0.0, last=None):
     """Which of the carrier's steps each measurement of a row stands on. The code alone is not enough: its noise is 17 ps (a ZCU102 with itself, 2026-12-25) and it may stand 40 ps beside the
     carrier, half a step being 43. Nor is the carrier alone: two Brain-1s wander by a nanosecond between two measurements. So the carrier is asked first whether it foretells the next
-    measurement, by its rate; steps that mean nothing would miss by 25 ps rms. If it does, one choice serves the row, made by all its codes. Returns whether it did."""
-    d, c, t, f = (np.array([m[k] for m in out]) for k in ("diff", "code", "t", "rate"))
-    if len(out) > 3:
-        miss = d[1:] - d[:-1] - (f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1])
-        miss -= np.round(miss / step) * step
-        x = d[0] + np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1]) + miss)])
-        x += round(np.mean(c - cal - x) / step) * step
-        if miss.std() < step / 8 and (c - cal - x).std() < 0.6 * step:
-            for m, v in zip(out, x):
-                m["diff"] = float(v)
-            return True
+    measurement, by its rate; steps that mean nothing would miss by 25 ps rms. If it does, one choice serves the row, made by all its codes. Returns whether it did.
+    Between hosts at ONE frequency, as White Rabbit makes them, the code chooses wrongly: a one-bit receiver also gives a weak image of the code that pushes it to and fro with the carrier's
+    phase, and there that phase stands still (up to 4 steps at 5 Gb/s and 9 at 2.5, simulated 2026-12-30). 30 turns average it out: 0.1 ppm for 50 ms, 1 ppm for 5. Means over that and more were 31 ps off at most, over 14 to 20 turns up to 61, and half a step is 43.
+    So only those are asked during which the carrier turned; "sure" says whether it did so TURNS times in all; and last, the row before with its steps sure, serves instead of the code
+    when the carrier foretells this row from it. Thus a step chosen while the clocks still differ is carried through their lock."""
+    d, c, t, f, turns = (np.array([m[k] for m in out]) for k in ("diff", "code", "t", "rate", "turns"))
+    for m in out:
+        m["sure"] = step > 1e-9 or bool(m["turns"] >= TURNS)           # over a cable a step is 2.7 ns, and nothing pushes the code so far
+    if len(out) < 4:
+        return False
+    miss = d[1:] - d[:-1] - (f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1])
+    miss -= np.round(miss / step) * step
+    x = d[0] + np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2 * (t[1:] - t[:-1]) + miss)])
+    ask = turns > 0.5 if step < 1e-9 and (turns > 0.5).any() else np.ones(len(t), bool)
+    if last and last[-1]["sure"] and t[0] > last[-1]["t"] and miss.std() < step / 8:
+        # over the gap by both sides' rates and slopes; how far that can be trusted, their unrest says: free clocks wander too much for it
+        z, gap = last[-1], t[0] - last[-1]["t"]
+        slope, unrest = [], []
+        for u, v in ((np.array([m["t"] for m in last[-6:]]), np.array([m["rate"] for m in last[-6:]])), (t[:6], f[:6])):
+            if len(u) > 3:
+                k = np.polyfit(u - u[0], v, 1)
+                slope.append(k[0])
+                unrest.append(np.abs(v - np.polyval(k, u - u[0])).max())
+        if len(slope) == 2:
+            ahead = z["diff"] + (z["rate"] + f[0]) / 2 * gap - gap ** 2 / 12 * (slope[1] - slope[0])
+            y = x + round((ahead - x[0]) / step) * step
+            if max(unrest) * gap < step / 8 and abs(ahead - y[0]) < step / 6:
+                for m, v in zip(out, y):
+                    m["diff"], m["sure"] = float(v), True
+                return True
+    x += round(np.mean((c - cal - x)[ask]) / step) * step
+    if miss.std() < step / 8 and (c - cal - x)[ask].std() < 0.6 * step:
+        for m, v in zip(out, x):
+            m["diff"], m["sure"] = float(v), step > 1e-9 or bool(turns.sum() >= TURNS)
+        return True
     return False
 
 
@@ -1163,9 +1203,10 @@ def heard(lane, r):
     return len(r) >= 4 and (np.abs(r["P"]) > 0.4 * lane.full * lane.piece).mean() > 0.75
 
 
-def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
+def follow(a, b, n, pair, frames=2, log=None, cal=0.0, last=None):
     """n two-way measurements one after the other, both lanes tracked. Which of the carrier's 86 ps steps is the right one is asked of the code each time: from one measurement to
-    the next, 40 ms later over a network, the clocks wander by nanoseconds, so the carrier cannot be carried over (2026-12-25; the simulated clocks had stood still)."""
+    the next, 40 ms later over a network, the clocks wander by nanoseconds, so the carrier cannot be carried over (2026-12-25; the simulated clocks had stood still).
+    Between hosts at one frequency it can and must be: last is the list of those before these, and "sure" in each says whether its step is certain. See steps()."""
     out, rows = [], [[]]
     for x in (a, b):
         x.run_for(1.2)
@@ -1214,5 +1255,6 @@ def follow(a, b, n, pair, frames=2, log=None, cal=0.0):
         a.centred = b.centred = True
         b.keep(rb)
     for row in rows:
-        steps(row, 1 / 2 / a.h.fc, cal)
+        steps(row, 1 / 2 / a.h.fc, cal, last)
+        last = row or last
     return out
