@@ -6,7 +6,7 @@
 `default_nettype none
 // W is the number of samples a word here: the bits a word of the transceiver (20), or fewer from a slower sampler (4 on the ECP5 host).
 module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter TABLE = "ddc.mem") (
-    input  wire         clk,
+    input  wire         clk, go,            // go: the sine tables may be read
     input  wire [W-1:0] rx,
     input  wire [4:0]   if_phase,
     input  wire [39:0]  count,              // the word count that goes with rx
@@ -96,9 +96,9 @@ module re_rx #(parameter W = 20, parameter WPC = 8, parameter NCHIP = 1000, para
 
     wire signed [31:0] ei, eq, pi, pq, li, lq;
     wire de, dp, dl;
-    re_arm u_e (.clk(clk), .i(bi), .q(bq), .ph(phe), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(ei), .sum_q(eq), .done(de));
-    re_arm u_p (.clk(clk), .i(bi), .q(bq), .ph(php), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(pi), .sum_q(pq), .done(dp));
-    re_arm u_l (.clk(clk), .i(bi), .q(bq), .ph(phl), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(li), .sum_q(lq), .done(dl));
+    re_arm u_e (.clk(clk), .go(go), .i(bi), .q(bq), .ph(phe), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(ei), .sum_q(eq), .done(de));
+    re_arm u_p (.clk(clk), .go(go), .i(bi), .q(bq), .ph(php), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(pi), .sum_q(pq), .done(dp));
+    re_arm u_l (.clk(clk), .go(go), .i(bi), .q(bq), .ph(phl), .on(ctl[3][2]), .first(ctl[3][1]), .last(ctl[3][0]), .sum_i(li), .sum_q(lq), .done(dl));
 
     // ---- the record: where the piece began, the carrier's phase there, how many words, how many ones
     reg [39:0] c_first = 40'd0, c_hold = 40'd0;

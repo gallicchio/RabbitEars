@@ -2,7 +2,7 @@
 // ph, on, first and last belong to the sample now at i, q. sum_* are valid with done.
 `default_nettype none
 module re_arm (
-    input  wire               clk,
+    input  wire               clk, go,       // go: the table may be read
     input  wire signed [9:0]  i, q,
     input  wire [9:0]         ph,
     input  wire               on, first, last,
@@ -26,7 +26,8 @@ module re_arm (
     re_mul u_qc (.clk(clk), .a(q1), .b(co), .p(qc));
     re_mul u_is (.clk(clk), .a(i1), .b(si), .p(is));
     always @(posedge clk) begin
-        r0 <= rom[ph]; i0 <= i; q0 <= q; c0 <= {on, first, last};
+        if (go) r0 <= rom[ph];
+        i0 <= i; q0 <= q; c0 <= {on, first, last};
         r1 <= r0;      i1 <= i0; q1 <= q0; c1 <= c0;
         c2 <= c1; c3 <= c2;
         re <= ic + qs; im <= qc - is; c4 <= c3;

@@ -31,6 +31,7 @@ iverilog -g2012 -s tb -o /tmp/a gateware/tb/tb_axil.v gateware/rtl/axil_regs.v &
 iverilog -g2012 -o /tmp/s -y gateware/rtl gateware/tb/tb_split.v && vvp -n /tmp/s                    # one register bus for the ZCU102's two halves
 iverilog -g2012 -s tb -o /tmp/m gateware/tb/tb_mul.v gateware/rtl/re_mul.v && vvp -n /tmp/m           # the multiplier; again with -DYOSYS for the ECP5's
 iverilog -g2012 -o /tmp/r -y gateware/rtl gateware/rtl/cdc.v gateware/tb/tb_rest.v && (cd gateware/patterns/5 && vvp -n /tmp/r)   # the counters begin together after the word clock was cut
+iverilog -g2012 -s tb -o /tmp/g -y gateware/rtl gateware/rtl/cdc.v gateware/tb/tb_gate.v && (cd gateware/patterns/5 && vvp -n /tmp/g)   # no block RAM is read while a reset disturbs the word clock: half a minute; with -DOPEN it must fail
 ```
 
 Vivado 2024.1 because Jason's earlier transceiver projects for both boards were built and measured with it, and because it is the newest one installed.

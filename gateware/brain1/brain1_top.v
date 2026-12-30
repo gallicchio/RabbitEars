@@ -53,7 +53,7 @@ module brain1_top (
     wire [1:0]       ok = ok_s[1:0] & ok_s[3:2] & {2{ok_s[4]}} & ok_s[6:5];
     reg              clk_bad = 1'b1;             // from a register: it resets the word clock's counters at any moment, so no glitch may reach it
     always @(posedge cfg) clk_bad <= !(&tx_fsm);
-    re_core #(.W(W), .WPC(4), .IFP(2), .CODE_AW(12), .CAP_AW(12), .TABLE("ddc.mem"), .BOARD(1), .CFG_HZ(125000000), .SWING(8)) u_core (
+    re_core #(.W(W), .WPC(4), .IFP(2), .CODE_AW(12), .CAP_AW(12), .TABLE("ddc.mem"), .BOARD(1), .CFG_HZ(125000000), .SWING(8), .GATE(0)) u_core (
         .cfg_clk(cfg), .cfg_rstn(aresetn),
         .s_axi_awaddr(awaddr[15:0]), .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wvalid(wvalid), .s_axi_wready(wready),
         .s_axi_bresp(bresp), .s_axi_bvalid(bvalid), .s_axi_bready(bready), .s_axi_araddr(araddr[15:0]), .s_axi_arvalid(arvalid), .s_axi_arready(arready),

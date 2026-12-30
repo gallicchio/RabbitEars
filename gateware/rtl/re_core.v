@@ -11,6 +11,7 @@ module re_core #(
     parameter W = 20, parameter RXW = W, parameter LANES = 2, parameter WPC = 8, parameter NCHIP = 1000, parameter IFP = 4, parameter CODE_AW = 13, parameter CAP_AW = 13, parameter FIFO_AW = 9,
     parameter TABLE = "ddc.mem", parameter integer BOARD = 0, parameter integer CFG_HZ = 125000000, parameter integer HOLD = CFG_HZ / 20,
     parameter integer FREQ_LOG2 = 24, parameter integer STAT_LOG2 = 20,
+    parameter integer GATE = 1,             // 1: a reset of the transmitters first stops the reading of the block RAMs on the word clock (below). For a host with one core
     parameter integer SWING = 8             // the transmitter's swing as it wakes: H7 wants 500 to 1200 mV. GTP: 8 is 743 mV; GTH: 8 is only 396, 20 is 765
 ) (
     input  wire          cfg_clk, cfg_rstn,
@@ -35,7 +36,7 @@ module re_core #(
     output wire [1:0]    scl_low, sda_low, rate_sel,
     input  wire [1:0]    scl, sda, tx_fault, los, mod_abs,
     // transceiver
-    output reg  [2:0]    gt_reset = 3'd0,
+    output wire [2:0]    gt_reset,          // 0 transmitters, 1 receivers, 2 everything
     input  wire [15:0]   gt_status,
     input  wire [1:0]    gt_ok,
     output wire [45:0]   gt_ctrl,           // 23 bits a lane (re_lane.v, register 04)
@@ -89,6 +90,7 @@ module re_core #(
 
     // ---- shared registers, and the watchdog
     reg [5:0]  r_side = 6'd0;
+    reg [2:0]  r_reset = 3'd0;
     reg [15:0] left = 16'd0;
     reg [19:0] tick = 20'd0;
     reg [7:0]  count_hi = 8'd0, stamp_hi = 8'd0;
@@ -101,18 +103,45 @@ module re_core #(
         if (rd && ra == 16'h0014) count_hi <= count_s[39:32];
         if (rd && ra == 16'h0030) stamp_hi <= stamp_s[39:32];
         if (wr) case (wa)
-            16'h0008: gt_reset <= wd[2:0];
+            16'h0008: r_reset <= wd[2:0];
             16'h0010: left <= (wd > 32'd1000) ? 16'd1000 : wd[15:0];
             16'h0028: r_side <= {wd[10:8], wd[2:0]};
             default: ;
         endcase
-        if (!cfg_rstn) begin left <= 16'd0; gt_reset <= 3'd0; r_side <= 6'd0; end
+        if (!cfg_rstn) begin left <= 16'd0; r_reset <= 3'd0; r_side <= 6'd0; end
     end
     assign scl_low  = {r_side[3], r_side[0]};
     assign sda_low  = {r_side[4], r_side[1]};
     assign rate_sel = {r_side[5], r_side[2]};
     wire [11:0] side_s;
     cdc_sync #(.W(12)) u_sb (.clk(cfg_clk), .d({tx_dis[1], mod_abs[1], los[1], tx_fault[1], sda[1], scl[1], tx_dis[0], mod_abs[0], los[0], tx_fault[0], sda[0], scl[0]}), .q(side_s));
+
+    // ---- resets, and rest for the memories meanwhile
+    // A block RAM loses words for good when it is read while its clock misbehaves, write enable low or not: measured on an ECP5 (ECP5-white-rabbit, 2026-12-29: 959 wrong words with short pulses
+    // on the read clock, none with the read port disabled), and UG473 p. 12, as quoted there, says so of the 7 series. Resetting the transmitters stops the word clock, nobody knows how. The three sine
+    // tables of a lane come with the bitstream and nothing writes them again. So the reads stop 16 clocks before the reset goes out, and begin again 1024 clocks after everything is well.
+    // A clock that fails without a reset from here gives no such notice: load the FPGA again then.
+    wire go_cfg, go;                        // go: in the word clock. It wakes as 0
+    generate if (GATE) begin : g_gate
+        reg [15:0] d0 = 16'd0, d2 = 16'd0;
+        reg [10:0] calm = 11'd0;
+        reg        r_go = 1'b0;
+        wire       bad_s, busy = r_reset[0] | r_reset[2] | d0[15] | d2[15] | bad_s;
+        cdc_sync u_bad (.clk(cfg_clk), .d(clk_bad), .q(bad_s));
+        always @(posedge cfg_clk) begin
+            d0   <= {d0[14:0], r_reset[0]};
+            d2   <= {d2[14:0], r_reset[2]};
+            calm <= busy ? 11'd0 : calm[10] ? calm : calm + 11'd1;
+            r_go <= calm[10] && !busy;
+        end
+        assign gt_reset = {d2[15], r_reset[1], d0[15]};
+        assign go_cfg = r_go;
+        cdc_sync u_go (.clk(clk), .d(r_go), .q(go));
+    end else begin : g_open
+        assign gt_reset = r_reset;
+        assign go_cfg = 1'b1;
+        assign go = 1'b1;
+    end endgenerate
 
     // ---- lanes
     wire [31:0] lq [0:1];                   // LANES = 1 leaves the second out: it reads 0 and must not send
@@ -125,8 +154,8 @@ module re_core #(
         re_lane #(.W(W), .RXW(RXW), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .CODE_AW(CODE_AW), .CAP_AW(CAP_AW), .FIFO_AW(FIFO_AW), .TABLE(TABLE), .CFG_HZ(CFG_HZ), .HOLD(HOLD),
                   .QMIN(125 * WPC / 4), .STAT_LOG2(STAT_LOG2), .SWING(SWING)) u_lane (
             .cfg_clk(cfg_clk), .cfg_rst(!cfg_rstn), .wr(wr && wa[15:8] == 8'd1 + g), .rd(rd_done && ra[15:8] == 8'd1 + g), .waddr(wa[7:0]), .raddr(ra[7:0]), .wdata(wd), .rdata(lq[g]),
-            .fed(left != 16'd0), .gt_ok(ok_s), .present(!absent), .gt_ctrl(gt_ctrl[23*g +: 23]),
-            .clk(clk), .count(count), .code_idx(code_idx), .lo_idx(lo_idx), .if_phase(if_phase), .beat(count[5]), .txdata(txdata[W*g +: W]), .rxdata(rxdata[RXW*g +: RXW]), .tx_dis(tx_dis[g]));
+            .fed(left != 16'd0), .gt_ok(ok_s && go_cfg), .present(!absent), .gt_ctrl(gt_ctrl[23*g +: 23]),
+            .clk(clk), .go(go), .count(count), .code_idx(code_idx), .lo_idx(lo_idx), .if_phase(if_phase), .beat(count[5]), .txdata(txdata[W*g +: W]), .rxdata(rxdata[RXW*g +: RXW]), .tx_dis(tx_dis[g]));
     end else begin : g_off
         assign lq[g] = 32'd0; assign gt_ctrl[23*g +: 23] = 23'd0; assign txdata[W*g +: W] = {W{1'b0}}; assign tx_dis[g] = 1'b1;
     end end endgenerate
@@ -135,7 +164,7 @@ module re_core #(
         8'd0: case (ra[7:0])
             8'h00: rq <= 32'h52425445;
             8'h04: rq <= {8'd3, RXCODE[3:0], BOARD[3:0], WPC[3:0], IFP[3:0], W[7:0]};
-            8'h08: rq <= {29'd0, gt_reset};
+            8'h08: rq <= {29'd0, r_reset};
             8'h0C: rq <= {16'd0, gts};
             8'h10: rq <= {16'd0, left};
             8'h14: rq <= count_s[31:0];

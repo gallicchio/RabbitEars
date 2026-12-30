@@ -59,7 +59,7 @@ module zcu102_top #(
         wire [6:0]     ok_s;
         cdc_sync #(.W(7)) u_ok (.clk(cfg), .d({~align_bad, align_done, qlock, rx_done, tx_done, power[h+2], power[h]}), .q(ok_s));
         wire [1:0]     ok = {2{&ok_s[6:2]}} & ok_s[1:0];
-        re_core #(.W(W), .WPC(8), .IFP(4), .CODE_AW(13), .CAP_AW(13), .TABLE("ddc.mem"), .BOARD(2), .CFG_HZ(125000000), .SWING(20)) u_core (
+        re_core #(.W(W), .WPC(8), .IFP(4), .CODE_AW(13), .CAP_AW(13), .TABLE("ddc.mem"), .BOARD(2), .CFG_HZ(125000000), .SWING(20), .GATE(0)) u_core (
             .cfg_clk(cfg), .cfg_rstn(aresetn),
             .s_axi_awaddr({1'b0, awaddr[14:0]}), .s_axi_awvalid(hawv[h]), .s_axi_awready(hawr[h]), .s_axi_wdata(wdata), .s_axi_wvalid(hwv[h]), .s_axi_wready(hwr[h]),
             .s_axi_bresp(), .s_axi_bvalid(hbv[h]), .s_axi_bready(bready), .s_axi_araddr({1'b0, araddr[14:0]}), .s_axi_arvalid(harv[h]), .s_axi_arready(harr[h]),

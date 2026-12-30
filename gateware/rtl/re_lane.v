@@ -26,6 +26,7 @@ module re_lane #(
     output wire [22:0]  gt_ctrl,
     // word clock
     input  wire         clk,
+    input  wire         go,                 // 0: read no block RAM, the clock is about to stop (re_core.v)
     input  wire [39:0]  count,
     input  wire [CODE_AW-1:0] code_idx,
     input  wire         lo_idx,
@@ -108,7 +109,7 @@ module re_lane #(
     reg         dis_q = 1'b1;
     always @(posedge clk) dis_q <= dis_w;
     wire [W-1:0] m_word;
-    re_player #(.W(W), .CODE_AW(CODE_AW), .LO_AW(1)) u_play (.clk(clk), .en(play), .mode(force_on ? {force_mode[1], force_mode[0] & ~force_mode[1]} : mode),
+    re_player #(.W(W), .CODE_AW(CODE_AW), .LO_AW(1)) u_play (.clk(clk), .go(go), .en(play), .mode(force_on ? {force_mode[1], force_mode[0] & ~force_mode[1]} : mode),
         .code_idx(code_idx), .lo_idx(lo_idx), .quiet_word({(W/2){2'b01}}), .txdata(txdata),
         .cfg_clk(cfg_clk), .we_code(we_code), .we_lo(we_lo), .waddr(m_addr), .wdata(m_word));
     wire        trip;
@@ -121,7 +122,7 @@ module re_lane #(
     always @(posedge clk) rxw <= rxdata;
     wire         rec_valid;
     wire [383:0] rec;
-    re_rx #(.W(RXW), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .TABLE(TABLE)) u_rx (.clk(clk), .rx(rxw), .if_phase(if_phase), .count(count), .on(rx_on), .first(rx_first), .last(rx_last),
+    re_rx #(.W(RXW), .WPC(WPC), .NCHIP(NCHIP), .IFP(IFP), .TABLE(TABLE)) u_rx (.clk(clk), .go(go), .rx(rxw), .if_phase(if_phase), .count(count), .on(rx_on), .first(rx_first), .last(rx_last),
         .slot(slot), .piece(piece), .ld_nco(nco_w), .ld_pos(pos_w), .ld_inc(cinc_w), .nco_inc_i(r_nco), .code_inc_i(r_cinc), .pos_chip(r_pos[9:0]), .pos_sub(r_pos[12:10]),
         .code_zero(zero), .cfg_clk(cfg_clk), .we_chip(we_chip), .waddr(m_addr), .wdata(m_data[2:0]), .rec_valid(rec_valid), .rec(rec));
     wire [31:0]      f_data;

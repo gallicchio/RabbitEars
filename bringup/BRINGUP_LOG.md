@@ -483,3 +483,14 @@ The senders' swing is a register, so the ring's four copper cables can stand in 
 - **It does not creep, it hops:** over 20 s after four such resets each lane stood still, A's at 47.6, 50.2 or 53.0 % (at 253 mV), B's within 0.8 % (`settle.py`). Twice A's hopped by one such step in the first half minute of a longer run. All three hear well.
   How often that happens, and whether warmth moves it, `drift.py` watches through the night to 2026-12-30.
 - Not measured: a module's real signal, noise with edges of its own. A cable's square wave is kinder than that.
+
+## 2026-12-29, evening: a block RAM can lose words when only its read clock glitches (measured by ECP5-white-rabbit, mended in our core)
+
+- **Measured there** on the LFE5U-25F of an ECP5 board, 16 block RAMs, write enable low: short pulses laid over the read clock spoilt 959 words in some 790 rounds of 0.17 s; none with the address still or the read port off. A spoilt word stays until it is written or the FPGA is loaded.
+  AMD's guide UG473, p. 12, says so of the 7 series (quoted by that session; we have not read it).
+- **Ours:** the correlators' three sine tables a lane are read on the word clock at all times, and a reset of the transmitters stops that clock. On the ZCU102 and the Brain-1 this very case lost nothing in 24000 resets each (25 December, above), and `load` checks the tables.
+  The ECP5 host has no such check: `memories.py` knows only 20-bit words.
+- **Mended in `re_core.v`:** a reset of the transmitters (register 008, bit 0 or 2) first stops the reads, goes out 16 register clocks later, and the reads begin again 1024 clocks after the word clock is well. `tb/tb_gate.v`: 60 resets with a wild clock, 0 reads on 80668 edges, against 80445
+  without the gate. The simulator's 35 link cases (the same figures as before the change), 109 faults and the threshold test pass with it. In Yosys' netlist for the ECP5 the enable reaches all 13 block RAMs that are read on that clock: the three tables, and the ten of the code's memory.
+- **The Xilinx bitstreams stay as they are,** with the gate off in both tops (GATE = 0), so that source and bitstream agree. The ZCU102 has two cores on one word clock, and a reset from one would come without notice to the other: a gate there needs more than the parameter.
+- **Not measured:** how the ECP5's word clock really stops in a reset, and the gate on a chip. It does not help when the clock fails without a reset from the core: load the FPGA again then.
