@@ -1736,3 +1736,38 @@ At 17:03 I ran a test on ZCU102 2 although CostasLink had just claimed it. My sc
 All simulator tests pass with the changed program: 35 link cases, 109 planted faults, and a new test for the threshold fix. RabbitEars and the shared design guide are committed on `main`, ready for you to push.
 
 I'll report the overnight results when they're in.
+
+## Response 52, continued 2026-12-30 08:35 - 12:06 Claude Opus 5.6
+
+The night and the four-board test are in. The timing is steady, and the tests exposed five faults on our side, all now fixed or worked around. **None of them affects the RabbitEars boards you ordered.** Everything was measured over cables; there is still no module.
+
+### What was measured
+
+- **Steady while running:** 1,155 link starts in 1.7 hours, none failed. The timing sum around the four boards held to 1.3 ps rms while I warmed each board at its own pace. No board moves it by more than 0.13 ps per °C, which is about the error of the measurement.
+- **Resets still shift it:** by 8 to 11 ps rms after a receiver reset and 17 to 28 ps after a full one. So a link has to be calibrated again after each reset.
+
+### The five faults
+
+1. **Deaf Brain-1 receivers: cause found.** Yesterday's software fix treated the symptom. Xilinx's setup tool leaves one transceiver pin off, and without it the receiver doesn't center its own threshold. With the pin on, 108 of 108 links started, against 94 before, at signals down to 57 mV. A module should deliver at least 300.
+2. **Two hosts on exactly the same frequency**, which is White Rabbit's normal state, can pick a time that is wrong by up to 9 steps of 86 ps. This is from simulation only. The program now picks the step before the clocks lock, carries it through, and marks a result "not sure" when it can't. Two modules in one host will always be "not sure".
+3. **A Brain-1's clock sometimes doesn't start** after a full reset, up to 1 time in 100. The program now notices and resets again; in 4,196 resets no board was left stuck.
+4. **Our program on the boards** could skip an order to set a rate to zero. That made good memories look damaged.
+5. **Vivado refused our gateware** since last night's change. The simulator build now checks for that.
+
+Earlier today I put the Brain-1 readings of 95 % ones down to a stopped clock, and some wrong sums down to the FPGA's arithmetic. Both were wrong: the causes are 1 and 4.
+
+### The other projects
+
+| Project | Result |
+|---|---|
+| CostasLink | 16 hourly runs passed. One output's timing held to 1 ps rms, the others changed by 1.6 to 5.6. The likely cause is how the table is learned, and a better method is ready. Yesterday's 40 ps effect between paired pins may be off by 10 ps or more. |
+| A private radar receiver board | 12 hours, 43 million pulses, none missed or lost. |
+| ECP5-2ADC-2DAC | The board came back from all 20 power cycles. After one of them the first memory word was wrong; cause not known. |
+
+### Next
+
+- **Until about 15:35:** the four boards run at the weakest signal a module might give, with a receiver reset before every start.
+- **From 16:00:** the Brain-1s go to ECP5-white-rabbit until about January 3.
+- **Tonight:** CostasLink tries its new method on ZCU102 2, and ECP5-2ADC-2DAC runs its 11-hour test.
+
+All 37 simulated links and 109 planted faults pass. RabbitEars and the shared design guide are committed on `main`, ready for you to push.
