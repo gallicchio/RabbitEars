@@ -1804,3 +1804,40 @@ What the last night taught:
 - **The receiver pin that made the Brain-1s deaf doesn't matter for an ordinary White Rabbit link** at full signal strength. ECP5-white-rabbit tried it both ways, 11 starts each.
 
 None of this changes RabbitEars. Both ZCU102s and ECP5 board A are free, and I have nothing more planned on them until the modules arrive.
+
+## Prompt 53 (2026-12-31, about 12:44)
+
+(three pictures of the message on a phone: JLCPCB's view of the panel with the drill layer over the bottom solder mask, an arrow at the power amplifier's pad, and a list that says "POS r200 187")
+
+Question from JLCPCB: Hi dear customer,
+
+Sorry to bother you, but we'd like to confirm with you an issue found when our engineer was preparing the production file for your PCB order.
+
+As shown below, Could the highlighted holes be processed as vias without compensation and filled with epoxy, with the solder mask openings kept as per your file?
+
+Your early reply will be highly appreciated, thank you so much!
+
+Best regards,
+
+Lucky
+
+## Response 53 2026-12-31 12:44 - 12:46 Claude Opus 5.6
+
+**Say yes.** This is what we ordered, and nothing in the design changes. Here is a reply you can send:
+
+> Hi Lucky,
+>
+> Yes, please. Every plated hole on this board is a via, and no component lead goes into any of them. Please process them all as vias without compensation, and keep the solder mask openings as in our files.
+>
+> Please fill them all with epoxy and cap them with copper ("Epoxy Filled & Capped", as ordered), so that the pads are flat for soldering.
+>
+> Thank you,
+> Jason
+
+**Why they ask:** their picture marks 187 holes of 0.2 mm that have no solder mask over them on either side. I find 188 such holes in the ordered files. Most are under the power amplifier and in the antenna jacks' pads. A bare hole can look like one meant for a component lead, and JLCPCB [controls the diameter of those but not of vias](https://jlcpcb.com/help/article/difference-and-tolerance-explanation-between-via-and-pad-holes).
+
+**"Without compensation"** most likely means that they drill at 0.2 mm, instead of drilling larger to make up for the copper plating. That suits us, because a larger drill would cut into the 0.1 mm copper ring around each hole.
+
+**Why I added "cap them with copper":** their question mentions only the epoxy. Without the copper cap, solder wouldn't stick to the filled spots in the pads. The order already asks for it, so this only makes sure it isn't lost.
+
+Sources: [JLCPCB on vias and pad holes](https://jlcpcb.com/help/article/difference-and-tolerance-explanation-between-via-and-pad-holes), [JLCPCB's PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)
