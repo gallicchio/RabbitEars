@@ -1791,3 +1791,16 @@ The last four-board run is finished, and it went well. All four boards are relea
 ECP5-2ADC-2DAC is switching the USB hub on outlet 5 off and on until 16:45, with your permission and my agreement. It didn't disturb our run or restart ZCU102 number 2.
 
 RabbitEars and the shared design guide are committed on `main`, ready for you to push. I have no more RabbitEars tests planned on these boards until the modules arrive.
+
+## Response 52, the other projects' last results 2026-12-31 08:10 - 08:11 Claude Opus 5.6
+
+CostasLink's second night on ZCU102 number 2 passed all 16 hourly runs, and the board is free again. Of the tests on the timetable, only the White Rabbit run on the two Brain-1s is still going, until about 10:00 on January 3.
+
+What the last night taught:
+
+- **CostasLink's timing table only has to be learned once.** With the better method its entries moved by less than 1 ps rms in 15 hours. The chip changed by only about 2 °C, so a wide temperature range is still untested.
+- **Two outputs on the same FMC pin pair disturb each other.** One edge comes up to 49 ps early when its partner's edge comes 0 to 3 ns before it, and 2 ps early at 20 ns. This replaces the 40 ps figure I passed on earlier.
+- **ECP5-2ADC-2DAC ran for 11 hours without an error:** 90 billion memory words and 93.5 million Ethernet frames. Its wrong first memory word after a cold start is explained and fixed: 2 of 37 cold starts before, 0 of 100 after.
+- **The receiver pin that made the Brain-1s deaf doesn't matter for an ordinary White Rabbit link** at full signal strength. ECP5-white-rabbit tried it both ways, 11 starts each.
+
+None of this changes RabbitEars. Both ZCU102s and ECP5 board A are free, and I have nothing more planned on them until the modules arrive.
