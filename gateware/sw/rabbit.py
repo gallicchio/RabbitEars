@@ -5,6 +5,7 @@ plugged into it. The figures of merit and the order of things are docs/HOST_REQU
 """
 import json
 import os
+import signal
 import subprocess
 import time
 
@@ -41,14 +42,15 @@ class SshLink:
     simulated = False
 
     def __init__(self, argv, first=None):
-        self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        # Ctrl-C reaches every process of the terminal's group: ssh would go at once, and whoever calls could not put anything back. It keeps an ignored signal ignored
+        self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_IGN))
         if first is not None:                                          # sudo's password
             self.p.stdin.write(first + "\n")
             self.p.stdin.flush()
         hello = self.p.stdout.readline()
         if not hello.startswith("rabbit_io"):
             raise Fault("the helper did not start: %r" % hello)
-        if hello.split()[1] != "4":
+        if hello.split()[1] != "5":
             raise Fault("the helper on the board is an old one: build it (sw/board/build.sh) and load again")
         # a sudo that asks for no password leaves it to the helper, which answers it like a command: read on until our own first answer comes
         self.p.stdin.write("r 0 2\n")
@@ -77,8 +79,7 @@ class SshLink:
         """The PC's own time; here it passes by itself."""
 
     def close(self):
-        self.p.stdin.close()
-        self.p.wait(5)
+        self.p.communicate(timeout=15)                                 # ends its input, and takes what was never read: the helper waits 10 s for that before it leaves
 
 
 class Sim:

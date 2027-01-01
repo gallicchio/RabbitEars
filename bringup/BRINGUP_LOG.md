@@ -579,3 +579,18 @@ It still tells the truth (`integrator/honest.py`): of 10, 25, 50, 75 and 90 % on
 - The single links: 3.0 (ZCU102 to ZCU102) to 6.8 ps (Brain-1 to Brain-1) sd.
 - Same spread as at full swing (8 to 11 ps, 20 starts each): the small signal costs nothing in timing.
 - During it the USB hub that also carries ZCU102 2's JTAG and serial port was switched off and on by another project, again and again from 14:45. No start failed after that, and the board did not restart.
+
+## 2026-12-31, night: the board's program now leaves in order even when nobody reads its answers
+
+CostasLink-FMC's reviewers found faults in a program that descends from our `rabbit_io`. Three stood in ours too; `gateware/tb/test_helper.py` showed each on the old program first.
+
+| | Before | Now |
+|---|---|---|
+| Nobody reads a long answer (the PC's program stopped, the network gone) | it hung inside a write that no signal could end, and never disarmed the module | it leaves after 10 s, or at once on a signal |
+| A second copy on the same cages | took the registers over and switched the first one's lanes off | waits 15 s, then names the process that has them and ends. The ZCU102's two pairs of cages are locked apart |
+| Ctrl-C at the PC | ended ssh at once, so the PC's program could put nothing back | the link stays until the program has closed it |
+
+- **The module could not have gone on sending:** the gateware's watchdog takes TX_DISABLE high by itself. What was lost is the second lock, ARM_N.
+- **Left as it is:** `kill -9` of the helper. The same watchdog stops the sender, ARM_N stays armed, and the next program takes TX_DISABLE high and lets ARM_N go back to rest before it does anything else with the module (`Module.bring_up`).
+- **On both ZCU102s:** 7 runs of 100 measurements with each helper, in turn: flight time 84,382.8 (new) and 84,382.5 ps, scatter 3.1 to 4.4 and 3.1 to 5.9 ps rms. A command and its answer take 0.20 ms, 2 MB 0.18 s. A stopped reader behind ssh: gone after 13 s.
+- **Not yet on the Brain-1s,** which are lent out until 2027-01-03: built, not run. `rabbitears.py` refuses the old helper there (version 5 is asked for), so `load` comes first.

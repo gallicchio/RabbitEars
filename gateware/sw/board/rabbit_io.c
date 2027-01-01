@@ -22,8 +22,9 @@
  *   a MS                   keep the watchdog fed with MS milliseconds from now on; 0 stops that. It also stops when no command came for 3 seconds
  *   x LANE 0|1             on the way out, raise ARM_N in this lane's module (or not)
  *
- * When the input ends, or on a signal, it withdraws the permission to send in both lanes and disarms the modules it was told of.
- * The gateware's guard stops the sender by itself if this program dies without doing so.
+ * When the input ends, or on a signal, or when nobody has taken any of an answer for 10 s, it withdraws the permission to send in both lanes and disarms the modules it was told of.
+ * The gateware's guard stops the sender by itself if this program dies without doing so (kill -9); ARM_N then stays as it was, which alone sends nothing.
+ * One copy at a time has a pair of cages: a second one waits 15 s for the first to leave, then says whose process it is and ends.
  *
  *   rabbit_io BASE gpio             I2C on the gateware's pins (Brain-1)
  *   rabbit_io BASE mux ADDR CH CH   I2C through a kernel-driven multiplexer at ADDR, its channel for lane 0 and lane 1 (ZCU102: 80000000 mux 75 7 5 for the
@@ -460,6 +461,7 @@ void io_line(struct io_state *s, char *line, FILE *out) {
 #include <glob.h>
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
+#include <errno.h>
 #include <poll.h>
 #include <signal.h>
 #include <sys/ioctl.h>
@@ -504,17 +506,60 @@ static int open_bus(const char *addr, const char *ch) { /* /sys/bus/i2c/devices/
     return fd;
 }
 static void on_signal(int s) { (void)s; leaving = 1; }
+#define GIVE_UP 10 /* s */
+/* Hands over an answer. Until 2026-12-31 printf() did, and when nobody read any more it waited for ever inside a write that no signal could end: the sender stopped, as the watchdog was not fed, but
+ * io_leave() never came and the module stayed armed (found by CostasLink-FMC's reviewers in a copy). 4096 bytes are what a pipe takes whole once poll() says it takes any. Meanwhile the rest goes on. */
+static int tell(struct io_state *s, const char *b, size_t n, const struct timespec *heard) {
+    struct pollfd p = {1, POLLOUT, 0};
+    struct timespec t, moved;
+    clock_gettime(CLOCK_MONOTONIC, &moved);
+    while (n && !leaving) {
+        ssize_t k = 0;
+        if (poll(&p, 1, io_busy(s) ? 4 : 50) > 0) {
+            k = write(1, b, n < 4096 ? n : 4096);
+            if (k < 0 && errno != EINTR && errno != EAGAIN) return -1; /* the reader has gone */
+        }
+        clock_gettime(CLOCK_MONOTONIC, &t);
+        if (k > 0) { b += k; n -= (size_t)k; moved = t; }
+        else if (t.tv_sec - moved.tv_sec >= GIVE_UP) { fprintf(stderr, "rabbit_io: nobody reads the answer, leaving\n"); return -1; }
+        if (t.tv_sec - heard->tv_sec < 3) io_feed(s);
+        steady(s);
+    }
+    return n ? -1 : 0;
+}
+static int alone(int fd, off_t base) { /* the lock is on these registers only: the ZCU102 has two pairs of cages. It goes with the process, however that ends */
+    struct flock l;
+    int k;
+    for (k = 0; k < 150 && !leaving; k++) {
+        memset(&l, 0, sizeof l);
+        l.l_type = F_WRLCK; l.l_whence = SEEK_SET; l.l_start = base; l.l_len = 0x8000;
+        if (fcntl(fd, F_SETLK, &l) == 0) return 0;
+        if (errno != EACCES && errno != EAGAIN && errno != EINTR) { perror("the lock on /dev/mem"); return -1; }
+        wait_us(100000);
+    }
+    if (fcntl(fd, F_GETLK, &l) == 0 && l.l_type != F_UNLCK) fprintf(stderr, "rabbit_io: process %ld already drives these cages\n", (long)l.l_pid);
+    return -1;
+}
 
 int main(int argc, char **argv) {
     static char buf[1 << 16];
     static struct io_state s;
     struct pollfd p = {0, POLLIN, 0};
     struct timespec t, last;
-    size_t have = 0;
-    int fd;
+    struct sigaction sig;
+    size_t have = 0, said_n = 0;
+    char *said = 0;
+    FILE *out = open_memstream(&said, &said_n); /* answers are made here and go out through tell() */
+    int fd, heedless;
+    if (!out) { perror("memory"); return 1; }
     if (argc < 3 || (!strcmp(argv[2], "mux") && argc < 6)) { fprintf(stderr, "usage: rabbit_io BASE gpio | mux ADDR CH CH\n"); return 2; }
     fd = open("/dev/mem", O_RDWR | O_SYNC);
     if (fd < 0) { perror("/dev/mem"); return 1; }
+    heedless = sigaction(SIGINT, 0, &sig) == 0 && sig.sa_handler == SIG_IGN; /* who starts us with Ctrl-C ignored ends us himself */
+    memset(&sig, 0, sizeof sig); sigemptyset(&sig.sa_mask); sig.sa_handler = on_signal; /* without SA_RESTART, which signal() sets: a signal must end a read or a write */
+    sigaction(SIGTERM, &sig, 0); sigaction(SIGHUP, &sig, 0); sigaction(SIGPIPE, &sig, 0);
+    if (!heedless) sigaction(SIGINT, &sig, 0);
+    if (alone(fd, (off_t)strtoul(argv[1], 0, 16))) return 1;
     regs = mmap(0, 0x8000, PROT_READ | PROT_WRITE, MAP_SHARED, fd, (off_t)strtoul(argv[1], 0, 16));
     if (regs == MAP_FAILED) { perror("mmap"); return 1; }
     if (rd(0) != 0x52425445) { fprintf(stderr, "register 0 is %08x: this is not the RabbitEars bitstream\n", rd(0)); return 1; }
@@ -522,29 +567,34 @@ int main(int argc, char **argv) {
         bus[0] = open_bus(argv[3], argv[4]); bus[1] = open_bus(argv[3], argv[5]);
         if (bus[0] < 0 || bus[1] < 0) { fprintf(stderr, "no I2C bus for channel %s or %s of the multiplexer at %s\n", argv[4], argv[5], argv[3]); return 1; }
     }
-    signal(SIGINT, on_signal); signal(SIGTERM, on_signal); signal(SIGHUP, on_signal); signal(SIGPIPE, on_signal);
     io_leave(&s);
     io_start(&s);
-    printf("rabbit_io 4\n"); fflush(stdout);
+    fprintf(out, "rabbit_io 5\n");
     clock_gettime(CLOCK_MONOTONIC, &last); ticked = last;
     while (!leaving) {
-        int e = poll(&p, 1, io_busy(&s) ? 4 : 50);
+        int e;
+        if (fflush(out)) break; /* now said and said_n are right */
+        if (said_n) {
+            if (tell(&s, said, said_n, &last)) break;
+            rewind(out); fflush(out); /* empty again */
+        }
+        e = poll(&p, 1, io_busy(&s) ? 4 : 50);
         clock_gettime(CLOCK_MONOTONIC, &t);
         if (e > 0) {
             ssize_t n = read(0, buf + have, sizeof buf - 1 - have);
             char *q;
+            if (n < 0 && errno == EINTR) continue;
             if (n <= 0) break;
+            last = t;
             have += (size_t)n; buf[have] = 0;
             while ((q = memchr(buf, '\n', have))) {
                 size_t len = (size_t)(q - buf) + 1;
                 *q = 0;
-                io_line(&s, buf, stdout);
+                io_line(&s, buf, out);
                 memmove(buf, buf + len, have - len);
                 have -= len;
             }
             if (have == sizeof buf - 1) break; /* a line that never ends */
-            fflush(stdout);
-            last = t;
         }
         if (t.tv_sec - last.tv_sec < 3) io_feed(&s);
         steady(&s);
